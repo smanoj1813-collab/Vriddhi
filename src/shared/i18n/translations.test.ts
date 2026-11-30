@@ -99,6 +99,21 @@ test('role and drill-down content resolve to real keys, not English strings', ()
   assert.ok(!/title: '[A-Z]/.test(drills), 'drill-down titles are hardcoded English again');
 });
 
+test('the public English copy still reads as reviewed prose, not scaffolding', () => {
+  // Guards two mistakes this change could have made: leaving a machine-ish
+  // placeholder in public copy, and letting two different buttons share one
+  // string so fixing one silently rewrites the other.
+  assert.equal(en['landing.hero.titleLead'], 'Less busywork.');
+  assert.equal(en['landing.hero.ctaPrimary'], 'Explore the platform');
+  assert.equal(en['landing.drill.findRole'], 'Find your role');
+  assert.equal(en['landing.drill.courses'], 'Access your courses');
+  assert.notEqual(en['landing.drill.findRole'], en['landing.closing.cta'], 'two dialogs share one CTA string again');
+  for (const [key, value] of Object.entries(en)) {
+    if (!key.startsWith('landing.')) continue;
+    assert.ok(!/TODO|TBD|XXX|lorem/i.test(value), `${key} ships placeholder copy`);
+  }
+});
+
 test('translating a key returns that language, and an unknown language is normalised', () => {
   assert.notEqual(translate('hi', 'landing.hero.titleLead'), translate('en', 'landing.hero.titleLead'));
   assert.equal(

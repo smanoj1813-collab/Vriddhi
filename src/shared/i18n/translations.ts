@@ -735,6 +735,8 @@ export const en = {
   'landing.ai.flowReview': 'Faculty review',
   'landing.ai.flowUse': 'Use with confidence',
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
+  'landing.drill.findRole': 'Find your role',
+  'landing.drill.courses': 'Access your courses',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -1468,6 +1470,8 @@ export const hi: Dictionary = {
   'landing.ai.flowReview': 'शिक्षक समीक्षा',
   'landing.ai.flowUse': 'भरोसे के साथ उपयोग करें',
   'landing.ai.note': 'एआई सुविधाएँ आपके कॉलेज की सेटिंग पर निर्भर हैं। जब एआई उपलब्ध न हो, मुख्य शैक्षणिक कार्यप्रवाहों के गैर-एआई रास्ते अभी भी मौजूद हैं।',
+  'landing.drill.findRole': 'अपनी भूमिका खोजें',
+  'landing.drill.courses': 'अपने पाठ्यक्रम खोलें',
 
 };
 
@@ -2198,6 +2202,8 @@ export const kn: Dictionary = {
   'landing.ai.flowReview': 'ಅಧ್ಯಾಪಕರ ಪರಿಶೀಲನೆ',
   'landing.ai.flowUse': 'ಭರವಸೆಯಿಂದ ಬಳಸಿ',
   'landing.ai.note': 'ಎಐ ವೈಶಿಷ್ಟ್ಯಗಳು ನಿಮ್ಮ ಕಾಲೇಜಿನ ಸಂರಚನೆಯನ್ನು ಅವಲಂಬಿಸಿವೆ. ಎಐ ಲಭ್ಯವಿಲ್ಲದಿದ್ದಾಗ, ಮುಖ್ಯ ಶೈಕ್ಷಣಿಕ ಕಾರ್ಯಪ್ರವಾಹಗಳಿಗೆ ಎಐ ಅಲ್ಲದ ಮಾರ್ಗಗಳು ಇನ್ನೂ ಇವೆ.',
+  'landing.drill.findRole': 'ನಿಮ್ಮ ಪಾತ್ರ ಹುಡುಕಿ',
+  'landing.drill.courses': 'ನಿಮ್ಮ ಕೋರ್ಸ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ',
 
 };
 
@@ -2930,6 +2936,8 @@ export const ta: Dictionary = {
   'landing.ai.flowReview': 'Faculty review',
   'landing.ai.flowUse': 'Use with confidence',
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
+  'landing.drill.findRole': 'Find your role',
+  'landing.drill.courses': 'Access your courses',
 
 };
 
@@ -3662,6 +3670,8 @@ export const te: Dictionary = {
   'landing.ai.flowReview': 'Faculty review',
   'landing.ai.flowUse': 'Use with confidence',
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
+  'landing.drill.findRole': 'Find your role',
+  'landing.drill.courses': 'Access your courses',
 
 };
 
@@ -4394,6 +4404,8 @@ export const ml: Dictionary = {
   'landing.ai.flowReview': 'Faculty review',
   'landing.ai.flowUse': 'Use with confidence',
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
+  'landing.drill.findRole': 'Find your role',
+  'landing.drill.courses': 'Access your courses',
 
 };
 

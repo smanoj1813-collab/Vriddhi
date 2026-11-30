@@ -136,10 +136,10 @@ export default function DrilldownDialog({ selection, onClose }: DrilldownDialogP
         <footer className="landing-dialog-footer">
           <button type="button" className="landing-button landing-button-outline landing-button-small" onClick={onClose}>{t('landing.drill.back')}</button>
           {content.action.type === 'roles' && (
-            <a className="landing-button landing-button-primary landing-button-small" href="#roles" onClick={onClose}>{t('landing.closing.cta')} <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className="landing-button landing-button-primary landing-button-small" href="#roles" onClick={onClose}>{t('landing.drill.findRole')} <ArrowUpRight size={16} aria-hidden="true" /></a>
           )}
           {content.action.type === 'courses' && (
-            <Link className="landing-button landing-button-primary landing-button-small" to="/student/login?next=courses">{t('landing.upskill.cta')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link className="landing-button landing-button-primary landing-button-small" to="/student/login?next=courses">{t('landing.drill.courses')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
           )}
           {loginRole && (
             <Link className="landing-button landing-button-primary landing-button-small" to={loginRole.loginPath}>
