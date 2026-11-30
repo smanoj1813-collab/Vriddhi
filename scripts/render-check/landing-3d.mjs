@@ -155,6 +155,61 @@ try {
     /Less busywork/i.test(afterTa) && !/landing\./.test(host.textContent ?? ''),
     `headline was "${afterTa.slice(0, 60)}"`);
 
+  // ── Contact section ──────────────────────────────────────────────────────
+  const contact = host.querySelector('#contact');
+  check('landing contact: the page offers a way to get in touch', !!contact);
+  check('landing contact: the desktop header links to it',
+    !!host.querySelector('.landing-desktop-nav a[href="#contact"]'));
+  // The mobile menu is mounted on demand, so open it before looking inside.
+  await act(async () => { host.querySelector('.landing-menu-toggle')?.click(); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  check('landing contact: the mobile menu links to it too',
+    !!host.querySelector('.landing-mobile-nav a[href="#contact"]'));
+  await act(async () => { host.querySelector('.landing-menu-toggle')?.click(); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  check('landing contact: it is announced as a labelled region',
+    contact?.getAttribute('aria-labelledby') === 'contact-heading' &&
+    !!host.querySelector('#contact #contact-heading'));
+
+  // The critical property: a public page must never ship a mailto with no
+  // recipient. Either a real address is configured and linked, or the page
+  // says so honestly and links the FAQ instead.
+  const mailtos = [...host.querySelectorAll('#contact a[href^="mailto:"]')];
+  const pending = host.querySelector('#contact .landing-contact-pending');
+  const { hasContactEmail: contactConfigured } = await server.ssrLoadModule('/src/shared/constants/contact.ts');
+  check('landing contact: any mailto carries a real recipient',
+    mailtos.every((a) => /^mailto:[^?]*@/.test(a.getAttribute('href') ?? '')),
+    mailtos.map((a) => a.getAttribute('href')).join(', '));
+  // Exactly one of the two states must hold, decided by the constant — not by
+  // whatever happened to render.
+  if (contactConfigured) {
+    check('landing contact: a configured address becomes one working mail link',
+      mailtos.length === 1 && !pending,
+      `${mailtos.length} mailto link(s), pending note: ${!!pending}`);
+    check('landing contact: the mail link opens an enquiry to that address',
+      /^mailto:[^?]+@[^?]+\?subject=/.test(mailtos[0]?.getAttribute('href') ?? ''),
+      mailtos[0]?.getAttribute('href') ?? 'no href');
+  } else {
+    check('landing contact: with no address configured, it explains rather than links',
+      mailtos.length === 0 && !!pending,
+      `${mailtos.length} mailto link(s), pending note: ${!!pending}`);
+  }
+  check('landing contact: the FAQ is still one tap away',
+    !!host.querySelector('#contact a[href="#faqs"]'));
+
+  // Contact copy must translate with the rest of the page.
+  await act(async () => {
+    const select = host.querySelector('.landing-header-actions select');
+    if (select) {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'kn');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+  });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)); });
+  check('landing contact: the section translates with the page',
+    /[\u0C80-\u0CFF]/.test(host.querySelector('#contact #contact-heading')?.textContent ?? ''),
+    host.querySelector('#contact #contact-heading')?.textContent ?? '');
+
   // ── The cost claims, verified rather than asserted ──────────────────────
   const campus = fs.readFileSync(path.join(root, 'src/shared/visuals/Campus3D.tsx'), 'utf8');
   const engine = fs.readFileSync(path.join(root, 'src/shared/visuals/campusScene.ts'), 'utf8');

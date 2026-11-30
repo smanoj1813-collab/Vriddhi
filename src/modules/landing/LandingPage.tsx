@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, CalendarDays,
   Check, CheckCheck, ChevronDown, ClipboardCheck, GraduationCap,
-  Layers3, Menu, Play, ShieldCheck, Sparkles, Users, Workflow, X,
+  Layers3, Mail, Menu, Play, ShieldCheck, Sparkles, Users, Workflow, X,
 } from 'lucide-react';
 import VriddhiLogo from '@/shared/components/VriddhiLogo';
 import { ROLE_ICONS } from './roleIcons';
@@ -14,6 +14,7 @@ import type { DrilldownSelection } from './drilldowns';
 import { LANDING_ROLES, type LandingRoleId } from './roles';
 import { useTranslation } from '@/shared/contexts/LanguageProvider';
 import LanguageSwitcher from '@/shared/components/LanguageSwitcher';
+import { contactMailtoUrl, hasContactEmail } from '@/shared/constants/contact';
 import './landing.css';
 
 const NAVIGATION = [
@@ -25,6 +26,7 @@ const NAVIGATION = [
   { key: 'landing.nav.ai', href: '#ai' },
   { key: 'landing.nav.upskilling', href: '#upskilling' },
   { key: 'landing.nav.faqs', href: '#faqs' },
+  { key: 'landing.contact.navLabel', href: '#contact' },
 ] as const;
 
 const QUESTIONS = [
@@ -76,6 +78,7 @@ function LearningPreview() {
 
 export default function LandingPage() {
   const { t } = useTranslation();
+  const contactHref = hasContactEmail ? contactMailtoUrl(t('landing.contact.emailSubject')) : undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<LandingRoleId>('principal');
   const [drilldown, setDrilldown] = useState<DrilldownSelection | null>(null);
@@ -273,6 +276,28 @@ export default function LandingPage() {
             <div className="landing-section-heading"><p className="landing-eyebrow">{t('landing.faq.eyebrow')}</p><h2 id="faq-heading">{t('landing.faq.titleLead')}<br />{t('landing.faq.titleTail')}</h2><p>{t('landing.faq.intro')}</p></div>
             <div className="landing-faq-list">
               {QUESTIONS.map((item) => <details key={item.q} className="landing-faq-item"><summary>{t(item.q)}<ChevronDown size={19} aria-hidden="true" /></summary><p>{t(item.a)}</p></details>)}
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-contact landing-section" id="contact" aria-labelledby="contact-heading">
+          <div className="landing-container landing-contact-inner">
+            <div className="landing-section-heading">
+              <p className="landing-eyebrow">{t('landing.contact.eyebrow')}</p>
+              <h2 id="contact-heading">{t('landing.contact.title')}</h2>
+              <p>{t('landing.contact.description')}</p>
+            </div>
+            <div className="landing-contact-actions">
+              {contactHref ? (
+                <a className="landing-button landing-button-primary" href={contactHref}>
+                  <Mail size={17} aria-hidden="true" /> {t('landing.contact.emailLabel')}
+                </a>
+              ) : (
+                // No address configured yet: state that plainly instead of
+                // shipping a mailto with no recipient.
+                <p className="landing-contact-pending">{t('landing.contact.emailPending')}</p>
+              )}
+              <p className="landing-contact-faq">{t('landing.contact.faqPrompt')} <a href="#faqs">{t('landing.contact.faqLink')}</a></p>
             </div>
           </div>
         </section>

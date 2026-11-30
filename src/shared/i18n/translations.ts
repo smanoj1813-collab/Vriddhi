@@ -737,6 +737,16 @@ export const en = {
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
   'landing.drill.findRole': 'Find your role',
   'landing.drill.courses': 'Access your courses',
+  // Landing page: contact section.
+  'landing.contact.eyebrow': 'STILL HAVE A QUESTION?',
+  'landing.contact.title': 'Talk to us.',
+  'landing.contact.description': 'Whether you are exploring Vriddhi for your college, need help getting signed in, or want to see how a workspace would fit your team — we are happy to hear from you.',
+  'landing.contact.emailLabel': 'Email us',
+  'landing.contact.emailSubject': 'Enquiry from the Vriddhi website',
+  'landing.contact.emailPending': 'We are setting up our contact address and will publish it here shortly. In the meantime, your college office can help with account and access questions.',
+  'landing.contact.faqPrompt': 'Looking for a quick answer?',
+  'landing.contact.faqLink': 'Read the FAQs',
+  'landing.contact.navLabel': 'Contact',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -1472,6 +1482,16 @@ export const hi: Dictionary = {
   'landing.ai.note': 'एआई सुविधाएँ आपके कॉलेज की सेटिंग पर निर्भर हैं। जब एआई उपलब्ध न हो, मुख्य शैक्षणिक कार्यप्रवाहों के गैर-एआई रास्ते अभी भी मौजूद हैं।',
   'landing.drill.findRole': 'अपनी भूमिका खोजें',
   'landing.drill.courses': 'अपने पाठ्यक्रम खोलें',
+  // Landing page: contact section.
+  'landing.contact.eyebrow': 'अब भी कोई प्रश्न है?',
+  'landing.contact.title': 'हमसे बात करें।',
+  'landing.contact.description': 'चाहे आप अपने कॉलेज के लिए वृद्धि को समझ रहे हों, साइन-इन में सहायता चाहिए हो, या यह देखना चाहते हों कि कार्यक्षेत्र आपकी टीम के लिए कैसे उपयुक्त होगा — हम आपसे सुनना चाहेंगे।',
+  'landing.contact.emailLabel': 'हमें ईमेल करें',
+  'landing.contact.emailSubject': 'वृद्धि वेबसाइट से पूछताछ',
+  'landing.contact.emailPending': 'हम अपना संपर्क पता तैयार कर रहे हैं और इसे शीघ्र ही यहाँ प्रकाशित करेंगे। तब तक, खाते और पहुँच से जुड़े प्रश्नों के लिए आपका कॉलेज कार्यालय सहायता कर सकता है।',
+  'landing.contact.faqPrompt': 'जल्दी उत्तर चाहिए?',
+  'landing.contact.faqLink': 'सामान्य प्रश्न पढ़ें',
+  'landing.contact.navLabel': 'संपर्क',
 
 };
 
@@ -2204,6 +2224,16 @@ export const kn: Dictionary = {
   'landing.ai.note': 'ಎಐ ವೈಶಿಷ್ಟ್ಯಗಳು ನಿಮ್ಮ ಕಾಲೇಜಿನ ಸಂರಚನೆಯನ್ನು ಅವಲಂಬಿಸಿವೆ. ಎಐ ಲಭ್ಯವಿಲ್ಲದಿದ್ದಾಗ, ಮುಖ್ಯ ಶೈಕ್ಷಣಿಕ ಕಾರ್ಯಪ್ರವಾಹಗಳಿಗೆ ಎಐ ಅಲ್ಲದ ಮಾರ್ಗಗಳು ಇನ್ನೂ ಇವೆ.',
   'landing.drill.findRole': 'ನಿಮ್ಮ ಪಾತ್ರ ಹುಡುಕಿ',
   'landing.drill.courses': 'ನಿಮ್ಮ ಕೋರ್ಸ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ',
+  // Landing page: contact section.
+  'landing.contact.eyebrow': 'ಇನ್ನೂ ಪ್ರಶ್ನೆ ಇದೆಯೇ?',
+  'landing.contact.title': 'ನಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡಿ.',
+  'landing.contact.description': 'ನಿಮ್ಮ ಕಾಲೇಜಿಗಾಗಿ ವೃದ್ಧಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದರೂ, ಸೈನ್-ಇನ್‌ಗೆ ಸಹಾಯ ಬೇಕಿದ್ದರೂ, ಅಥವಾ ಕಾರ್ಯಕ್ಷೇತ್ರವು ನಿಮ್ಮ ತಂಡಕ್ಕೆ ಹೇಗೆ ಹೊಂದುತ್ತದೆ ಎಂದು ನೋಡಲು ಬಯಸಿದರೂ — ನಿಮ್ಮಿಂದ ಕೇಳಲು ನಮಗೆ ಸಂತೋಷ.',
+  'landing.contact.emailLabel': 'ನಮಗೆ ಇಮೇಲ್ ಮಾಡಿ',
+  'landing.contact.emailSubject': 'ವೃದ್ಧಿ ವೆಬ್‌ಸೈಟ್‌ನಿಂದ ವಿಚಾರಣೆ',
+  'landing.contact.emailPending': 'ನಮ್ಮ ಸಂಪರ್ಕ ವಿಳಾಸವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ ಮತ್ತು ಶೀಘ್ರದಲ್ಲೇ ಇಲ್ಲಿ ಪ್ರಕಟಿಸುತ್ತೇವೆ. ಅಲ್ಲಿಯವರೆಗೆ, ಖಾತೆ ಮತ್ತು ಪ್ರವೇಶದ ಪ್ರಶ್ನೆಗಳಿಗೆ ನಿಮ್ಮ ಕಾಲೇಜು ಕಚೇರಿ ಸಹಾಯ ಮಾಡಬಲ್ಲದು.',
+  'landing.contact.faqPrompt': 'ತ್ವರಿತ ಉತ್ತರ ಬೇಕೇ?',
+  'landing.contact.faqLink': 'ಪ್ರಶ್ನೆಗಳನ್ನು ಓದಿ',
+  'landing.contact.navLabel': 'ಸಂಪರ್ಕ',
 
 };
 
@@ -2938,6 +2968,16 @@ export const ta: Dictionary = {
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
   'landing.drill.findRole': 'Find your role',
   'landing.drill.courses': 'Access your courses',
+  // Landing page: contact section (English fallback, as above).
+  'landing.contact.eyebrow': 'STILL HAVE A QUESTION?',
+  'landing.contact.title': 'Talk to us.',
+  'landing.contact.description': 'Whether you are exploring Vriddhi for your college, need help getting signed in, or want to see how a workspace would fit your team — we are happy to hear from you.',
+  'landing.contact.emailLabel': 'Email us',
+  'landing.contact.emailSubject': 'Enquiry from the Vriddhi website',
+  'landing.contact.emailPending': 'We are setting up our contact address and will publish it here shortly. In the meantime, your college office can help with account and access questions.',
+  'landing.contact.faqPrompt': 'Looking for a quick answer?',
+  'landing.contact.faqLink': 'Read the FAQs',
+  'landing.contact.navLabel': 'Contact',
 
 };
 
@@ -3672,6 +3712,16 @@ export const te: Dictionary = {
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
   'landing.drill.findRole': 'Find your role',
   'landing.drill.courses': 'Access your courses',
+  // Landing page: contact section (English fallback, as above).
+  'landing.contact.eyebrow': 'STILL HAVE A QUESTION?',
+  'landing.contact.title': 'Talk to us.',
+  'landing.contact.description': 'Whether you are exploring Vriddhi for your college, need help getting signed in, or want to see how a workspace would fit your team — we are happy to hear from you.',
+  'landing.contact.emailLabel': 'Email us',
+  'landing.contact.emailSubject': 'Enquiry from the Vriddhi website',
+  'landing.contact.emailPending': 'We are setting up our contact address and will publish it here shortly. In the meantime, your college office can help with account and access questions.',
+  'landing.contact.faqPrompt': 'Looking for a quick answer?',
+  'landing.contact.faqLink': 'Read the FAQs',
+  'landing.contact.navLabel': 'Contact',
 
 };
 
@@ -4406,6 +4456,16 @@ export const ml: Dictionary = {
   'landing.ai.note': 'AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.',
   'landing.drill.findRole': 'Find your role',
   'landing.drill.courses': 'Access your courses',
+  // Landing page: contact section (English fallback, as above).
+  'landing.contact.eyebrow': 'STILL HAVE A QUESTION?',
+  'landing.contact.title': 'Talk to us.',
+  'landing.contact.description': 'Whether you are exploring Vriddhi for your college, need help getting signed in, or want to see how a workspace would fit your team — we are happy to hear from you.',
+  'landing.contact.emailLabel': 'Email us',
+  'landing.contact.emailSubject': 'Enquiry from the Vriddhi website',
+  'landing.contact.emailPending': 'We are setting up our contact address and will publish it here shortly. In the meantime, your college office can help with account and access questions.',
+  'landing.contact.faqPrompt': 'Looking for a quick answer?',
+  'landing.contact.faqLink': 'Read the FAQs',
+  'landing.contact.navLabel': 'Contact',
 
 };
 

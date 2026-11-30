@@ -205,6 +205,17 @@
 .landing-faq-item summary svg { flex-shrink: 0; color: #73866b; transition: transform .2s; }
 .landing-faq-item[open] summary svg { transform: rotate(180deg); }
 .landing-faq-item > p { padding: 0 28px 22px 0; color: var(--land-muted); font-size: 13px; line-height: 1.85; }
+/* ── Contact ─────────────────────────────────────────────────────────────── */
+.landing-contact { padding-bottom: 0; }
+.landing-contact-inner { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 70px; padding: 42px 44px; border: 1px solid #e0e8d6; border-radius: 14px; background: #fbfcf7; }
+.landing-contact h2 { margin-top: 13px; font-size: 34px; font-weight: 550; letter-spacing: -1.1px; line-height: 1.25; }
+.landing-contact .landing-section-heading > p:last-child { max-width: 52ch; }
+.landing-contact-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.landing-contact-pending { max-width: 46ch; color: var(--land-muted); font-size: 13px; line-height: 1.8; }
+.landing-contact-faq { font-size: 13px; color: var(--land-muted); }
+.landing-contact-faq a { color: var(--land-green); font-weight: 600; border-bottom: 1px solid #b9cdb9; }
+.landing-contact-faq a:hover { border-bottom-color: var(--land-green); }
+
 .landing-closing { position: relative; overflow: hidden; padding-block: 58px; background: #eef3e5; border-block: 1px solid #e0e8d6; }
 .landing-closing-inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 35px; }
 .landing-closing-inner > div, .landing-closing-inner > a { position: relative; z-index: 1; }
@@ -476,6 +487,7 @@
   .landing-faq-grid { gap: 55px; }
 }
 @media (max-width: 900px) {
+  .landing-contact-inner { grid-template-columns: 1fr; gap: 30px; }
   .landing-desktop-nav { gap: 18px; margin-right: 0; }
   .landing-desktop-nav a { font-size: 11px; }
   .landing-header-inner { gap: 20px; }
@@ -521,6 +533,8 @@
 }
 @media (max-width: 720px) {
   .landing-container { padding-inline: 24px; }
+  .landing-contact-inner { grid-template-columns: 1fr; gap: 26px; padding: 30px 24px; }
+  .landing-contact h2 { font-size: 28px; }
   .landing-header-inner { height: 74px; }
   .landing-desktop-nav { display: none; }
   .landing-menu-toggle { display: inline-flex; }
