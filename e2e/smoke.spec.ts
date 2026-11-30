@@ -63,6 +63,41 @@ test.describe('the app boots', () => {
     await expect(page.locator('button[type="submit"]')).toContainText(KANNADA)
   })
 
+  test('the public landing page can be read in Kannada before signing in', async ({ page }) => {
+    // The switcher used to exist only inside signed-in layouts, so a visitor
+    // could not read the page in their own language at all.
+    await page.goto('/')
+    const switcher = page.locator('.landing-header-actions select')
+    await expect(switcher).toBeVisible()
+    await expect(switcher).toHaveAccessibleName(/language/i)
+
+    const hero = page.locator('#hero-heading')
+    await expect(hero).toContainText('Less busywork.')
+
+    await switcher.selectOption('kn')
+    await expect(page.locator('html')).toHaveAttribute('data-language', 'kn')
+    await expect(hero).toHaveText(KANNADA)
+    // The FAQ and the navigation are part of the page, not just the hero.
+    await expect(page.locator('.landing-faq-item summary').first()).toHaveText(KANNADA)
+    await expect(page.locator('.landing-desktop-nav a').first()).toHaveText(KANNADA)
+
+    // The choice is the platform's, so it survives a reload rather than being
+    // a per-page toggle.
+    await page.reload()
+    await expect(page.locator('#hero-heading')).toHaveText(KANNADA)
+    await expect(page.locator('html')).toHaveAttribute('data-language', 'kn')
+  })
+
+  test('a language with no reviewed landing copy falls back to English, not raw keys', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.landing-header-actions select').selectOption('ta')
+    await expect(page.locator('html')).toHaveAttribute('data-language', 'ta')
+    // Deliberate: an unreviewed machine translation on a public page is worse
+    // than English. What must never appear is a raw key such as "landing.hero.".
+    await expect(page.locator('#hero-heading')).toContainText('Less busywork.')
+    expect(await page.locator('body').innerText()).not.toMatch(/landing\.[a-z]+\./)
+  })
+
   test('renders without scrolling sideways on a 390 px phone', async ({ page }) => {
     await page.goto('/login')
     await expect(page.locator('input[type="email"]')).toBeVisible()

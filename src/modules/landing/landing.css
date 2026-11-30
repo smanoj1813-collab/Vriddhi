@@ -36,6 +36,30 @@
 .landing-desktop-nav a:hover { color: var(--land-green); }
 .landing-desktop-nav a:hover::after { right: 0; }
 .landing-header-actions { display: flex; align-items: center; gap: 12px; }
+/* The shared LanguageSwitcher, dressed to sit beside the landing buttons rather
+   than looking like a form control dropped into the header. */
+.landing-language-switcher > select.landing-language-select,
+.landing-header-actions .landing-language-switcher select {
+  min-height: 41px;
+  padding: 9px 10px;
+  border: 1px solid #bacbbe;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--land-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  max-width: 10.5rem;
+  cursor: pointer;
+}
+.landing-header-actions .landing-language-switcher select:hover { background: #edf3e9; border-color: #729b80; }
+.landing-header-actions .landing-language-switcher select:focus-visible { outline: 2px solid var(--land-green); outline-offset: 2px; }
+/* A <select> is a form control: its intrinsic width is its widest option and it
+   refuses to shrink below that, so `max-w-[11rem]` from the shared component plus
+   the brand and the sign-in button pushed the header past 320 px. Let the label
+   and control shrink and clip their own text instead. */
+.landing-header-actions .landing-language-switcher { flex: 0 1 auto; min-width: 0; max-width: 11rem; }
+.landing-header-actions .landing-language-switcher select { flex: 0 1 auto; width: 100%; min-width: 0; max-width: 100%; }
 .landing-button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 50px; padding: 13px 22px; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.5; cursor: pointer; transition: background .2s, box-shadow .2s, transform .2s; }
 .landing-button svg { flex-shrink: 0; transition: transform .2s; }
 .landing-button:hover svg { transform: translate(2px, -1px); }
@@ -187,6 +211,17 @@
 .landing-faq-item summary svg { flex-shrink: 0; color: #73866b; transition: transform .2s; }
 .landing-faq-item[open] summary svg { transform: rotate(180deg); }
 .landing-faq-item > p { padding: 0 28px 22px 0; color: var(--land-muted); font-size: 13px; line-height: 1.85; }
+/* ── Contact ─────────────────────────────────────────────────────────────── */
+.landing-contact { padding-bottom: 0; }
+.landing-contact-inner { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 70px; padding: 42px 44px; border: 1px solid #e0e8d6; border-radius: 14px; background: #fbfcf7; }
+.landing-contact h2 { margin-top: 13px; font-size: 34px; font-weight: 550; letter-spacing: -1.1px; line-height: 1.25; }
+.landing-contact .landing-section-heading > p:last-child { max-width: 52ch; }
+.landing-contact-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.landing-contact-pending { max-width: 46ch; color: var(--land-muted); font-size: 13px; line-height: 1.8; }
+.landing-contact-faq { font-size: 13px; color: var(--land-muted); }
+.landing-contact-faq a { color: var(--land-green); font-weight: 600; border-bottom: 1px solid #b9cdb9; }
+.landing-contact-faq a:hover { border-bottom-color: var(--land-green); }
+
 .landing-closing { position: relative; overflow: hidden; padding-block: 58px; background: #eef3e5; border-block: 1px solid #e0e8d6; }
 .landing-closing-inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 35px; }
 .landing-closing-inner > div, .landing-closing-inner > a { position: relative; z-index: 1; }
@@ -458,6 +493,7 @@
   .landing-faq-grid { gap: 55px; }
 }
 @media (max-width: 900px) {
+  .landing-contact-inner { grid-template-columns: 1fr; gap: 30px; }
   .landing-desktop-nav { gap: 18px; margin-right: 0; }
   .landing-desktop-nav a { font-size: 11px; }
   .landing-header-inner { gap: 20px; }
@@ -503,6 +539,9 @@
 }
 @media (max-width: 720px) {
   .landing-container { padding-inline: 24px; }
+  .landing-header-actions .landing-language-switcher select { max-width: 9rem; }
+  .landing-contact-inner { grid-template-columns: 1fr; gap: 26px; padding: 30px 24px; }
+  .landing-contact h2 { font-size: 28px; }
   .landing-header-inner { height: 74px; }
   .landing-desktop-nav { display: none; }
   .landing-menu-toggle { display: inline-flex; }
@@ -588,9 +627,19 @@
   .landing-dialog-footer .landing-button { width: 100%; }
   .landing-dialog-close { margin: -6px -8px 0 0; }
 }
+/* The bar has room for the wordmark, the language control and the menu button —
+   not the sign-in button too. Sign in moves into the menu below this width so it
+   is still one tap away (see .landing-mobile-nav-signin). */
+@media (max-width: 560px) {
+  .landing-header-inner { gap: 12px; }
+  .landing-header-actions .landing-button { display: none; }
+  .landing-header-actions .landing-language-switcher select { max-width: 4.9rem; font-size: 11px; padding: 8px 4px; }
+  .landing-mobile-nav-signin { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 13px 4px 0; border-top: 1px solid #ebeee5; color: var(--land-green); font-size: 14px; font-weight: 600; }
+}
 @media (max-width: 420px) {
   .landing-container { padding-inline: 20px; }
   .landing-header-inner { gap: 12px; }
+  .landing-header-actions .landing-language-switcher select { height: 40px; min-height: 40px; }
   .landing-brand svg { height: 40px !important; }
   .landing-header-actions { gap: 8px; }
   .landing-button-small { padding-inline: 12px; gap: 8px; min-height: 40px; }

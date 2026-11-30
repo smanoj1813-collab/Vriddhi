@@ -6,6 +6,7 @@ import { verifyAuth, AuthenticatedRequest, resolveCollegeId } from '../middlewar
 import { aiGenerationLimiter } from '../middleware/rateLimit'
 import { geminiClient, openaiClient, deepseekClient } from '../config/aiProviders'
 import { generateWithGeminiFallback, primaryGeminiModel, readGeminiUsage } from '../config/aiModels'
+import { OPENAI_CHAT_MODEL, routeChatForRole, type ChatProvider, type RoutingProvider } from '../config/chatModelRouting'
 import {
   AI_CHAT_QUOTA_COLLECTION,
   chatQuotaDocId,
@@ -1477,14 +1478,20 @@ Guidelines:
 7. If assisting with question drafting or syllabus topics, provide clear explanations with examples or Bloom's taxonomy alignment.
 8. Always be encouraging, polite, and educational.`
 
-    // 2. Try LLM providers
+    // 2. Try LLM providers — in the order the ROLE decides (see
+    // config/chatModelRouting.ts). Students go to the cheap tier first; staff
+    // to the quality tier. Both keep the other provider as a fallback, so a
+    // provider outage degrades quality instead of taking chat down.
     let replyText = ''
+    const route = routeChatForRole(role)
+    /** Which provider/model actually produced the reply — returned to the client. */
+    let answeredBy: { provider: ChatProvider; model: string } | null = null
 
-    // Try Gemini — tiered list, so a retired model id degrades instead of failing.
-    const gemini = geminiClient()
-    if (gemini) {
+    const tryGemini = async (): Promise<void> => {
+      const gemini = geminiClient()
+      if (!gemini) return
       try {
-        const generated = await generateWithGeminiFallback('fast', (modelId) => {
+        const generated = await generateWithGeminiFallback(route.geminiTier, (modelId) => {
           const model = gemini.getGenerativeModel({
             model: modelId,
             systemInstruction: systemPrompt,
@@ -1504,6 +1511,7 @@ Guidelines:
             }),
         })
         replyText = generated.result.response.text()
+        answeredBy = { provider: 'gemini', model: generated.model }
         const chatUsage = readGeminiUsage((generated.result.response as any).usageMetadata)
         // Chat is the biggest AI cost line; record what it actually spent.
         void db.collection('ai_usage').doc(usageDocIdForDay()).set(
@@ -1521,30 +1529,49 @@ Guidelines:
       }
     }
 
-    // Try DeepSeek / OpenAI if Gemini did not produce reply
-    if (!replyText) {
+    const tryOpenAICompatible = async (): Promise<void> => {
+      // DeepSeek is kept ahead of OpenAI when configured: it is far cheaper and
+      // answers general academic questions as well. It speaks the OpenAI wire
+      // format, so it needs no separate branch.
       const deepseek = deepseekClient()
       const openai = openaiClient()
       const client = deepseek || openai
-      const model = deepseek ? 'deepseek-chat' : 'gpt-4o-mini'
-
-      if (client) {
-        try {
-          const completion = await client.chat.completions.create({
-            model,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              ...messages.map(m => ({ role: m.role, content: m.content })),
-            ],
-            temperature: 0.7,
-            max_tokens: 1000,
-          })
-          replyText = completion.choices[0]?.message?.content || ''
-        } catch (err) {
-          console.warn('[AI Chat] OpenAI/DeepSeek call failed:', err)
+      if (!client) return
+      const model = deepseek ? 'deepseek-chat' : OPENAI_CHAT_MODEL
+      try {
+        const completion = await client.chat.completions.create({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...messages.map(m => ({ role: m.role, content: m.content })),
+          ],
+          temperature: 0.7,
+          max_tokens: 1000,
+        })
+        replyText = completion.choices[0]?.message?.content || ''
+        if (replyText) {
+          answeredBy = { provider: deepseek ? 'deepseek' : 'openai', model }
         }
+      } catch (err) {
+        console.warn('[AI Chat] OpenAI/DeepSeek call failed:', err)
       }
     }
+
+    const providers: Record<RoutingProvider, () => Promise<void>> = {
+      gemini: tryGemini,
+      openai: tryOpenAICompatible,
+    }
+
+    // Primary first, then the fallback. Each branch is a no-op when that
+    // provider has no key configured, so we never spend a call to learn that.
+    console.log('[AI Chat] route', {
+      role,
+      audience: route.audience,
+      primary: route.primary,
+      reason: route.reason,
+    })
+    await providers[route.primary]()
+    if (!replyText) await providers[route.fallback]()
 
     // Grounded fallback if no LLM provider is reachable
     if (!replyText) {
@@ -1570,6 +1597,11 @@ Guidelines:
         role: 'assistant',
         content: replyText,
       },
+      // Which model really answered. The client shows this so a user (and a
+      // support engineer reading a screenshot) can tell a premium answer from a
+      // cheap one, and can see a fallback that happened quietly.
+      answeredBy: answeredBy ?? { provider: null, model: null },
+      audience: route.audience,
       timestamp: new Date().toISOString(),
     })
   } catch (error) {

@@ -44,7 +44,14 @@ const reactRoot = createRoot(host);
 
 try {
   const LandingModule = await server.ssrLoadModule('/src/modules/landing/LandingPage.tsx');
-  await act(async () => { reactRoot.render(React.createElement(LandingModule.default)); });
+  // The page reads its copy from the shared dictionaries, so it must be mounted
+  // the way main.tsx mounts it — inside LanguageProvider. Without the provider
+  // the fallback translator returns keys and the copy assertions below would be
+  // testing the harness rather than the page.
+  const { LanguageProvider } = await server.ssrLoadModule('/src/shared/contexts/LanguageProvider.tsx');
+  await act(async () => {
+    reactRoot.render(React.createElement(LanguageProvider, null, React.createElement(LandingModule.default)));
+  });
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 80)); });
 
   const svg = host.querySelector('.landing-hero-art svg.campus3d-svg');
@@ -82,6 +89,126 @@ try {
     const actions = host.querySelectorAll('.landing-hero-actions a').length;
     return heading.includes('Less busywork') && actions >= 2;
   })());
+
+  // ── Language switching, verified by switching rather than by inspection ──
+  // The public page must carry the same switcher as the rest of the platform,
+  // and the switcher must actually repaint the page's own copy.
+  const beforeLang = host.querySelector('#hero-heading')?.textContent ?? '';
+  const switcher = host.querySelector('.landing-header-actions select');
+  check('landing i18n: the header carries the shared language switcher', !!switcher,
+    'no select inside .landing-header-actions');
+  check('landing i18n: the switcher offers every supported language',
+    (switcher?.querySelectorAll('option').length ?? 0) === 6,
+    `${switcher?.querySelectorAll('option').length ?? 0} options`);
+
+  const switcherLabel = switcher?.closest('label');
+  check('landing i18n: the switcher is labelled, not a bare select',
+    /language|भाषा|ಭಾಷೆ/i.test(switcherLabel?.textContent ?? '') || !!switcher?.getAttribute('aria-label'));
+
+  // Repaint in Kannada through the real provider and re-read the DOM. A dictionary
+  // that is complete but never wired to the page would pass a key-count test and
+  // fail this one.
+  await act(async () => {
+    const select = host.querySelector('.landing-header-actions select');
+    if (select) {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'kn');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+  });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)); });
+  const afterKn = host.querySelector('#hero-heading')?.textContent ?? '';
+  check('landing i18n: switching to Kannada repaints the headline', afterKn !== beforeLang && /[\u0C80-\u0CFF]/.test(afterKn),
+    `headline stayed "${afterKn.slice(0, 60)}"`);
+  const knFaq = host.querySelector('.landing-faq-item summary')?.textContent ?? '';
+  const knRole = host.querySelector('.landing-role-tab strong')?.textContent ?? '';
+  const knNav = host.querySelector('.landing-desktop-nav a')?.textContent ?? '';
+  check('landing i18n: the FAQ, role tabs and navigation arrive in Kannada too',
+    /[\u0C80-\u0CFF]/.test(knFaq) && /[\u0C80-\u0CFF]/.test(knRole) && /[\u0C80-\u0CFF]/.test(knNav),
+    `faq="${knFaq.slice(0, 30)}" role="${knRole}" nav="${knNav}"`);
+
+  // Hinglish/Hindi shares the same path; check one more locale so a hardcoded
+  // "kn only" special case would be caught.
+  await act(async () => {
+    const select = host.querySelector('.landing-header-actions select');
+    if (select) {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'hi');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+  });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)); });
+  const afterHi = host.querySelector('#hero-heading')?.textContent ?? '';
+  check('landing i18n: switching to Hindi repaints the headline', /[\u0900-\u097F]/.test(afterHi),
+    `headline was "${afterHi.slice(0, 60)}"`);
+
+  // A language with no reviewed landing copy must fall back to readable English,
+  // never to raw keys like "landing.hero.titleLead".
+  await act(async () => {
+    const select = host.querySelector('.landing-header-actions select');
+    if (select) {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'ta');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+  });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)); });
+  const afterTa = host.querySelector('#hero-heading')?.textContent ?? '';
+  check('landing i18n: an unreviewed locale falls back to English, not raw keys',
+    /Less busywork/i.test(afterTa) && !/landing\./.test(host.textContent ?? ''),
+    `headline was "${afterTa.slice(0, 60)}"`);
+
+  // ── Contact section ──────────────────────────────────────────────────────
+  const contact = host.querySelector('#contact');
+  check('landing contact: the page offers a way to get in touch', !!contact);
+  check('landing contact: the desktop header links to it',
+    !!host.querySelector('.landing-desktop-nav a[href="#contact"]'));
+  // The mobile menu is mounted on demand, so open it before looking inside.
+  await act(async () => { host.querySelector('.landing-menu-toggle')?.click(); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  check('landing contact: the mobile menu links to it too',
+    !!host.querySelector('.landing-mobile-nav a[href="#contact"]'));
+  await act(async () => { host.querySelector('.landing-menu-toggle')?.click(); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+  check('landing contact: it is announced as a labelled region',
+    contact?.getAttribute('aria-labelledby') === 'contact-heading' &&
+    !!host.querySelector('#contact #contact-heading'));
+
+  // The critical property: a public page must never ship a mailto with no
+  // recipient. Either a real address is configured and linked, or the page
+  // says so honestly and links the FAQ instead.
+  const mailtos = [...host.querySelectorAll('#contact a[href^="mailto:"]')];
+  const pending = host.querySelector('#contact .landing-contact-pending');
+  const { hasContactEmail: contactConfigured } = await server.ssrLoadModule('/src/shared/constants/contact.ts');
+  check('landing contact: any mailto carries a real recipient',
+    mailtos.every((a) => /^mailto:[^?]*@/.test(a.getAttribute('href') ?? '')),
+    mailtos.map((a) => a.getAttribute('href')).join(', '));
+  // Exactly one of the two states must hold, decided by the constant — not by
+  // whatever happened to render.
+  if (contactConfigured) {
+    check('landing contact: a configured address becomes one working mail link',
+      mailtos.length === 1 && !pending,
+      `${mailtos.length} mailto link(s), pending note: ${!!pending}`);
+    check('landing contact: the mail link opens an enquiry to that address',
+      /^mailto:[^?]+@[^?]+\?subject=/.test(mailtos[0]?.getAttribute('href') ?? ''),
+      mailtos[0]?.getAttribute('href') ?? 'no href');
+  } else {
+    check('landing contact: with no address configured, it explains rather than links',
+      mailtos.length === 0 && !!pending,
+      `${mailtos.length} mailto link(s), pending note: ${!!pending}`);
+  }
+  check('landing contact: the FAQ is still one tap away',
+    !!host.querySelector('#contact a[href="#faqs"]'));
+
+  // Contact copy must translate with the rest of the page.
+  await act(async () => {
+    const select = host.querySelector('.landing-header-actions select');
+    if (select) {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'kn');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+  });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 40)); });
+  check('landing contact: the section translates with the page',
+    /[\u0C80-\u0CFF]/.test(host.querySelector('#contact #contact-heading')?.textContent ?? ''),
+    host.querySelector('#contact #contact-heading')?.textContent ?? '');
 
   // ── The cost claims, verified rather than asserted ──────────────────────
   const campus = fs.readFileSync(path.join(root, 'src/shared/visuals/Campus3D.tsx'), 'utf8');

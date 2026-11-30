@@ -5,54 +5,23 @@ import {
   ClipboardCheck, GraduationCap, Languages, Palette, ShieldCheck, Smartphone,
   Sparkles, Users, Wallet, Workflow,
 } from 'lucide-react';
+import { useTranslation } from '@/shared/contexts/LanguageProvider';
+import type { TranslationKey } from '@/shared/i18n/translations';
 
-const COMPARISON_ROWS = [
-  {
-    moment: 'Starting the day',
-    without: 'Check notices, ask around, and piece together what changed.',
-    with: 'Open one workspace and see the classes, tasks, and updates that matter to your role.',
-  },
-  {
-    moment: 'Tracking attendance',
-    without: 'Move between registers, spreadsheets, and follow-up messages.',
-    with: 'Keep attendance connected to classes and make the record easier to review.',
-  },
-  {
-    moment: 'Preparing assessments',
-    without: 'Rebuild question papers and chase review steps by hand.',
-    with: 'Use question banks, preparation workflows, and reviewable AI assistance where it is enabled.',
-  },
-  {
-    moment: 'Handling fees and campus requests',
-    without: 'Search for receipts, status updates, and the person who owns the next step.',
-    with: 'Keep ledgers, requests, and approvals in a clearer shared trail.',
-  },
-  {
-    moment: 'Supporting students after class',
-    without: 'Point learners to another portal, another login, or another source of truth.',
-    with: 'Bring academic life and assigned upskill courses into the same student experience.',
-  },
-];
+const COMPARISON_ROWS = [1, 2, 3, 4, 5].map((n) => ({
+  moment: `landing.why.row${n}Moment`,
+  without: `landing.why.row${n}Without`,
+  with: `landing.why.row${n}With`,
+})) as { moment: TranslationKey; without: TranslationKey; with: TranslationKey }[];
 
 const SPECIAL_POINTS = [
-  {
-    icon: Workflow,
-    title: 'One campus, not ten tabs',
-    body: 'Academics, operations, finance, and student learning stop feeling like separate worlds.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'People still make the calls',
-    body: 'Role-based access and review steps keep responsibility with the people who know the college best.',
-  },
-  {
-    icon: Palette,
-    title: 'Shaped around your college',
-    body: 'Branding, permissions, academic rules, and language options can reflect how your institution works.',
-  },
-];
+  { icon: Workflow, titleKey: 'landing.why.point1Title', bodyKey: 'landing.why.point1Body' },
+  { icon: ShieldCheck, titleKey: 'landing.why.point2Title', bodyKey: 'landing.why.point2Body' },
+  { icon: Palette, titleKey: 'landing.why.point3Title', bodyKey: 'landing.why.point3Body' },
+] as const satisfies readonly { icon: typeof Workflow; titleKey: TranslationKey; bodyKey: TranslationKey }[];
 
 function EffortGraph() {
+  const { t } = useTranslation();
   const titleId = useId();
   const descId = useId();
 
@@ -60,15 +29,15 @@ function EffortGraph() {
     <figure className="landing-graph-card">
       <div className="landing-graph-top">
         <div>
-          <h3>The shape of a semester</h3>
-          <p>Less chasing. More room for the work that matters.</p>
+          <h3>{t('landing.graph.title')}</h3>
+          <p>{t('landing.graph.subtitle')}</p>
         </div>
       </div>
-      <p className="landing-graph-y-label">More manual follow-up</p>
+      <p className="landing-graph-y-label">{t('landing.graph.yLabel')}</p>
       <svg className="landing-graph" viewBox="0 0 640 200" preserveAspectRatio="none" role="img" aria-labelledby={titleId} aria-describedby={descId}>
-        <title id={titleId}>Illustrative manual coordination effort across a semester</title>
+        <title id={titleId}>{t('landing.graph.svgTitle')}</title>
         <desc id={descId}>
-          A conceptual comparison. Without a connected system, manual coordination stays high and spikes around assessments and results. With Vriddhi, the illustrative effort is lower and steadier. This is not measured customer data.
+          {t('landing.graph.svgDesc')}
         </desc>
         <g className="landing-graph-grid" aria-hidden="true">
           <line x1="8" y1="15" x2="632" y2="15" vectorEffect="non-scaling-stroke" />
@@ -81,44 +50,45 @@ function EffortGraph() {
         <path className="landing-graph-line landing-graph-line-with" vectorEffect="non-scaling-stroke" d="M8 138 C72 130 112 120 166 116 S252 102 304 98 S392 88 440 82 S540 74 632 68" />
       </svg>
       <div className="landing-graph-xlabels" aria-hidden="true">
-        <span>Start</span><span>Classes</span><span>Tests</span><span>Results</span><span>Review</span>
+        <span>{t('landing.graph.start')}</span><span>{t('landing.graph.classes')}</span><span>{t('landing.graph.tests')}</span><span>{t('landing.graph.results')}</span><span>{t('landing.graph.review')}</span>
       </div>
-      <div className="landing-graph-scale" aria-hidden="true"><span>Less manual follow-up</span><span>A semester →</span></div>
+      <div className="landing-graph-scale" aria-hidden="true"><span>{t('landing.graph.less')}</span><span>{t('landing.graph.semester')}</span></div>
       <div className="landing-graph-legend">
-        <span><i className="legend-without" aria-hidden="true" />Without a connected system</span>
-        <span><i className="legend-with" aria-hidden="true" />With Vriddhi</span>
+        <span><i className="legend-without" aria-hidden="true" />{t('landing.why.withoutLabel')}</span>
+        <span><i className="legend-with" aria-hidden="true" />{t('landing.graph.legendWith')}</span>
       </div>
-      <figcaption>Illustrative workflow comparison, not measured customer results. The point is the pattern: connected records can reduce repeated follow-up.</figcaption>
+      <figcaption>{t('landing.graph.caption')}</figcaption>
     </figure>
   );
 }
 
 export function WhyVriddhiSection() {
+  const { t } = useTranslation();
   return (
     <section className="landing-why landing-section" id="why-vriddhi" aria-labelledby="why-heading">
       <div className="landing-container">
         <div className="landing-section-heading landing-centered-heading">
-          <p className="landing-eyebrow">WHY COLLEGES LOOK AT VRIDDHI</p>
-          <h2 id="why-heading">It’s not just software.<br />It’s a calmer college day.</h2>
-          <p>Most colleges don’t need another dashboard. They need fewer loose ends. Here’s the difference a connected campus can make.</p>
+          <p className="landing-eyebrow">{t('landing.why.eyebrow')}</p>
+          <h2 id="why-heading">{t('landing.why.titleLead')}<br />{t('landing.why.titleTail')}</h2>
+          <p>{t('landing.why.description')}</p>
         </div>
 
-        <div className="landing-comparison" role="group" aria-label="Without a connected system compared with Vriddhi">
+        <div className="landing-comparison" role="group" aria-label={t('landing.why.comparisonLabel')}>
           {COMPARISON_ROWS.map((row) => (
             <article key={row.moment} className="landing-comparison-row">
-              <h3>{row.moment}</h3>
+              <h3>{t(row.moment)}</h3>
               <div className="landing-comparison-cell is-without">
-                <span className="landing-comparison-label">Without a connected system</span>
-                <p>{row.without}</p>
+                <span className="landing-comparison-label">{t('landing.why.withoutLabel')}</span>
+                <p>{t(row.without)}</p>
               </div>
               <div className="landing-comparison-cell is-with">
-                <span className="landing-comparison-label"><Check size={14} aria-hidden="true" />With Vriddhi</span>
-                <p>{row.with}</p>
+                <span className="landing-comparison-label"><Check size={14} aria-hidden="true" />{t('landing.why.withLabel')}</span>
+                <p>{t(row.with)}</p>
               </div>
             </article>
           ))}
         </div>
-        <p className="landing-comparison-note">A comparison of typical disconnected workflows, not a claim about every other platform.</p>
+        <p className="landing-comparison-note">{t('landing.why.note')}</p>
 
         <EffortGraph />
 
@@ -126,10 +96,10 @@ export function WhyVriddhiSection() {
           {SPECIAL_POINTS.map((point) => {
             const Icon = point.icon;
             return (
-              <article key={point.title} className="landing-special-card">
+              <article key={point.titleKey} className="landing-special-card">
                 <span className="landing-feature-icon landing-icon-mint"><Icon size={23} strokeWidth={1.7} /></span>
-                <h3>{point.title}</h3>
-                <p>{point.body}</p>
+                <h3>{t(point.titleKey)}</h3>
+                <p>{t(point.bodyKey)}</p>
               </article>
             );
           })}
@@ -140,32 +110,33 @@ export function WhyVriddhiSection() {
 }
 
 const MOBILE_TABS = [
-  { id: 'today', label: 'Today' },
-  { id: 'learn', label: 'Learn' },
-  { id: 'campus', label: 'Campus' },
-] as const;
+  { id: 'today', labelKey: 'landing.mobile.tabToday' },
+  { id: 'learn', labelKey: 'landing.mobile.tabLearn' },
+  { id: 'campus', labelKey: 'landing.mobile.tabCampus' },
+] as const satisfies readonly { id: string; labelKey: TranslationKey }[];
 
 type MobileTab = (typeof MOBILE_TABS)[number]['id'];
 
-const MOBILE_CARDS: Record<MobileTab, { title: string; body: string; icon: typeof CalendarDays }[]> = {
+const MOBILE_CARDS: Record<MobileTab, { titleKey: TranslationKey; bodyKey: TranslationKey; icon: typeof CalendarDays }[]> = {
   today: [
-    { title: 'Your classes', body: 'See what’s scheduled and what changed.', icon: CalendarDays },
-    { title: 'Attendance', body: 'Keep your own record in view.', icon: ClipboardCheck },
-    { title: 'Next assessment', body: 'Find instructions and upcoming work.', icon: BookOpen },
+    { titleKey: 'landing.mobile.today1Title', bodyKey: 'landing.mobile.today1Body', icon: CalendarDays },
+    { titleKey: 'landing.mobile.today2Title', bodyKey: 'landing.mobile.today2Body', icon: ClipboardCheck },
+    { titleKey: 'landing.mobile.today3Title', bodyKey: 'landing.mobile.today3Body', icon: BookOpen },
   ],
   learn: [
-    { title: 'Assigned courses', body: 'Continue the upskill courses your college assigned.', icon: GraduationCap },
-    { title: 'Progress', body: 'Pick up where you left off.', icon: Sparkles },
-    { title: 'Materials', body: 'Open learning content from the same workspace.', icon: BookOpen },
+    { titleKey: 'landing.mobile.learn1Title', bodyKey: 'landing.mobile.learn1Body', icon: GraduationCap },
+    { titleKey: 'landing.mobile.learn2Title', bodyKey: 'landing.mobile.learn2Body', icon: Sparkles },
+    { titleKey: 'landing.mobile.learn3Title', bodyKey: 'landing.mobile.learn3Body', icon: BookOpen },
   ],
   campus: [
-    { title: 'Fee information', body: 'Check records and finance-office guidance.', icon: Wallet },
-    { title: 'Library', body: 'See student-facing library activity where enabled.', icon: BookOpen },
-    { title: 'Updates', body: 'Keep campus notices easier to find.', icon: Users },
+    { titleKey: 'landing.mobile.campus1Title', bodyKey: 'landing.mobile.campus1Body', icon: Wallet },
+    { titleKey: 'landing.mobile.campus2Title', bodyKey: 'landing.mobile.campus2Body', icon: BookOpen },
+    { titleKey: 'landing.mobile.campus3Title', bodyKey: 'landing.mobile.campus3Body', icon: Users },
   ],
 };
 
 export function MobileViewSection() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<MobileTab>('today');
   const cardsId = useId();
   const cards = MOBILE_CARDS[tab];
@@ -174,46 +145,46 @@ export function MobileViewSection() {
     <section className="landing-mobile-view landing-section" id="mobile-view" aria-labelledby="mobile-view-heading">
       <div className="landing-container landing-mobile-view-grid">
         <div className="landing-section-heading">
-          <p className="landing-eyebrow">MOBILE VIEW</p>
-          <h2 id="mobile-view-heading">Your college day,<br />in your pocket.</h2>
-          <p>Students and staff are not always at a desk. Vriddhi’s responsive workspace and installable app experience keep the next step close — on a phone, tablet, or laptop.</p>
+          <p className="landing-eyebrow">{t('landing.mobile.eyebrow')}</p>
+          <h2 id="mobile-view-heading">{t('landing.mobile.titleLead')}<br />{t('landing.mobile.titleTail')}</h2>
+          <p>{t('landing.mobile.description')}</p>
           <ul className="landing-mobile-points">
-            <li><Check size={16} aria-hidden="true" />Designed for small screens, not squeezed onto them</li>
-            <li><Check size={16} aria-hidden="true" />Installable from supported browsers</li>
-            <li><Check size={16} aria-hidden="true" />The same role-based access as the desktop workspace</li>
+            <li><Check size={16} aria-hidden="true" />{t('landing.mobile.point1')}</li>
+            <li><Check size={16} aria-hidden="true" />{t('landing.mobile.point2')}</li>
+            <li><Check size={16} aria-hidden="true" />{t('landing.mobile.point3')}</li>
           </ul>
-          <Link className="landing-button landing-button-primary" to="/student/login">Open student sign-in <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link className="landing-button landing-button-primary" to="/student/login">{t('landing.mobile.cta')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
 
         <div className="landing-phone-stage">
-          <div className="landing-phone" role="group" aria-label="Illustrative mobile workspace preview">
+          <div className="landing-phone" role="group" aria-label={t('landing.mobile.groupLabel')}>
             <div className="landing-phone-notch" aria-hidden="true" />
             <div className="landing-phone-screen">
               <div className="landing-phone-header">
                 <span className="landing-phone-logo">V</span>
-                <div><strong>Vriddhi</strong><span>Student workspace</span></div>
+                <div><strong>Vriddhi</strong><span>{t('landing.mobile.studentWorkspace')}</span></div>
                 <Smartphone size={17} aria-hidden="true" />
               </div>
-              <div className="landing-phone-tabs" role="group" aria-label="Preview a mobile workspace area">
+              <div className="landing-phone-tabs" role="group" aria-label={t('landing.mobile.tabsLabel')}>
                 {MOBILE_TABS.map((item) => (
-                  <button key={item.id} type="button" aria-pressed={tab === item.id} aria-controls={cardsId} onClick={() => setTab(item.id)}>{item.label}</button>
+                  <button key={item.id} type="button" aria-pressed={tab === item.id} aria-controls={cardsId} onClick={() => setTab(item.id)}>{t(item.labelKey)}</button>
                 ))}
               </div>
               <div className="landing-phone-cards" id={cardsId} aria-live="polite" aria-atomic="true">
                 {cards.map((card) => {
                   const Icon = card.icon;
                   return (
-                    <div key={card.title} className="landing-phone-card">
+                    <div key={card.titleKey} className="landing-phone-card">
                       <span><Icon size={17} aria-hidden="true" /></span>
-                      <div><strong>{card.title}</strong><p>{card.body}</p></div>
+                      <div><strong>{t(card.titleKey)}</strong><p>{t(card.bodyKey)}</p></div>
                     </div>
                   );
                 })}
               </div>
-              <div className="landing-phone-footer" aria-hidden="true">Illustrative preview</div>
+              <div className="landing-phone-footer" aria-hidden="true">{t('landing.mobile.preview')}</div>
             </div>
           </div>
-          <p className="landing-phone-note">Your college’s live information appears after sign-in.</p>
+          <p className="landing-phone-note">{t('landing.mobile.note')}</p>
         </div>
       </div>
     </section>
@@ -222,54 +193,59 @@ export function MobileViewSection() {
 
 const ACCENTS = [
   // The deeper brand teal keeps small white preview text readable (AA).
-  { id: 'teal', label: 'Teal', value: '#0f766e' },
-  { id: 'indigo', label: 'Indigo', value: '#4f46e5' },
-  { id: 'amber', label: 'Amber', value: '#b45309' },
-  { id: 'rose', label: 'Rose', value: '#be123c' },
+  { id: 'teal', labelKey: 'landing.custom.accentTeal', value: '#0f766e' },
+  { id: 'indigo', labelKey: 'landing.custom.accentIndigo', value: '#4f46e5' },
+  { id: 'amber', labelKey: 'landing.custom.accentAmber', value: '#b45309' },
+  { id: 'rose', labelKey: 'landing.custom.accentRose', value: '#be123c' },
 ] as const;
 
+const DEFAULT_COLLEGE_NAME = 'Your college';
+
 export function CustomizationSection() {
+  const { t } = useTranslation();
   const [accent, setAccent] = useState<(typeof ACCENTS)[number]['value']>('#0f766e');
-  const [collegeName, setCollegeName] = useState('Your college');
-  const previewName = collegeName.trim() || 'Your college';
+  // The field starts empty so the translated placeholder shows; anything typed
+  // is the college's own name and is never translated.
+  const [collegeName, setCollegeName] = useState('');
+  const previewName = collegeName.trim() || t('landing.custom.namePlaceholder');
 
   return (
     <section className="landing-custom landing-section" id="customise" aria-labelledby="custom-heading">
       <div className="landing-container landing-custom-grid">
         <div className="landing-section-heading">
-          <p className="landing-eyebrow">MAKE IT YOURS</p>
-          <h2 id="custom-heading">It should feel like your college.<br />Because it is.</h2>
-          <p>Vriddhi can be shaped around your institution’s identity and working style — not the other way around.</p>
+          <p className="landing-eyebrow">{t('landing.custom.eyebrow')}</p>
+          <h2 id="custom-heading">{t('landing.custom.titleLead')}<br />{t('landing.custom.titleTail')}</h2>
+          <p>{t('landing.custom.description')}</p>
           <div className="landing-custom-options">
-            <div><Palette size={19} aria-hidden="true" /><span><strong>Identity</strong>College name, logo, and accent choices.</span></div>
-            <div><ShieldCheck size={19} aria-hidden="true" /><span><strong>Access</strong>Workspaces shaped by role and responsibility.</span></div>
-            <div><Workflow size={19} aria-hidden="true" /><span><strong>Academic rules</strong>Scheme packs and workflows that match your setup.</span></div>
-            <div><Languages size={19} aria-hidden="true" /><span><strong>Language</strong>Student-facing options including English, Kannada, Tamil, Telugu, Malayalam, and Hindi.</span></div>
+            <div><Palette size={19} aria-hidden="true" /><span><strong>{t('landing.custom.identityTitle')}</strong>{t('landing.custom.identityBody')}</span></div>
+            <div><ShieldCheck size={19} aria-hidden="true" /><span><strong>{t('landing.custom.accessTitle')}</strong>{t('landing.custom.accessBody')}</span></div>
+            <div><Workflow size={19} aria-hidden="true" /><span><strong>{t('landing.custom.rulesTitle')}</strong>{t('landing.custom.rulesBody')}</span></div>
+            <div><Languages size={19} aria-hidden="true" /><span><strong>{t('landing.custom.languageTitle')}</strong>{t('landing.custom.languageBody')}</span></div>
           </div>
         </div>
 
         <div className="landing-custom-preview-card">
           <div className="landing-custom-controls">
-            <label htmlFor="college-preview-name">Try a college name</label>
-            <input id="college-preview-name" type="text" value={collegeName} maxLength={32} onChange={(event) => setCollegeName(event.target.value)} placeholder="Your college" />
-            <span className="landing-custom-swatch-label" id="accent-label">Pick an accent</span>
+            <label htmlFor="college-preview-name">{t('landing.custom.nameLabel')}</label>
+            <input id="college-preview-name" type="text" value={collegeName} maxLength={32} onChange={(event) => setCollegeName(event.target.value)} placeholder={t('landing.custom.namePlaceholder')} />
+            <span className="landing-custom-swatch-label" id="accent-label">{t('landing.custom.accentLabel')}</span>
             <div className="landing-custom-swatches" role="group" aria-labelledby="accent-label">
               {ACCENTS.map((item) => (
-                <button key={item.id} type="button" aria-label={`${item.label} accent`} aria-pressed={accent === item.value} style={{ background: item.value }} onClick={() => setAccent(item.value)} />
+                <button key={item.id} type="button" aria-label={t('landing.custom.accentAria', { accent: t(item.labelKey) })} aria-pressed={accent === item.value} style={{ background: item.value }} onClick={() => setAccent(item.value)} />
               ))}
             </div>
           </div>
           <div className="landing-custom-preview" style={{ borderTopColor: accent }}>
             <div className="landing-custom-preview-header" style={{ background: accent }}>
               <span className="landing-custom-preview-logo" aria-hidden="true">{previewName.slice(0, 1).toUpperCase()}</span>
-              <div><strong>{previewName}</strong><span>Connected workspace</span></div>
+              <div><strong>{previewName}</strong><span>{t('landing.custom.previewConnected')}</span></div>
             </div>
             <div className="landing-custom-preview-body">
-              <div className="landing-custom-preview-row"><span style={{ background: accent }} /><div><strong>Welcome back</strong><p>Your role, your records, your next step.</p></div></div>
-              <div className="landing-custom-preview-row"><span style={{ background: accent }} /><div><strong>Today at a glance</strong><p>Classes, tasks, and updates in one place.</p></div></div>
+              <div className="landing-custom-preview-row"><span style={{ background: accent }} /><div><strong>{t('landing.custom.welcomeTitle')}</strong><p>{t('landing.custom.welcomeBody')}</p></div></div>
+              <div className="landing-custom-preview-row"><span style={{ background: accent }} /><div><strong>{t('landing.custom.todayTitle')}</strong><p>{t('landing.custom.todayBody')}</p></div></div>
             </div>
           </div>
-          <p className="landing-custom-note">A look-and-feel preview, not your college’s live settings. Available options depend on your institution’s setup.</p>
+          <p className="landing-custom-note">{t('landing.custom.note')}</p>
         </div>
       </div>
     </section>
@@ -277,51 +253,40 @@ export function CustomizationSection() {
 }
 
 const AI_HELP = [
-  {
-    icon: BrainCircuit,
-    title: 'A first draft, not a final decision',
-    body: 'Where enabled, AI can help draft questions and question papers from the college’s question bank, giving faculty a starting point instead of a blank page.',
-  },
-  {
-    icon: ClipboardCheck,
-    title: 'Reviewable grading support',
-    body: 'Objective tests can be auto-scored, and written answers can receive rubric-based or AI-assisted suggestions for faculty review — not silent final judgement.',
-  },
-  {
-    icon: Languages,
-    title: 'Help in the learner’s language',
-    body: 'AI-assisted question generation can work in supported Indian languages, so language does not have to be the barrier to a useful first draft.',
-  },
-];
+  { icon: BrainCircuit, titleKey: 'landing.ai.card1Title', bodyKey: 'landing.ai.card1Body' },
+  { icon: ClipboardCheck, titleKey: 'landing.ai.card2Title', bodyKey: 'landing.ai.card2Body' },
+  { icon: Languages, titleKey: 'landing.ai.card3Title', bodyKey: 'landing.ai.card3Body' },
+] as const satisfies readonly { icon: typeof BrainCircuit; titleKey: TranslationKey; bodyKey: TranslationKey }[];
 
 export function AiSection() {
+  const { t } = useTranslation();
   return (
     <section className="landing-ai landing-section" id="ai" aria-labelledby="ai-heading">
       <div className="landing-container">
         <div className="landing-section-heading landing-centered-heading">
-          <p className="landing-eyebrow">AI, WITH PEOPLE IN CHARGE</p>
-          <h2 id="ai-heading">A helpful assistant.<br />Not the head of the college.</h2>
-          <p>AI should take some of the repetitive lifting off your team — while teachers and administrators keep the judgement, context, and final say.</p>
+          <p className="landing-eyebrow">{t('landing.ai.eyebrow')}</p>
+          <h2 id="ai-heading">{t('landing.ai.titleLead')}<br />{t('landing.ai.titleTail')}</h2>
+          <p>{t('landing.ai.description')}</p>
         </div>
         <div className="landing-ai-grid">
           {AI_HELP.map((item) => {
             const Icon = item.icon;
             return (
-              <article key={item.title} className="landing-ai-card">
+              <article key={item.titleKey} className="landing-ai-card">
                 <span className="landing-feature-icon landing-icon-peach"><Icon size={23} strokeWidth={1.7} /></span>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
+                <h3>{t(item.titleKey)}</h3>
+                <p>{t(item.bodyKey)}</p>
               </article>
             );
           })}
         </div>
-        <ol className="landing-ai-flow" aria-label="Human-reviewed AI workflow">
-          <li>Ask</li>
-          <li>Draft</li>
-          <li className="is-human">Faculty review</li>
-          <li>Use with confidence</li>
+        <ol className="landing-ai-flow" aria-label={t('landing.ai.flowLabel')}>
+          <li>{t('landing.ai.flowAsk')}</li>
+          <li>{t('landing.ai.flowDraft')}</li>
+          <li className="is-human">{t('landing.ai.flowReview')}</li>
+          <li>{t('landing.ai.flowUse')}</li>
         </ol>
-        <p className="landing-ai-note"><ShieldCheck size={16} aria-hidden="true" />AI features depend on your college’s configuration. When AI is unavailable, core academic workflows still have non-AI paths.</p>
+        <p className="landing-ai-note"><ShieldCheck size={16} aria-hidden="true" />{t('landing.ai.note')}</p>
       </div>
     </section>
   );

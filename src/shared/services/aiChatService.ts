@@ -2,6 +2,11 @@
 import { auth } from '@/Firebase/config';
 import { apiUrl, assertJsonResponse } from '@/shared/api/apiBase';
 import { buildLocalReply, deriveChatActions, type AIChatReply, type ChatAction } from './chatResponseRules';
+// Attribution logic is imported rather than defined here: this module imports
+// the Firebase config, which reads `import.meta.env` at import time, so anything
+// defined in this file could only be tested by building a whole Firebase
+// environment. The pure part lives in `chatAnswerSource.ts`.
+import { readAnsweredBy, readAudience, type AIChatAnsweredBy, type AIChatAudience } from './chatAnswerSource';
 
 /**
  * Vriddhi AI chat transport.
@@ -39,13 +44,20 @@ export interface SendChatMessageParams {
 /** `server` = LLM/grounded answer from the Cloud Function; `local` = offline composer. */
 export type AIChatReplySource = 'server' | 'local';
 
+
 export interface AIChatTransportReply extends AIChatReply {
   source: AIChatReplySource;
   /** Populated when `source === 'local'`: why the server path was not used. */
   fallbackReason?: string;
+  /** Which provider/model answered. Absent for local (composed) replies. */
+  answeredBy?: AIChatAnsweredBy;
+  /** The routing class the server used for this caller. */
+  audience?: AIChatAudience;
 }
 
 export type { AIChatReply, ChatAction, ChatActionIcon } from './chatResponseRules';
+export type { AIChatAnsweredBy, AIChatAudience, AIChatProvider } from './chatAnswerSource';
+export { providerLabel, readAnsweredBy } from './chatAnswerSource';
 export { deriveChatActions, isPaperAuthoringRole } from './chatResponseRules';
 
 export const AI_CHAT_ENDPOINT = apiUrl('/ai/chat');
@@ -96,7 +108,13 @@ export async function sendAIChatMessage({ messages, context }: SendChatMessagePa
     const data = await response.json();
     const content: unknown = data?.message?.content;
     if (typeof content === 'string' && content.trim()) {
-      return { content, actions: deriveChatActions(lastUserMessage, role), source: 'server' };
+      return {
+        content,
+        actions: deriveChatActions(lastUserMessage, role),
+        source: 'server',
+        answeredBy: readAnsweredBy(data?.answeredBy),
+        audience: readAudience(data?.audience),
+      };
     }
     fallbackReason = `Empty reply payload from ${AI_CHAT_ENDPOINT}`;
   } catch (err) {

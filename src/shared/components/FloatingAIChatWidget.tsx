@@ -3,6 +3,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, Send, Sparkles, Bot, User, Trash2, WifiOff } from 'lucide-react';
 import { useAuth } from '@/modules/auth/context/AuthContext';
 import { sendAIChatMessage, type AIChatMessage, type AIChatReplySource } from '../services/aiChatService';
+import {
+  providerLabel,
+  type AIChatAnsweredBy,
+  type AIChatAudience,
+} from '../services/chatAnswerSource';
 import ChatMarkdown from './chat/ChatMarkdown';
 import ChatActionPills from './chat/ChatActionPills';
 import CopyMessageButton from './chat/CopyMessageButton';
@@ -14,12 +19,21 @@ import CopyMessageButton from './chat/CopyMessageButton';
  * types whatever they need in natural language, and the reply carries its own
  * action pills derived from the question and the caller's role.
  */
+/**
+ * A chat message plus the attribution the SERVER reported for it.
+ *
+ * Kept local to the widget rather than added to `AIChatMessage`: attribution is
+ * a presentation concern, and the transport's message shape is shared with the
+ * offline composer, which has no model to attribute.
+ */
+type WidgetMessage = AIChatMessage & { answeredBy?: AIChatAnsweredBy; audience?: AIChatAudience };
+
 export default function FloatingAIChatWidget() {
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<AIChatMessage[]>([]);
+  const [messages, setMessages] = useState<WidgetMessage[]>([]);
   /**
    * Where the most recent answer came from. `local` flips the header badge to
    * "Offline answers" so a broken backend is visible instead of silently
@@ -105,13 +119,15 @@ Ask me anything in plain language — a concept you want explained, your attenda
         },
       });
 
-      const assistantMsg: AIChatMessage = {
+      const assistantMsg: WidgetMessage = {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         content: reply.content,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         actions: reply.actions,
         source: reply.source,
+        answeredBy: reply.answeredBy,
+        audience: reply.audience,
       };
 
       setReplySource(reply.source);
@@ -266,7 +282,20 @@ Ask me anything in plain language — a concept you want explained, your attenda
                       msg.role === 'user' ? 'text-teal-100' : 'text-slate-400'
                     }`}
                   >
-                    <span>{msg.timestamp}</span>
+                    <span className="flex items-center gap-1.5">
+                      {msg.timestamp}
+                      {/* Only for real model answers: the offline composer has no model. */}
+                      {msg.role === 'assistant' && msg.source === 'server' && msg.answeredBy && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[9px] font-medium text-slate-500 dark:text-slate-400"
+                          title={`Answered by ${msg.answeredBy.model || 'an unnamed model'}`}
+                          data-testid="ai-chat-answered-by"
+                        >
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {providerLabel(msg.answeredBy, msg.audience)}
+                        </span>
+                      )}
+                    </span>
                     {msg.role === 'assistant' && (
                       <CopyMessageButton text={msg.content} size="sm" className="text-[9px]" />
                     )}
