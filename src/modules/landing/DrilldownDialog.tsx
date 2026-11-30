@@ -144,7 +144,7 @@ export default function DrilldownDialog({ selection, onClose }: DrilldownDialogP
           {loginRole && (
             <Link className="landing-button landing-button-primary landing-button-small" to={loginRole.loginPath}>
               {t('landing.roles.signInAs', {
-                role: loginRole.id === 'students' ? t('landing.roleContent.students.label') : t(loginRole.labelKey),
+                role: t('signInLabelKey' in loginRole ? loginRole.signInLabelKey : loginRole.labelKey),
               })} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}

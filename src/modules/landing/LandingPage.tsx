@@ -85,9 +85,7 @@ export default function LandingPage() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const activeRole = LANDING_ROLES.find((role) => role.id === selectedRole)!;
-  const signInLabel = selectedRole === 'students'
-    ? t('landing.roleContent.students.label')
-    : t(activeRole.labelKey);
+  const signInLabel = t('signInLabelKey' in activeRole ? activeRole.signInLabelKey : activeRole.labelKey);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -145,6 +143,9 @@ export default function LandingPage() {
         {menuOpen && (
           <nav id="mobile-navigation" className="landing-mobile-nav" aria-label={t('landing.nav.mobileLabel')}>
             {NAVIGATION.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{t(item.key)}<ArrowUpRight size={16} aria-hidden="true" /></a>)}
+            {/* On narrow screens the header bar drops the sign-in button to fit, so
+                it lives here instead of disappearing. */}
+            <Link className="landing-mobile-nav-signin" to="/login" onClick={() => setMenuOpen(false)}>{t('landing.signIn')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
           </nav>
         )}
       </header>

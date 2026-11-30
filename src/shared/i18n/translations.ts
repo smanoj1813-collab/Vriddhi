@@ -747,6 +747,7 @@ export const en = {
   'landing.contact.faqPrompt': 'Looking for a quick answer?',
   'landing.contact.faqLink': 'Read the FAQs',
   'landing.contact.navLabel': 'Contact',
+  'landing.roleContent.students.signInLabel': 'Student',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -1492,6 +1493,7 @@ export const hi: Dictionary = {
   'landing.contact.faqPrompt': 'जल्दी उत्तर चाहिए?',
   'landing.contact.faqLink': 'सामान्य प्रश्न पढ़ें',
   'landing.contact.navLabel': 'संपर्क',
+  'landing.roleContent.students.signInLabel': 'विद्यार्थी',
 
 };
 
@@ -2234,6 +2236,7 @@ export const kn: Dictionary = {
   'landing.contact.faqPrompt': 'ತ್ವರಿತ ಉತ್ತರ ಬೇಕೇ?',
   'landing.contact.faqLink': 'ಪ್ರಶ್ನೆಗಳನ್ನು ಓದಿ',
   'landing.contact.navLabel': 'ಸಂಪರ್ಕ',
+  'landing.roleContent.students.signInLabel': 'ವಿದ್ಯಾರ್ಥಿ',
 
 };
 
@@ -2978,6 +2981,7 @@ export const ta: Dictionary = {
   'landing.contact.faqPrompt': 'Looking for a quick answer?',
   'landing.contact.faqLink': 'Read the FAQs',
   'landing.contact.navLabel': 'Contact',
+  'landing.roleContent.students.signInLabel': 'Student',
 
 };
 
@@ -3722,6 +3726,7 @@ export const te: Dictionary = {
   'landing.contact.faqPrompt': 'Looking for a quick answer?',
   'landing.contact.faqLink': 'Read the FAQs',
   'landing.contact.navLabel': 'Contact',
+  'landing.roleContent.students.signInLabel': 'Student',
 
 };
 
@@ -4466,6 +4471,7 @@ export const ml: Dictionary = {
   'landing.contact.faqPrompt': 'Looking for a quick answer?',
   'landing.contact.faqLink': 'Read the FAQs',
   'landing.contact.navLabel': 'Contact',
+  'landing.roleContent.students.signInLabel': 'Student',
 
 };
 

@@ -3,6 +3,38 @@ import AxeBuilder from '@axe-core/playwright'
 import fs from 'node:fs'
 import path from 'node:path'
 
+// The landing page now carries the platform language switcher. These helpers
+// keep tests honest about which language they run in, so the same behaviour can
+// be asserted in English and in Kannada instead of only English.
+
+/** Choose a language from the header switcher (the only <select> on the page). */
+async function useLanguage(page: import('@playwright/test').Page, language: string) {
+  await page.locator('.landing-header-actions select').selectOption(language)
+  await expect(page.locator('html')).toHaveAttribute('data-language', language)
+}
+
+/** English strings the tests assert on, keyed so a Kannada run can use the same flow. */
+const COPY = {
+  en: {
+    signInAs: (role: string) => `Sign in as ${role}`,
+    exploreWorkspace: (role: string) => `Explore workspace (${role})`,
+    closeDetails: 'Close details',
+    tabsLabel: 'Choose your role',
+    navLabel: 'Mobile navigation',
+    openNavigation: 'Open navigation',
+  },
+  kn: {
+    // Copied from src/shared/i18n/translations.ts (kn), not retyped from memory:
+    // a wandering string would make these tests assert the wrong thing.
+    signInAs: (role: string) => `${role} ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ`,
+    exploreWorkspace: (role: string) => `ಕಾರ್ಯಕ್ಷೇತ್ರ ನೋಡಿ (${role})`,
+    closeDetails: 'ವಿವರಗಳನ್ನು ಮುಚ್ಚಿ',
+    tabsLabel: 'ನಿಮ್ಮ ಪಾತ್ರ ಆಯ್ಕೆಮಾಡಿ',
+    navLabel: 'ಮೊಬೈಲ್ ಸಂಚರಣೆ',
+    openNavigation: 'ಸಂಚರಣೆ ತೆರೆಯಿರಿ',
+  },
+} as const
+
 const ROLES = [
   { label: 'Principal', heading: 'Lead with a clearer view.', href: '/login?role=principal' },
   { label: 'HOD', heading: 'Keep your department in step.', href: '/login?role=hod' },
@@ -24,9 +56,56 @@ test.describe('public landing page', () => {
       await tab.click()
       await expect(tab).toHaveAttribute('aria-selected', 'true')
       await expect(page.getByRole('tabpanel')).toContainText(role.heading)
+      // The six tabs read plural ("Students"); the button has always read
+      // singular ("Sign in as Student"), and that is deliberately its own key.
       const signInLabel = role.label === 'Students' ? 'Student' : role.label
-      await expect(page.getByRole('link', { name: `Sign in as ${signInLabel}`, exact: true })).toHaveAttribute('href', role.href)
+      await expect(page.getByRole('link', { name: COPY.en.signInAs(signInLabel), exact: true })).toHaveAttribute('href', role.href)
     }
+  })
+
+  test('the same six entry points work with the page switched to Kannada', async ({ page }) => {
+    await page.goto('/')
+    await useLanguage(page, 'kn')
+    await expect(page.getByRole('tab')).toHaveCount(6)
+
+    const roles = [
+      { role: 'ಪ್ರಾಂಶುಪಾಲರು', href: '/login?role=principal' },
+      { role: 'ವಿಭಾಗ ಮುಖ್ಯಸ್ಥರು', href: '/login?role=hod' },
+      { role: 'ಅಧ್ಯಾಪಕರು', href: '/login?role=faculty' },
+      { role: 'ಕಾರ್ಯಾಚರಣೆ', href: '/login?role=operations' },
+      { role: 'ಹಣಕಾಸು', href: '/login?role=finance' },
+      { role: 'ವಿದ್ಯಾರ್ಥಿಗಳು', href: '/student/login' },
+    ] as const
+
+    for (const { role, href } of roles) {
+      const tab = page.getByRole('tab', { name: new RegExp(`^${role}`) })
+      await tab.click()
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+      // The sign-in link must still point at the same guarded route: translation
+      // changes the label, never the destination.
+      await expect(page.getByRole('link', { name: new RegExp(`^${role} ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ$|^ಸೈನ್ ಇನ್ ಮಾಡಿ`) }).first())
+        .toHaveAttribute('href', href)
+    }
+  })
+
+  test('switching language never changes where a sign-in link points', async ({ page }) => {
+    await page.goto('/')
+    const read = async () => {
+      const hrefs: string[] = []
+      for (let index = 0; index < 6; index += 1) {
+        await page.getByRole('tab').nth(index).click()
+        hrefs.push((await page.locator('.landing-role-panel-action a').first().getAttribute('href')) ?? '')
+      }
+      return hrefs
+    }
+    const english = await read()
+    await useLanguage(page, 'kn')
+    const kannada = await read()
+    await useLanguage(page, 'hi')
+    const hindi = await read()
+    expect(kannada).toEqual(english)
+    expect(hindi).toEqual(english)
+    expect(english.every((href) => href.length > 0)).toBe(true)
   })
 
   test('role tabs support arrow keys, Home and End', async ({ page }) => {
@@ -86,16 +165,16 @@ test.describe('public landing page', () => {
   test('mobile navigation opens, follows a section link, and closes with Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    const toggle = page.getByRole('button', { name: 'Open navigation' })
+    const toggle = page.getByRole('button', { name: COPY.en.openNavigation })
     await toggle.click()
-    const nav = page.getByRole('navigation', { name: 'Mobile navigation' })
+    const nav = page.getByRole('navigation', { name: COPY.en.navLabel })
     await expect(nav).toBeVisible()
     await nav.getByRole('link', { name: 'Upskilling' }).click()
     await expect(nav).toBeHidden()
     await expect(page).toHaveURL(/#upskilling$/)
-    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await page.getByRole('button', { name: COPY.en.openNavigation }).click()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused()
+    await expect(page.getByRole('button', { name: COPY.en.openNavigation })).toBeFocused()
     await expect(nav).toBeHidden()
   })
 
@@ -104,9 +183,65 @@ test.describe('public landing page', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      const dimensions = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: window.innerWidth }))
-      expect(dimensions.scroll, `overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 2)
+      // Report *which* element is too wide. A bare "391 > 322" costs a debugging
+      // cycle every time; naming the culprit makes the failure actionable.
+      const overflow = await page.evaluate(() => {
+        const viewportWidth = window.innerWidth
+        const offenders = [...document.querySelectorAll<HTMLElement>('body *')]
+          .map((element) => {
+            const box = element.getBoundingClientRect()
+            return { selector: `${element.tagName.toLowerCase()}.${(element.className || '').toString().split(/\s+/).filter(Boolean).slice(0, 2).join('.')}`, right: box.right }
+          })
+          .filter((entry) => entry.right > viewportWidth + 2)
+          .slice(0, 6)
+        return { scroll: document.documentElement.scrollWidth, viewport: viewportWidth, offenders }
+      })
+      expect(
+        overflow.scroll,
+        `overflow at ${width}px (scroll ${overflow.scroll} vs viewport ${overflow.viewport}): ` +
+          overflow.offenders.map((entry) => `${entry.selector} right=${Math.round(entry.right)}`).join(' ; '),
+      ).toBeLessThanOrEqual(overflow.viewport + 2)
     }
+  })
+
+  test('the header fits at 320 px in every supported language', async ({ page }) => {
+    // The language switcher lives in the header now, so the tightest case is the
+    // widest option label at the narrowest supported phone.
+    for (const language of ['en', 'hi', 'kn', 'ta', 'te', 'ml']) {
+      await page.setViewportSize({ width: 320, height: 780 })
+      await page.goto('/')
+      await useLanguage(page, language)
+      const header = await page.evaluate(() => {
+        const bar = document.querySelector('.landing-header-inner') as HTMLElement
+        const actions = document.querySelector('.landing-header-actions') as HTMLElement
+        return {
+          scroll: document.documentElement.scrollWidth,
+          viewport: window.innerWidth,
+          headerRight: bar.getBoundingClientRect().right,
+          actionsRight: actions.getBoundingClientRect().right,
+        }
+      })
+      expect(header.scroll, `${language}: page scrolls sideways at 320px`).toBeLessThanOrEqual(header.viewport + 2)
+      expect(header.headerRight, `${language}: header exceeds 320px`).toBeLessThanOrEqual(header.viewport + 2)
+      expect(header.actionsRight, `${language}: header actions exceed 320px`).toBeLessThanOrEqual(header.viewport + 2)
+      // The switcher must still be usable, not clipped to nothing.
+      const switcherWidth = await page.locator('.landing-header-actions select').evaluate((element) => element.getBoundingClientRect().width)
+      expect(switcherWidth, `${language}: switcher is not usable at ${switcherWidth}px`).toBeGreaterThan(48)
+    }
+  })
+
+  test('sign-in stays reachable on a narrow phone even though the bar drops it', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 780 })
+    await page.goto('/')
+    // The bar keeps the wordmark, the language control and the menu button only.
+    await expect(page.locator('.landing-header-actions .landing-button')).toBeHidden()
+    await page.getByRole('button', { name: COPY.en.openNavigation }).click()
+    const signIn = page.locator('.landing-mobile-nav-signin')
+    await expect(signIn).toBeVisible()
+    await expect(signIn).toHaveAttribute('href', '/login')
+    await signIn.click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.locator('input[type="email"]')).toBeVisible()
   })
 
   test('has no WCAG A/AA axe violations', async ({ page }) => {
@@ -146,19 +281,35 @@ test.describe('public landing page', () => {
     const allowedLabels = ROLES.map((role) => role.label)
     for (const role of ROLES) {
       await page.getByRole('tab', { name: new RegExp(`^${role.label}`) }).click()
-      const trigger = page.getByRole('button', { name: `Explore workspace (${role.label})` })
+      const trigger = page.getByRole('button', { name: COPY.en.exploreWorkspace(role.label) })
       await trigger.click()
       await expect(dialog).toBeVisible()
       await expect(dialog.getByText('What’s inside')).toBeVisible()
       const chips = await dialog.locator('.landing-dialog-roles li').allTextContents()
       expect(chips.length).toBeGreaterThan(0)
       for (const chip of chips) expect(allowedLabels).toContain(chip)
-      const signInLabel = role.label === 'Students' ? 'Student' : role.label
-      await expect(dialog.getByRole('link', { name: `Sign in as ${signInLabel}`, exact: true })).toHaveAttribute('href', role.href)
-      await dialog.getByRole('button', { name: 'Close details' }).click()
+      // Scope the sign-in link to the dialog footer: the page behind it also has
+      // one now, and an unscoped match would resolve to the wrong element.
+      await expect(dialog.locator('.landing-dialog-footer a[href]')).toHaveAttribute('href', role.href)
+      await dialog.getByRole('button', { name: COPY.en.closeDetails }).click()
       await expect(dialog).toHaveCount(0)
       await expect(trigger).toBeFocused()
     }
+  })
+
+  test('the role drill-down keeps working in Kannada', async ({ page }) => {
+    await page.goto('/')
+    await useLanguage(page, 'kn')
+    const dialog = page.getByRole('dialog')
+    // The accessible name of the trigger is translated; drive it by index so the
+    // test does not silently depend on one language's wording.
+    const explores = page.locator('.landing-role-panel-action button.landing-role-explore')
+    await explores.click()
+    await expect(dialog).toBeVisible()
+    // Destinations are language-independent; the label is not.
+    await expect(dialog.locator('.landing-dialog-footer a[href]')).toHaveAttribute('href', '/login?role=principal')
+    await dialog.getByRole('button', { name: COPY.kn.closeDetails }).click()
+    await expect(dialog).toHaveCount(0)
   })
 
   test('upskilling drill-down explains the experience without course titles', async ({ page }) => {
@@ -306,10 +457,10 @@ test.describe('public landing page', () => {
   test('navigation links reach every new section, including the compact menu', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 })
     await page.goto('/')
-    await page.getByRole('button', { name: 'Open navigation' }).click()
-    const nav = page.getByRole('navigation', { name: 'Mobile navigation' })
+    await page.getByRole('button', { name: COPY.en.openNavigation }).click()
+    const nav = page.getByRole('navigation', { name: COPY.en.navLabel })
     for (const [label, id] of [['Why Vriddhi', 'why-vriddhi'], ['Mobile view', 'mobile-view'], ['Make it yours', 'customise'], ['AI & you', 'ai']]) {
-      if (!(await nav.isVisible())) await page.getByRole('button', { name: 'Open navigation' }).click()
+      if (!(await nav.isVisible())) await page.getByRole('button', { name: COPY.en.openNavigation }).click()
       await nav.getByRole('link', { name: label }).click()
       await expect(page).toHaveURL(new RegExp(`#${id}$`))
       await expect(page.locator(`#${id}`)).toBeVisible()

@@ -121,6 +121,9 @@ export const LANDING_ROLES = [
   },
   {
     id: 'students',
+    // The tab is plural ("Students"); the sign-in button has always read
+    // singular ("Sign in as Student"), so that phrase carries its own key.
+    signInLabelKey: 'landing.roleContent.students.signInLabel',
     label: 'Students',
     tagline: 'Your next step',
     heading: 'Your campus life. Your next chapter.',

@@ -114,6 +114,23 @@ test('the public English copy still reads as reviewed prose, not scaffolding', (
   }
 });
 
+test('the sign-in phrase for students stays singular while the tab stays plural', () => {
+  // A browser smoke test caught this: the six role tabs are plural ("Students")
+  // but the button has always read "Sign in as Student". Reusing the tab's label
+  // for the button silently changed public copy, so the two are separate keys.
+  assert.equal(en['landing.roleContent.students.label'], 'Students');
+  assert.equal(en['landing.roleContent.students.signInLabel'], 'Student');
+  assert.notEqual(
+    en['landing.roleContent.students.label'],
+    en['landing.roleContent.students.signInLabel'],
+    'the tab label and the sign-in phrase must not share one string',
+  );
+  for (const language of LANGUAGES) {
+    const value = dictionaries[language]['landing.roleContent.students.signInLabel'];
+    assert.ok(value.trim().length > 0, `${language}: the students sign-in phrase is empty`);
+  }
+});
+
 test('translating a key returns that language, and an unknown language is normalised', () => {
   assert.notEqual(translate('hi', 'landing.hero.titleLead'), translate('en', 'landing.hero.titleLead'));
   assert.equal(

@@ -89,3 +89,56 @@ test.describe(`${route} accessibility`, () => {
   })
 })
 }
+
+/**
+ * The public landing page is now the other front door: it carries the 3D hero,
+ * the role tabs, the compact menu and — since the language work — the header
+ * language switcher. The switcher is a native <select> inside a <label>, so the
+ * risk is a control whose accessible name comes from the wrong place.
+ */
+test.describe('/ accessibility', () => {
+  test('has no critical violations, including the language switcher', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+
+    const critical = results.violations.filter((v) => v.impact === 'critical')
+    for (const violation of results.violations.filter((v) => v.impact !== 'critical')) {
+      console.log(
+        `::warning title=axe landing (${violation.impact})::${violation.id} — ${violation.help} (${violation.nodes.length} node(s)): ${violation.nodes
+          .slice(0, 4)
+          .map((n) => n.target.join(' '))
+          .join(', ')}`,
+      )
+    }
+    const detail = critical.map(
+      (v) => `${v.id} [${v.impact}] ${v.help} → ${v.nodes.map((n) => `${n.target.join(' ')}`).join(' | ')}`,
+    )
+    for (const line of detail) console.log(`::error title=axe critical (landing)::${line.slice(0, 400)}`)
+    expect(detail, 'critical accessibility violations on the landing page').toEqual([])
+  })
+
+  test('the language switcher is named and operable from the keyboard', async ({ page }) => {
+    await page.goto('/')
+    const switcher = page.locator('.landing-header-actions select')
+    await expect(switcher).toHaveAccessibleName(/language/i)
+
+    // Reaching it by Tab, not by focus(): a control a screen-reader user cannot
+    // arrive at is not usable regardless of its label.
+    await page.locator('body').click({ position: { x: 5, y: 5 } })
+    let reached = false
+    for (let i = 0; i < 14; i += 1) {
+      await page.keyboard.press('Tab')
+      if (await switcher.evaluate((el) => el === document.activeElement)) { reached = true; break }
+    }
+    expect(reached, 'the language switcher is not reachable by Tab').toBe(true)
+
+    // And it changes the page from the keyboard.
+    await switcher.selectOption('kn')
+    await expect(page.locator('html')).toHaveAttribute('data-language', 'kn')
+    await expect(page.locator('#hero-heading')).toHaveText(/[\u0C80-\u0CFF]/)
+  })
+})
