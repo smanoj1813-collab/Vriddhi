@@ -309,12 +309,21 @@ export async function generateContentWithCache<T>(
   })
   const content = request.parse(generated.raw)
 
-  const storedId = cacheDocId({
-    kind: request.kind,
-    key: request.key,
-    model: generated.model,
-    promptVersion,
-  })
+  // Store under the id the NEXT caller will look up, which is derived from the
+  // tier's PRIMARY model (`lookupId`, computed before generation) — not from
+  // whichever model happened to answer.
+  //
+  // Writing under `generated.model` was a silent cache killer: whenever the
+  // primary model was unavailable and a fallback answered, the entry landed
+  // under a different id than every subsequent read, so the cache never hit
+  // again for that topic — the exact "silently never hits" failure this file's
+  // header warns about, invisible because the code still looks correct.
+  //
+  // `generated.model` is still recorded INSIDE the entry, so attribution stays
+  // honest (`model: cached.model || primaryModel`), and a genuine change to the
+  // registry's primary model still changes the key, so a new model never reuses
+  // an old model's output.
+  const storedId = lookupId
   await deps
     .writeCache(storedId, {
       content: generated.raw,

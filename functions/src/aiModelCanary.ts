@@ -26,7 +26,13 @@ import { logger } from 'firebase-functions'
 import * as admin from 'firebase-admin'
 
 import { geminiClient } from './config/aiProviders'
-import { describeModelLifecycle, geminiModelsFor, isModelUnavailableError, type AiTier } from './config/aiModels'
+import {
+  describeModelLifecycle,
+  geminiModelsFor,
+  isModelUnavailableError,
+  modelRegistryHealth,
+  type AiTier,
+} from './config/aiModels'
 
 const TIERS: AiTier[] = ['fast', 'quality']
 const CANARY_COLLECTION = 'platform'
@@ -40,6 +46,12 @@ export interface CanaryTierResult {
   unavailable: boolean
   latencyMs: number
   error?: string
+}
+
+/** Parses the canary's own timestamp so the registry is judged at the same instant. */
+function checkedAtDate(checkedAt: string): Date {
+  const parsed = new Date(checkedAt)
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed
 }
 
 /** Pure shape of the document the canary writes — unit-tested. */
@@ -60,6 +72,12 @@ export function buildCanaryDoc(results: CanaryTierResult[], checkedAt: string): 
     degradedTiers: results.filter((result) => !result.ok).map((result) => result.tier),
     tiers,
     lifecycle: describeModelLifecycle(),
+    // Static (no network) view of each tier as it stands TODAY: which models are
+    // skipped for being past their shutdown date, and whether a tier is running
+    // without a live model. The canary above only notices a dead model after a
+    // call fails; this notices it before any user is affected.
+    registry: modelRegistryHealth(checkedAtDate(checkedAt)),
+    registryWarnings: modelRegistryHealth(checkedAtDate(checkedAt)).flatMap((entry) => entry.warnings),
   }
 }
 

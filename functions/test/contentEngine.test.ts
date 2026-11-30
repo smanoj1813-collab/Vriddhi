@@ -311,36 +311,66 @@ describe('generateContentWithCache', () => {
     assert.equal(result.tokensOut, 500)
   })
 
-  it('keys on the tier primary model, so a tier fallback stores under the model that answered', async () => {
+  it('stores a fallback answer where the NEXT caller will look for it', async () => {
+    // This test used to assert the opposite ("stored under the answering
+    // model") with the reasoning "so the next fallback reuses it". That was
+    // backwards, and it was hiding a real defect: lookups are keyed on the
+    // tier's PRIMARY model (computed before generation), so an entry written
+    // under the fallback's id can never be found again by anyone. The cache
+    // would silently stop hitting for every topic that ever fell back — the
+    // "silently never hits" failure this file exists to catch.
     const h = harness()
-    const result = await generateContentWithCache(
-      { kind: 'paperAnswer', key: 'bcu|bcom|dcbb103|q1', tier: 'fast', prompt: 'p', parse: (raw) => raw },
-      {
-        ...h.deps,
-        // The model that actually answered is NOT the primary of the tier.
-        generate: async () => ({
-          raw: 'answer',
-          model: 'gemini-2.5-flash-lite',
-          tokensIn: 1,
-          tokensOut: 2,
-          thinkingTokens: 0,
-          cachedTokens: 0,
-        }),
-      },
-    )
-    assert.equal(result.model, 'gemini-2.5-flash-lite')
+    let modelCalls = 0
+    /** One cached generation whose generator answers with `modelCalls`'s model. */
+    const runOnce = (model: string) =>
+      generateContentWithCache(
+        { kind: 'paperAnswer', key: 'bcu|bcom|dcbb103|q1', tier: 'fast', prompt: 'p', parse: (raw) => raw },
+        {
+          ...h.deps,
+          generate: async () => {
+            modelCalls += 1
+            return {
+              raw: 'answer',
+              model,
+              tokensIn: 1,
+              tokensOut: 2,
+              thinkingTokens: 0,
+              cachedTokens: 0,
+            }
+          },
+        },
+      )
+    const primary = primaryModelForTier('fast')
+    // Any id that is not the primary stands in for "a fallback answered". The
+    // retired 2.5-flash-lite is a natural choice here: the registry now filters
+    // it OUT of the primary slot, which is exactly the situation being modelled.
+    const answered = 'gemini-2.5-flash-lite'
+    assert.notEqual(answered, primary, 'the fixture needs a fallback that differs from the primary')
+
+    const result = await runOnce(answered)
+
+    // Attribution stays honest: the result says who really answered.
+    assert.equal(result.model, answered)
+    // ...but the entry is filed where the next caller looks.
     assert.equal(
       result.cacheDocId,
       cacheDocId({
         kind: 'paperAnswer',
         key: 'bcu|bcom|dcbb103|q1',
-        model: 'gemini-2.5-flash-lite',
+        model: primary,
         promptVersion: AI_PROMPT_VERSIONS.paperAnswer,
       }),
-      'stored under the answering model, so the next fallback reuses it',
+      'a fallback answer must be stored under the primary key, or the cache never hits again',
     )
     assert.equal(h.store.has(result.cacheDocId), true)
+
+    // The real proof: ask again and get a cache HIT, not a second model call.
+    const second = await runOnce(answered)
+    assert.equal(modelCalls, 1, 'the second ask must not call the model again')
+    assert.equal(second.source, 'cache', 'the fallback answer must be reusable')
+    assert.equal(second.model, answered, 'and it must still report the model that produced the answer')
   })
+
 })
 
 describe('cache topology', () => {

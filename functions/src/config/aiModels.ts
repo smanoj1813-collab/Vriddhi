@@ -96,16 +96,73 @@ function parseModelList(raw: string | undefined | null): string[] {
     .filter(Boolean)
 }
 
+/** Today as a UTC `YYYY-MM-DD` string — the unit `shutdownOn` is written in. */
+export function todayUtc(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10)
+}
+
 /**
- * The ordered entries for a tier. Reads the environment on every call (v2
- * functions inject env at runtime, and tests need to switch it per case).
+ * True when a model's published shutdown date has passed.
+ *
+ * The date is inclusive-safe in the conservative direction: on the shutdown day
+ * itself we stop choosing the model, because Google retires models during the
+ * day in Mountain View time — an already-usable model costs nothing to skip,
+ * while a retired one costs a failed call on every single request.
+ *
+ * A missing date is NOT treated as expired (some entries carry no announced
+ * date); an unparseable date is also not expired, because a typo in this file
+ * must not silently empty a tier — `modelRegistryHealth()` surfaces both.
  */
-export function geminiModelEntries(tier: AiTier): GeminiModelEntry[] {
+export function isModelRetired(entry: GeminiModelEntry, now: Date = new Date()): boolean {
+  if (!entry.shutdownOn) return false
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.shutdownOn)) return false
+  return entry.shutdownOn <= todayUtc(now)
+}
+
+/**
+ * The entries for a tier exactly as configured, before any date filtering.
+ * Internal: everything outside this module must go through `geminiModelEntries`.
+ */
+function rawModelEntries(tier: AiTier): GeminiModelEntry[] {
   const override = parseModelList(process.env[MODEL_ENV_KEYS[tier]])
   if (override.length > 0) {
     return override.map((id) => ({ id, note: `set by ${MODEL_ENV_KEYS[tier]}` }))
   }
   return DEFAULT_GEMINI_TIERS[tier]
+}
+
+/**
+ * The entries a tier may actually use, retired ones removed.
+ *
+ * THIS IS THE FIX for the class of outage described in the header: the registry
+ * used to *document* `shutdownOn` while still handing the expired id to the SDK
+ * as the tier's first choice. Dates age on their own, so a comment is not a
+ * guard. Every selection path goes through here.
+ *
+ * Two deliberate exceptions:
+ *  - an operator override (`GEMINI_MODEL_FAST=...`) is an explicit instruction
+ *    and is never date-filtered — they may be pinning it *because* the defaults
+ *    are wrong;
+ *  - if filtering would empty a tier, the unfiltered list is returned: a tier
+ *    with no models is a hard outage, and a retired-but-maybe-still-working id
+ *    is strictly better than refusing to answer. `modelRegistryHealth()` reports
+ *    both situations so a degraded tier is visible rather than silent.
+ */
+export function selectableModelEntries(tier: AiTier, now: Date = new Date()): GeminiModelEntry[] {
+  const all = rawModelEntries(tier)
+  const usable = all.filter((entry) => !isModelRetired(entry, now))
+  return usable.length > 0 ? usable : all
+}
+
+/**
+ * The ordered entries for a tier. Reads the environment on every call (v2
+ * functions inject env at runtime, and tests need to switch it per case).
+ *
+ * Retired entries are filtered here rather than at each call site, so no future
+ * route can reintroduce the retired-model bug by asking the registry directly.
+ */
+export function geminiModelEntries(tier: AiTier): GeminiModelEntry[] {
+  return selectableModelEntries(tier)
 }
 
 /**
@@ -223,4 +280,58 @@ export async function generateWithGeminiFallback<T>(
     }
   }
   throw lastError
+}
+
+// ─── Registry health ─────────────────────────────────────────────────────────
+
+export interface ModelRegistryHealth {
+  tier: AiTier
+  /** Model id the tier will actually try first. */
+  primary: string | null
+  /** Usable ids, in order. */
+  usable: string[]
+  /** Ids skipped because their shutdown date has passed. */
+  retired: string[]
+  /** True when every entry in the tier is retired and the fallback list is in use. */
+  degraded: boolean
+  /** True when the tier is empty, or every entry carries no shutdown date. */
+  needsReview: boolean
+  /** Human-readable problems, empty when healthy. */
+  warnings: string[]
+}
+
+/**
+ * Reports what each tier would actually do RIGHT NOW.
+ *
+ * The canary logs this daily so a tier that has aged into its retirement dates
+ * shows up as a log line — and a test asserts it is healthy — instead of being
+ * discovered when a teacher presses Generate and gets an error.
+ */
+export function modelRegistryHealth(now: Date = new Date()): ModelRegistryHealth[] {
+  return (Object.keys(DEFAULT_GEMINI_TIERS) as AiTier[]).map((tier) => {
+    const all = rawModelEntries(tier)
+    const usable = all.filter((entry) => !isModelRetired(entry, now))
+    const retired = all.filter((entry) => isModelRetired(entry, now)).map((entry) => entry.id)
+    const chosen = usable.length > 0 ? usable : all
+    const warnings: string[] = []
+
+    if (all.length === 0) warnings.push(`${tier}: no models configured`)
+    if (usable.length === 0 && all.length > 0) {
+      warnings.push(`${tier}: every configured model is past its shutdown date — serving without a live model`)
+    }
+    if (all.every((entry) => !entry.shutdownOn)) {
+      // Not fatal, but it means the quarterly re-check has no date to compare to.
+      warnings.push(`${tier}: no shutdown dates recorded, lifecycle is unverified`)
+    }
+
+    return {
+      tier,
+      primary: chosen[0]?.id ?? null,
+      usable: chosen.map((entry) => entry.id),
+      retired,
+      degraded: usable.length === 0 && all.length > 0,
+      needsReview: all.length === 0 || all.every((entry) => !entry.shutdownOn),
+      warnings,
+    }
+  })
 }
