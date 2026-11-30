@@ -81,10 +81,12 @@ test.describe('public landing page', () => {
       const tab = page.getByRole('tab', { name: new RegExp(`^${role}`) })
       await tab.click()
       await expect(tab).toHaveAttribute('aria-selected', 'true')
-      // The sign-in link must still point at the same guarded route: translation
-      // changes the label, never the destination.
-      await expect(page.getByRole('link', { name: new RegExp(`^${role} ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ$|^ಸೈನ್ ಇನ್ ಮಾಡಿ`) }).first())
-        .toHaveAttribute('href', href)
+      // Assert the destination, not the wording: the visible label is translated
+      // and its exact phrasing belongs to the translator, but where the button
+      // goes must not change with the language.
+      await expect(page.locator('.landing-role-panel-action a').first()).toHaveAttribute('href', href)
+      // And the button must actually be translated, not left in English.
+      await expect(page.locator('.landing-role-panel-action a').first()).toHaveText(/[\u0C80-\u0CFF]/)
     }
   })
 
