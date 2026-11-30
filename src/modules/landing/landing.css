@@ -36,6 +36,24 @@
 .landing-desktop-nav a:hover { color: var(--land-green); }
 .landing-desktop-nav a:hover::after { right: 0; }
 .landing-header-actions { display: flex; align-items: center; gap: 12px; }
+/* The shared LanguageSwitcher, dressed to sit beside the landing buttons rather
+   than looking like a form control dropped into the header. */
+.landing-language-switcher > select.landing-language-select,
+.landing-header-actions .landing-language-switcher select {
+  min-height: 41px;
+  padding: 9px 10px;
+  border: 1px solid #bacbbe;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--land-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  max-width: 10.5rem;
+  cursor: pointer;
+}
+.landing-header-actions .landing-language-switcher select:hover { background: #edf3e9; border-color: #729b80; }
+.landing-header-actions .landing-language-switcher select:focus-visible { outline: 2px solid var(--land-green); outline-offset: 2px; }
 .landing-button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 50px; padding: 13px 22px; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.5; cursor: pointer; transition: background .2s, box-shadow .2s, transform .2s; }
 .landing-button svg { flex-shrink: 0; transition: transform .2s; }
 .landing-button:hover svg { transform: translate(2px, -1px); }
@@ -591,6 +609,7 @@
 @media (max-width: 420px) {
   .landing-container { padding-inline: 20px; }
   .landing-header-inner { gap: 12px; }
+  .landing-header-actions .landing-language-switcher select { max-width: 6.6rem; height: 40px; min-height: 40px; padding: 6px 6px; font-size: 11px; }
   .landing-brand svg { height: 40px !important; }
   .landing-header-actions { gap: 8px; }
   .landing-button-small { padding-inline: 12px; gap: 8px; min-height: 40px; }
