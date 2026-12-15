@@ -1,6 +1,6 @@
 # Continuous Integration pipeline for Vriddhi.
-# This runs automatically on every push to `main` and on every pull request.
-# It only BUILDS the code to catch errors early — it never deploys anything.
+# This runs on pushes to `main` and on every pull request.
+# It builds and tests the app and checks security/dependency policy; it never deploys.
 name: CI
 
 on:
@@ -25,6 +25,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
+
+      - name: Verify Firebase Hosting security headers
+        run: npm run test:security-config
 
       - name: Check for dead code in src/
         run: node scripts/check-dead-code.cjs
