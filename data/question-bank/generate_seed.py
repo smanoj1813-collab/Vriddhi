@@ -35,6 +35,7 @@ modules must keep these invariants (validated below before writing):
     * every sub-topic must be declared in structure.py
 """
 import hashlib
+import json
 import os
 import sys
 
@@ -387,6 +388,12 @@ def main():
         for p in all_problems:
             print("  -", p)
         sys.exit(1)
+    # Functions deploy independently and cannot read the repository CSV at runtime.
+    fields = ("subject", "unit", "subtopic", "type", "difficulty", "text", "options", "correctAnswer", "explanation")
+    bank = [{k: row[k] for k in fields} for row in all_rows if row["branch"] == "BCA"]
+    with open(os.path.join(HERE, "../../functions/src/data/bcaBank.json"), "w", encoding="utf-8") as out:
+        json.dump(bank, out, ensure_ascii=False, indent=2)
+        out.write("\n")
     print("\nValidation OK: every row has a declared sub-topic, no commas or quotes, "
           "all MCQs have 4 options + A-D key, types/difficulties valid, no duplicates.")
 

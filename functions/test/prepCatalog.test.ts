@@ -33,6 +33,7 @@ import { BBA_SUBJECTS, SEEDED_BBA_TOPICS, SEEDED_UNIVERSAL_QUESTIONS } from '../
 import { MCOM_SUBJECTS, SEEDED_MCOM_TOPICS, SEEDED_MCOM_QUESTIONS } from '../src/data/mcomSeedData.ts'
 import { BSC_SUBJECTS, SEEDED_BSC_TOPICS, SEEDED_BSC_QUESTIONS } from '../src/data/bscSeedData.ts'
 import { BA_SUBJECTS, SEEDED_BA_TOPICS, SEEDED_BA_QUESTIONS } from '../src/data/baSeedData.ts'
+import { BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS } from '../src/data/bcaSeedData.ts'
 import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src/data/bcomSeedData.ts'
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
 import {
@@ -268,7 +269,7 @@ describe('legacy BBA catalogue (partial, pre-dates the completeness contract)', 
   it('pins the known partial shape so silent drift is caught', () => {
     assert.equal(LEGACY_BBA.subjects.length, 20)
     assert.equal(topics.length, 100)
-    assert.equal(LEGACY_BBA.questions.length, 169)
+    assert.equal(LEGACY_BBA.questions.length, 200)
   })
 
   it('has unique subject, topic and question ids', () => {
@@ -657,5 +658,39 @@ describe('chunkArray (Firestore batch splitting)', () => {
 
   it('falls back to width 1 for a non-positive size', () => {
     assert.deepEqual(chunkArray([1, 2], 0), [[1], [2]])
+  })
+})
+
+describe('BCA study material', () => {
+  it('validates the Studio bundle with the shared study supplement', () => {
+    const supplement = universalAcademicSupplementFor('bca')
+    const report = validatePrepCatalog({
+      programCode: 'bca',
+      subjects: [...BCA_SUBJECTS, ...supplement.subjects],
+      topics: { ...SEEDED_BCA_TOPICS, ...supplement.topics },
+      questions: [...SEEDED_BCA_QUESTIONS, ...supplement.questions],
+    })
+    assert.equal(report.valid, true, report.issues.map(issue => issue.message).join('\n'))
+    assert.equal(BCA_SUBJECTS.length, 14)
+    assert.ok(BCA_SUBJECTS.every(s => s.programs.includes('bca') && !s.syllabusRef))
+  })
+
+  it('includes the complete bank and practice for each added lesson', () => {
+    const topics = flattenTopics(SEEDED_BCA_TOPICS)
+    assert.equal(topics.length, 70)
+    for (const subject of BCA_SUBJECTS) {
+      const modules = SEEDED_BCA_TOPICS[subject.id]
+      assert.equal(subject.topicCount, 5, subject.id)
+      assert.deepEqual(modules.map(t => t.moduleNumber), [1, 2, 3, 4, 5], subject.id)
+      assert.equal(new Set(modules.map(t => t.title)).size, 5, subject.id)
+      assert.ok(modules.every(t => t.formulas[0]?.exampleA && t.howToSolve[0]?.detail && t.tricks[0]?.trick))
+    }
+    assert.equal(topics.reduce((n, t) => n + (t.subtopicDetails?.length ?? 0), 0), 48)
+    assert.equal(SEEDED_BCA_QUESTIONS.length, 252)
+    for (const t of topics) {
+      const linked = SEEDED_BCA_QUESTIONS.filter(q => q.prepTags.topicIds.includes(t.id))
+      assert.equal(linked.length, t.subtopicDetails ? 9 : 2, t.id)
+      assert.ok(linked.every(q => !q.pyqTag && q.options[q.correctIndex] && q.explanation.trim()))
+    }
   })
 })

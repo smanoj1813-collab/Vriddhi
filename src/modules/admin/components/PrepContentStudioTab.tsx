@@ -56,6 +56,7 @@ import { useColleges } from '@/modules/superadmin/hooks/useSuperAdmin';
 const SEEDABLE_PROGRAMS: Array<{ code: string; label: string }> = [
   { code: 'bba', label: 'BBA' },
   { code: 'bcom', label: 'B.Com' },
+  { code: 'bca', label: 'BCA' },
   { code: 'ba', label: 'BA' },
   { code: 'bsc', label: 'B.Sc' },
   { code: 'mcom', label: 'M.Com' },
