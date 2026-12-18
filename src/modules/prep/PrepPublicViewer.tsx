@@ -398,7 +398,7 @@ function HubView() {
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 620, mx: 'auto' }}>
                 Study packs for this program are still being written. Try another program above — the placement
-                aptitude packs are shared by every UG and PG program.
+                placement packs are shared by every UG and PG program.
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
                 A superadmin can seed this catalog from Superadmin → Prep Content Studio.
@@ -502,7 +502,7 @@ function HubView() {
                 ) : groups.length === 0 ? (
                   <EmptyBlock
                     title={`No ${PROGRAM_LABELS[program]} subjects published yet`}
-                    body="The semester packs for this program are still being written. The aptitude packs and company guides for placement prep are available right now."
+                    body="The semester packs for this program are still being written. The placement packs and company guides are available right now."
                   />
                 ) : (
                   <Stack spacing={1}>
@@ -691,13 +691,15 @@ function SubjectRow({ subject, program }: { subject: PrepSubject; program: strin
 // ─── Placement block (aptitude tiles + company guides) ──────────────────────
 
 /**
- * Short, tile-sized names for the three shared aptitude packs. The catalog
+ * Short, tile-sized names for the shared placement packs. The catalog
  * names are correct on the subject page but too long for a 130px tile, so the
  * hub uses these; anything added later falls back to its own name.
  */
 const APTITUDE_TILES: Record<string, { monogram: string; label: string }> = {
   'apt-quantitative-aptitude': { monogram: 'QA', label: 'Quantitative Aptitude' },
   'apt-logical-reasoning': { monogram: 'LR', label: 'Logical Reasoning' },
+  'apt-soft-skills': { monogram: 'SS', label: 'Soft Skills' },
+  'apt-interview-prep': { monogram: 'IP', label: 'Interview Prep' },
   'apt-verbal-ability': { monogram: 'VA', label: 'Verbal Ability' },
 };
 
@@ -711,7 +713,7 @@ function aptitudeTile(subject: PrepSubject): { monogram: string; label: string }
 
 /**
  * The tinted band that makes placement prep visible without scrolling (§1 #4):
- * three compact aptitude tiles + the company guides, always rendered — a
+ * compact placement tiles + the company guides, always rendered — a
  * college that hides company prep simply loses the company sub-block.
  */
 function PlacementBlock({ program, subjects, loading }: { program: string; subjects: PrepSubject[]; loading: boolean }) {
@@ -732,7 +734,7 @@ function PlacementBlock({ program, subjects, loading }: { program: string; subje
       <SectionHeader
         kicker="Placement"
         title="Prepare for placements"
-        meta="The aptitude core every recruiter tests, plus company-wise guides."
+        meta="Practise aptitude, workplace communication and interviews, or explore company guides."
       />
 
       <Box sx={{ mt: 1.5 }}>
@@ -744,23 +746,19 @@ function PlacementBlock({ program, subjects, loading }: { program: string; subje
           </Box>
         ) : subjects.length === 0 ? (
           <EmptyBlock
-            title="Aptitude packs not published yet"
-            body="Quantitative Aptitude, Logical Reasoning and Verbal Ability are being published for all programs."
+            title="Placement packs not published yet"
+            body="Aptitude, soft skills and interview prep are shared across all programs."
           />
         ) : (
           <Box
             sx={{
-              display: 'flex',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(132px, 100%), 1fr))',
               gap: 1,
-              flexWrap: { xs: 'nowrap', md: 'wrap' },
-              overflowX: { xs: 'auto', md: 'visible' },
-              pb: { xs: 0.5, md: 0 },
-              scrollbarWidth: 'none',
-              '&::-webkit-scrollbar': { display: 'none' },
             }}
           >
             {subjects.map((subject) => (
-              <Box key={subject.id} sx={{ flex: { xs: '0 0 132px', md: '1 1 calc(33.333% - 6px)' }, minWidth: 0 }}>
+              <Box key={subject.id} sx={{ minWidth: 0 }}>
                 <AptitudeTile subject={subject} program={program} />
               </Box>
             ))}
@@ -881,7 +879,7 @@ function SubjectView({ subjectId }: { subjectId: string }) {
   const crumbs = [
     { label: 'Prep', to: '/prep' },
     { label: PROGRAM_LABELS[backProgram] || backProgram, to: hubPath },
-    isAptitude ? { label: 'Placement aptitude', to: hubPath } : null,
+    isAptitude ? { label: 'Placement prep', to: hubPath } : null,
     subject.semester ? { label: `Semester ${subject.semester}`, to: `${hubPath}&sem=${subject.semester}` } : null,
     { label: subject.name },
   ];
@@ -1034,7 +1032,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
   const crumbs = [
     { label: 'Prep', to: '/prep' },
     { label: PROGRAM_LABELS[backProgram] || backProgram, to: hubPath },
-    isAptitudeSubject ? { label: 'Placement aptitude', to: hubPath } : null,
+    isAptitudeSubject ? { label: 'Placement prep', to: hubPath } : null,
     subject?.semester ? { label: `Semester ${subject.semester}`, to: `${hubPath}&sem=${subject.semester}` } : null,
     { label: subject?.name || 'Subject', to: subjectHref },
     { label: topic.title },

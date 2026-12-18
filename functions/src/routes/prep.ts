@@ -178,9 +178,9 @@ PREP_SEED_BUNDLES.push(
     topics: UNIVERSAL_ACADEMIC_BUNDLE.topics,
     questions: UNIVERSAL_ACADEMIC_BUNDLE.questions,
   },
-  // Shared placement-aptitude track (QA / LR / Verbal). Not a program: the
+  // Shared aptitude and career skills track. Not a program: the
   // subjects list every UG & PG program, so seeding once serves them all.
-  { code: 'aptitude', label: 'Placement Aptitude', subjects: APTITUDE_SUBJECTS, topics: SEEDED_APTITUDE_TOPICS, questions: SEEDED_APTITUDE_QUESTIONS },
+  { code: 'aptitude', label: 'Aptitude, Soft Skills & Interview Prep', subjects: APTITUDE_SUBJECTS, topics: SEEDED_APTITUDE_TOPICS, questions: SEEDED_APTITUDE_QUESTIONS },
 )
 
 /** Seed code for the company-prep catalogue (prep_companies). */

@@ -8,7 +8,7 @@
 // questions here are original Vriddhi content.
 //
 // Structure: 1 subject > 6 modules > 24 topics > 4-6 sub-topics each (with
-// briefs) + 2 MCQs per topic. Same content contract as the academic seeds.
+// briefs) + 3 MCQs per topic. Same content contract as the academic seeds.
 
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { ALL_PROGRAMS, QA_SUBJECT_ID, mcq, subs, topic } from './aptitudeShared'
@@ -47,7 +47,7 @@ const qaNumberSystem = topic({
   order: 1,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-ns-01', 'q-qa-ns-02'],
+  featuredQuestionIds: ['q-qa-ns-01', 'q-qa-ns-02', 'q-qa-number-system-apply'],
   subtopicDetails: subs('qa-number-system', [
     [
       'Classification of numbers',
@@ -160,7 +160,7 @@ const qaHcfLcm = topic({
   order: 2,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-hl-01', 'q-qa-hl-02'],
+  featuredQuestionIds: ['q-qa-hl-01', 'q-qa-hl-02', 'q-qa-hcf-lcm-apply'],
   subtopicDetails: subs('qa-hcf-lcm', [
     [
       'HCF and LCM by prime factorisation',
@@ -275,7 +275,7 @@ const qaSimplification = topic({
   order: 3,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-sim-01', 'q-qa-sim-02'],
+  featuredQuestionIds: ['q-qa-sim-01', 'q-qa-sim-02', 'q-qa-simplification-apply'],
   subtopicDetails: subs('qa-simplification', [
     [
       'BODMAS / order of operations',
@@ -388,7 +388,7 @@ const qaSurdsIndicesLogs = topic({
   difficulty: 'core',
   examFrequency: 'high',
   audience: ['ug', 'pg', 'tech'],
-  featuredQuestionIds: ['q-qa-sil-01', 'q-qa-sil-02'],
+  featuredQuestionIds: ['q-qa-sil-01', 'q-qa-sil-02', 'q-qa-surds-indices-logs-apply'],
   subtopicDetails: subs('qa-surds-indices-logs', [
     [
       'Laws of indices',
@@ -506,7 +506,7 @@ const qaPercentages = topic({
   order: 5,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-pct-01', 'q-qa-pct-02'],
+  featuredQuestionIds: ['q-qa-pct-01', 'q-qa-pct-02', 'q-qa-percentages-apply'],
   subtopicDetails: subs('qa-percentages', [
     [
       'Fraction ↔ percentage conversions',
@@ -625,7 +625,7 @@ const qaProfitLoss = topic({
   order: 6,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-pl-01', 'q-qa-pl-02'],
+  featuredQuestionIds: ['q-qa-pl-01', 'q-qa-pl-02', 'q-qa-profit-loss-discount-apply'],
   subtopicDetails: subs('qa-profit-loss-discount', [
     [
       'Cost price, selling price and profit percent',
@@ -744,7 +744,7 @@ const qaInterest = topic({
   order: 7,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-int-01', 'q-qa-int-02'],
+  featuredQuestionIds: ['q-qa-int-01', 'q-qa-int-02', 'q-qa-simple-compound-interest-apply'],
   subtopicDetails: subs('qa-simple-compound-interest', [
     [
       'Simple interest and amount',
@@ -861,7 +861,7 @@ const qaRatio = topic({
   order: 8,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-rp-01', 'q-qa-rp-02'],
+  featuredQuestionIds: ['q-qa-rp-01', 'q-qa-rp-02', 'q-qa-ratio-proportion-partnership-apply'],
   subtopicDetails: subs('qa-ratio-proportion-partnership', [
     [
       'Ratio basics and the k-method',
@@ -979,7 +979,7 @@ const qaAverages = topic({
   order: 9,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-avg-01', 'q-qa-avg-02'],
+  featuredQuestionIds: ['q-qa-avg-01', 'q-qa-avg-02', 'q-qa-averages-apply'],
   subtopicDetails: subs('qa-averages', [
     [
       'Average as an equaliser',
@@ -1099,7 +1099,7 @@ const qaMixtures = topic({
   order: 10,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-mix-01', 'q-qa-mix-02'],
+  featuredQuestionIds: ['q-qa-mix-01', 'q-qa-mix-02', 'q-qa-mixtures-alligation-apply'],
   subtopicDetails: subs('qa-mixtures-alligation', [
     [
       'The alligation cross',
@@ -1207,7 +1207,7 @@ const qaAges = topic({
   order: 11,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-age-01', 'q-qa-age-02'],
+  featuredQuestionIds: ['q-qa-age-01', 'q-qa-age-02', 'q-qa-ages-apply'],
   subtopicDetails: subs('qa-ages', [
     [
       'Translating sentences into equations',
@@ -1318,7 +1318,7 @@ const qaSpeedTimeDistance = topic({
   order: 12,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-std-01', 'q-qa-std-02'],
+  featuredQuestionIds: ['q-qa-std-01', 'q-qa-std-02', 'q-qa-speed-time-distance-apply'],
   subtopicDetails: subs('qa-speed-time-distance', [
     [
       'The core relation and unit conversion',
@@ -1442,7 +1442,7 @@ const qaTimeWork = topic({
   order: 13,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-tw-01', 'q-qa-tw-02'],
+  featuredQuestionIds: ['q-qa-tw-01', 'q-qa-tw-02', 'q-qa-time-work-apply'],
   subtopicDetails: subs('qa-time-work', [
     [
       'Unitary method and the LCM method',
@@ -1557,7 +1557,7 @@ const qaPipes = topic({
   order: 14,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-pc-01', 'q-qa-pc-02'],
+  featuredQuestionIds: ['q-qa-pc-01', 'q-qa-pc-02', 'q-qa-pipes-cisterns-apply'],
   subtopicDetails: subs('qa-pipes-cisterns', [
     [
       'Inlets as positive work, outlets as negative',
@@ -1662,7 +1662,7 @@ const qaBoats = topic({
   order: 15,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-bs-01', 'q-qa-bs-02'],
+  featuredQuestionIds: ['q-qa-bs-01', 'q-qa-bs-02', 'q-qa-boats-streams-apply'],
   subtopicDetails: subs('qa-boats-streams', [
     [
       'Downstream and upstream speeds',
@@ -1923,6 +1923,96 @@ export const QUANT_QUESTIONS_PART1: UniversalQuestion[] = [
     q: 'A boat\'s speed in still water is 10 km/h and the stream flows at 2 km/h. Time to go 24 km downstream and return?',
     options: ['4 h', '4.8 h', '5 h', '6 h'], answer: 2,
     why: '24/12 + 24/8 = 2 + 3 = 5 hours.' }),
+  mcq({
+    id: 'q-qa-number-system-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-number-system',
+    q: "What remainder does 7⁴ leave on division by 5?",
+    options: ["1", "2", "3", "4"], answer: 0,
+    why: "Reduce 7 to 2 modulo 5. Its fourth power is 16, leaving remainder 1.",
+  }),
+  mcq({
+    id: 'q-qa-hcf-lcm-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-hcf-lcm',
+    q: "Two alarms ring together at 9:00 and then every 12 and 18 minutes. When do they next coincide?",
+    options: ["9:36", "9:30", "9:24", "9:54"], answer: 0,
+    why: "The least common multiple of 12 and 18 is 36 minutes.",
+  }),
+  mcq({
+    id: 'q-qa-simplification-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-simplification',
+    q: "Evaluate 48 ÷ (6 + 2) × 3 − 5.",
+    options: ["13", "1", "18", "−3"], answer: 0,
+    why: "The bracket gives 8. Divide and multiply left to right: 6 × 3 − 5 = 13.",
+  }),
+  mcq({
+    id: 'q-qa-surds-indices-logs-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-surds-indices-logs',
+    q: "Find log₂(√64).",
+    options: ["6", "3", "8", "4"], answer: 1,
+    why: "The square root is 8 and 2³ equals 8.",
+  }),
+  mcq({
+    id: 'q-qa-percentages-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-percentages',
+    q: "A price falls by 20%. What percentage increase restores it?",
+    options: ["25%", "20%", "16%", "40%"], answer: 0,
+    why: "Use ₹100 as the starting point. ₹80 needs ₹20 more, or 20/80 = 25%.",
+  }),
+  mcq({
+    id: 'q-qa-profit-loss-discount-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-profit-loss-discount',
+    q: "An item costs ₹800 and is marked ₹1,200. After a 20% discount, find the profit percentage on cost.",
+    options: ["20%", "25%", "30%", "15%"], answer: 0,
+    why: "Selling price is ₹960. Profit of ₹160 on ₹800 is 20%.",
+  }),
+  mcq({
+    id: 'q-qa-simple-compound-interest-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-simple-compound-interest',
+    q: "On ₹5,000 at 10% per year for two years, how much more is annual compound interest than simple interest?",
+    options: ["₹50", "₹100", "₹500", "₹1,050"], answer: 0,
+    why: "Compound interest is ₹1,050 and simple interest ₹1,000. The difference is interest on the first year’s interest.",
+  }),
+  mcq({
+    id: 'q-qa-ratio-proportion-partnership-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-ratio-proportion-partnership',
+    q: "A invests ₹6,000 for 8 months and B invests ₹4,000 for 12 months. How should profit be split by capital-time?",
+    options: ["3:2", "2:3", "1:1", "4:3"], answer: 2,
+    why: "Each investment contributes 48,000 rupee-months, so shares are equal.",
+  }),
+  mcq({
+    id: 'q-qa-averages-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-averages',
+    q: "The average of five scores is 62. Replacing a score of 48 with 68 gives what average?",
+    options: ["64", "68", "66", "82"], answer: 2,
+    why: "The total increases by 20, so the average increases by 20/5 = 4.",
+  }),
+  mcq({
+    id: 'q-qa-mixtures-alligation-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-mixtures-alligation',
+    q: "How much water must be added to 12 litres of 50% juice to obtain 30% juice?",
+    options: ["6 litres", "8 litres", "20 litres", "4 litres"], answer: 1,
+    why: "Pure juice stays at 6 litres. At 30% the total must be 20 litres, requiring 8 more.",
+  }),
+  mcq({
+    id: 'q-qa-ages-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-ages',
+    q: "A parent is three times a child’s age. In 10 years the parent will be twice the child’s age. How old is the child now?",
+    options: ["15", "20", "5", "10"], answer: 3,
+    why: "Let the current age be x. Solve 3x + 10 = 2(x + 10), giving x = 10.",
+  }),
+  mcq({
+    id: 'q-qa-speed-time-distance-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-speed-time-distance',
+    q: "A car travels equal distances at 40 and 60 km/h. Find its overall average speed.",
+    options: ["50 km/h", "52 km/h", "48 km/h", "45 km/h"], answer: 2,
+    why: "For 120 km each way the times are 3 and 2 hours. Divide 240 km by 5 hours.",
+  }),
+  mcq({
+    id: 'q-qa-time-work-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-time-work',
+    q: "One worker finishes in 12 days and another in 18. Together at constant rates, how long do they take?",
+    options: ["6 days", "15 days", "9 days", "7.2 days"], answer: 3,
+    why: "Combined rate is 1/12 + 1/18 = 5/36 job per day. Invert to get 36/5 days.",
+  }),
+  mcq({
+    id: 'q-qa-pipes-cisterns-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-pipes-cisterns',
+    q: "An inlet fills a tank in 6 hours and an outlet empties it in 18. Starting empty with both open, when is it full?",
+    options: ["9 hours", "4.5 hours", "12 hours", "8 hours"], answer: 0,
+    why: "Subtract the outlet rate: 1/6 − 1/18 = 1/9 tank per hour.",
+  }),
+  mcq({
+    id: 'q-qa-boats-streams-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-boats-streams',
+    q: "Downstream speed is 18 km/h and upstream speed 12 km/h. Find current speed.",
+    options: ["6 km/h", "15 km/h", "3 km/h", "9 km/h"], answer: 2,
+    why: "The difference equals twice the current speed. Divide 6 by 2.",
+  }),
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────

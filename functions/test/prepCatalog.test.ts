@@ -8,7 +8,7 @@
 // question, unknown subject tag, short explanation, …) fails before release.
 //
 // Covered programs: M.Com, B.Sc and BA are held to the full completeness
-// contract (5 modules per subject, 2 questions per module, zero integrity
+// contract (5 modules per subject, 3 questions per module, zero integrity
 // errors). The pre-existing BBA seed file is a partial catalogue — 20 subjects
 // with 1-3 topics each and no `degreeLevel` — so it is asserted against the
 // weaker structural contract it actually satisfies, and is documented as such.
@@ -58,7 +58,7 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
     programCode: 'mcom',
     degreeLevel: 'postgraduate',
     expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedQuestions: 120,
     subjects: MCOM_SUBJECTS,
     topics: SEEDED_MCOM_TOPICS,
     questions: SEEDED_MCOM_QUESTIONS,
@@ -174,13 +174,13 @@ describe('question mapping', () => {
     })
 
     it(`${fixture.programCode}: has the expected questions per module`, () => {
-      assert.equal(fixture.questions.length, topics.length * (fixture.programCode === "mcom" ? 2 : 3))
+      assert.equal(fixture.questions.length, topics.length * 3)
       assert.equal(fixture.questions.length, fixture.expectedQuestions)
     })
 
     it(`${fixture.programCode}: every featured question id resolves to a real question`, () => {
       for (const topic of topics) {
-        assert.equal(topic.featuredQuestionIds.length, fixture.programCode === "mcom" ? 2 : 3, `${topic.id} incorrect practice count`)
+        assert.equal(topic.featuredQuestionIds.length, 3, `${topic.id} incorrect practice count`)
         for (const qid of topic.featuredQuestionIds) {
           assert.ok(questionIds.has(qid), `${topic.id} features unknown question "${qid}"`)
         }
@@ -423,7 +423,7 @@ describe('derived B.Com catalogue (bcom-tagged slice of the UG bundles)', () => 
 })
 
 
-describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
+describe('shared placement catalogue', () => {
   const bundle: PrepCatalogBundle = {
     programCode: 'aptitude',
     subjects: APTITUDE_SUBJECTS,
@@ -431,6 +431,7 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     questions: SEEDED_APTITUDE_QUESTIONS,
   }
   const topics = flattenTopics(SEEDED_APTITUDE_TOPICS)
+  const workshops = new Set(['apt-soft-skills', 'apt-interview-prep'])
 
   it('reports zero integrity errors', () => {
     const report = validatePrepCatalog(bundle)
@@ -441,10 +442,10 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     assert.equal(report.valid, true)
   })
 
-  it('ships three aptitude subjects on the aptitude track for every program', () => {
+  it('ships five placement subjects on the aptitude track for every program', () => {
     assert.deepEqual(
       APTITUDE_SUBJECTS.map((s) => s.id),
-      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability'],
+      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep'],
     )
     for (const subject of APTITUDE_SUBJECTS) {
       assert.equal(subject.track, 'aptitude', `${subject.id} is not on the aptitude track`)
@@ -492,7 +493,13 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
       assert.ok(t.tricks.length >= 1, `${t.id} has no tricks`)
       assert.ok(t.howToSolve.length >= 2, `${t.id} has fewer than two how-to-solve steps`)
       assert.ok(Array.isArray(t.audience) && t.audience.length >= 1, `${t.id} has no audience`)
-      assert.ok(['very_high', 'high', 'moderate'].includes(t.examFrequency as string), `${t.id} bad examFrequency`)
+      if (workshops.has(t.subjectId)) {
+        // Role-play exercises are not claims about recruitment test frequency.
+        assert.equal(t.examFrequency, undefined)
+        assert.ok(t.explanationMd.includes('## Example response') && t.explanationMd.includes('## Rehearsal'))
+      } else {
+        assert.ok(['very_high', 'high', 'moderate'].includes(t.examFrequency as string), `${t.id} bad examFrequency`)
+      }
       assert.equal(t.status, 'published')
     }
   })
@@ -512,6 +519,20 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     for (const t of topics) {
       assert.ok((byTopic.get(t.id) ?? 0) >= 2, `${t.id} has ${byTopic.get(t.id) ?? 0} questions`)
       for (const fid of t.featuredQuestionIds) assert.ok(ids.has(fid), `${t.id} features unknown question ${fid}`)
+    }
+  })
+
+  it('links three core questions or two workshop checks to each placement topic', () => {
+    const byId = new Map(SEEDED_APTITUDE_QUESTIONS.map(q => [q.id, q]))
+    for (const t of topics) {
+      const expected = workshops.has(t.subjectId) ? 2 : 3
+      assert.equal(new Set(t.featuredQuestionIds).size, expected, t.id)
+      for (const id of t.featuredQuestionIds) {
+        const question = byId.get(id)
+        assert.equal(question?.prepTags.subjectId, t.subjectId)
+        assert.ok(question?.prepTags.topicIds.includes(t.id))
+        if (workshops.has(t.subjectId)) assert.equal(question.pyqTag, undefined)
+      }
     }
   })
 

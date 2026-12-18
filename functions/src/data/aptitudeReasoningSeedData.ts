@@ -7,7 +7,7 @@
 // explanations, briefs, tricks and questions are original Vriddhi content.
 //
 // Structure: 1 subject > 5 modules > 18 topics > 4-6 sub-topics each (with
-// briefs) + 2 MCQs per topic.
+// briefs) + 3 MCQs per topic.
 
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { ALL_PROGRAMS, LR_SUBJECT_ID, mcq, subs, topic } from './aptitudeShared'
@@ -45,7 +45,7 @@ const lrNumberSeries = topic({
   order: 1,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-ns-01', 'q-lr-ns-02'],
+  featuredQuestionIds: ['q-lr-ns-01', 'q-lr-ns-02', 'q-lr-number-series-apply'],
   subtopicDetails: subs('lr-number-series', [
     [
       'Difference-based series',
@@ -153,7 +153,7 @@ const lrLetterSeries = topic({
   order: 2,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-ls-01', 'q-lr-ls-02'],
+  featuredQuestionIds: ['q-lr-ls-01', 'q-lr-ls-02', 'q-lr-letter-alphanumeric-series-apply'],
   subtopicDetails: subs('lr-letter-alphanumeric-series', [
     [
       'Letter positions and the EJOTY anchor',
@@ -263,7 +263,7 @@ const lrAnalogy = topic({
   order: 3,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-an-01', 'q-lr-an-02'],
+  featuredQuestionIds: ['q-lr-an-01', 'q-lr-an-02', 'q-lr-analogy-classification-apply'],
   subtopicDetails: subs('lr-analogy-classification', [
     [
       'Word analogies and relationship types',
@@ -386,7 +386,7 @@ const lrCoding = topic({
   order: 4,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-cd-01', 'q-lr-cd-02'],
+  featuredQuestionIds: ['q-lr-cd-01', 'q-lr-cd-02', 'q-lr-coding-decoding-apply'],
   subtopicDetails: subs('lr-coding-decoding', [
     [
       'Letter shifting',
@@ -503,7 +503,7 @@ const lrBloodRelations = topic({
   order: 5,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-br-01', 'q-lr-br-02'],
+  featuredQuestionIds: ['q-lr-br-01', 'q-lr-br-02', 'q-lr-blood-relations-apply'],
   subtopicDetails: subs('lr-blood-relations', [
     [
       'Relationship vocabulary',
@@ -614,7 +614,7 @@ const lrDirections = topic({
   order: 6,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-ds-01', 'q-lr-ds-02'],
+  featuredQuestionIds: ['q-lr-ds-01', 'q-lr-ds-02', 'q-lr-direction-sense-apply'],
   subtopicDetails: subs('lr-direction-sense', [
     [
       'The compass and turns',
@@ -735,7 +735,7 @@ const lrOrdering = topic({
   order: 7,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-or-01', 'q-lr-or-02'],
+  featuredQuestionIds: ['q-lr-or-01', 'q-lr-or-02', 'q-lr-order-ranking-apply'],
   subtopicDetails: subs('lr-order-ranking', [
     [
       'Rank from both ends',
@@ -842,7 +842,7 @@ const lrSeating = topic({
   order: 8,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-sa-01', 'q-lr-sa-02'],
+  featuredQuestionIds: ['q-lr-sa-01', 'q-lr-sa-02', 'q-lr-seating-arrangement-apply'],
   subtopicDetails: subs('lr-seating-arrangement', [
     [
       'Linear arrangements (single row)',
@@ -963,7 +963,7 @@ const lrPuzzles = topic({
   order: 9,
   difficulty: 'advanced',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-pz-01', 'q-lr-pz-02'],
+  featuredQuestionIds: ['q-lr-pz-01', 'q-lr-pz-02', 'q-lr-puzzles-apply'],
   subtopicDetails: subs('lr-puzzles', [
     [
       'Floor puzzles',
@@ -1089,7 +1089,7 @@ const lrSyllogism = topic({
   order: 10,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-lr-sy-01', 'q-lr-sy-02'],
+  featuredQuestionIds: ['q-lr-sy-01', 'q-lr-sy-02', 'q-lr-syllogism-apply'],
   subtopicDetails: subs('lr-syllogism', [
     [
       'The four statement types',
@@ -1212,7 +1212,7 @@ const lrStatements = topic({
   order: 11,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-st-01', 'q-lr-st-02'],
+  featuredQuestionIds: ['q-lr-st-01', 'q-lr-st-02', 'q-lr-statement-reasoning-apply'],
   subtopicDetails: subs('lr-statement-reasoning', [
     [
       'Statement and assumption',
@@ -1332,7 +1332,7 @@ const lrDataSufficiency = topic({
   order: 12,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-dsf-01', 'q-lr-dsf-02'],
+  featuredQuestionIds: ['q-lr-dsf-01', 'q-lr-dsf-02', 'q-lr-data-sufficiency-apply'],
   subtopicDetails: subs('lr-data-sufficiency', [
     [
       'The five standard options',
@@ -1450,7 +1450,7 @@ const lrInequalities = topic({
   order: 13,
   difficulty: 'core',
   examFrequency: 'moderate',
-  featuredQuestionIds: ['q-lr-ci-01', 'q-lr-ci-02'],
+  featuredQuestionIds: ['q-lr-ci-01', 'q-lr-ci-02', 'q-lr-coded-inequalities-apply'],
   subtopicDetails: subs('lr-coded-inequalities', [
     [
       'Decoding symbol definitions',
@@ -1564,7 +1564,7 @@ const lrCubesDice = topic({
   order: 14,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-cb-01', 'q-lr-cb-02'],
+  featuredQuestionIds: ['q-lr-cb-01', 'q-lr-cb-02', 'q-lr-cubes-dice-apply'],
   subtopicDetails: subs('lr-cubes-dice', [
     [
       'Painted cube cut into smaller cubes',
@@ -1685,7 +1685,7 @@ const lrNonVerbal = topic({
   order: 15,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-nv-01', 'q-lr-nv-02'],
+  featuredQuestionIds: ['q-lr-nv-01', 'q-lr-nv-02', 'q-lr-non-verbal-reasoning-apply'],
   subtopicDetails: subs('lr-non-verbal-reasoning', [
     [
       'Figure series and figure analogy',
@@ -1803,7 +1803,7 @@ const lrVennLogical = topic({
   order: 16,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-lr-vn-01', 'q-lr-vn-02'],
+  featuredQuestionIds: ['q-lr-vn-01', 'q-lr-vn-02', 'q-lr-logical-venn-diagrams-apply'],
   subtopicDetails: subs('lr-logical-venn-diagrams', [
     [
       'Representing relationships between three classes',
@@ -1913,7 +1913,7 @@ const lrInputOutput = topic({
   difficulty: 'advanced',
   examFrequency: 'moderate',
   audience: ['pg', 'tech'],
-  featuredQuestionIds: ['q-lr-io-01', 'q-lr-io-02'],
+  featuredQuestionIds: ['q-lr-io-01', 'q-lr-io-02', 'q-lr-input-output-apply'],
   subtopicDetails: subs('lr-input-output', [
     [
       'Identifying the rearrangement rule',
@@ -2032,7 +2032,7 @@ const lrCryptarithmetic = topic({
   difficulty: 'advanced',
   examFrequency: 'moderate',
   audience: ['tech', 'pg'],
-  featuredQuestionIds: ['q-lr-cr-01', 'q-lr-cr-02'],
+  featuredQuestionIds: ['q-lr-cr-01', 'q-lr-cr-02', 'q-lr-cryptarithmetic-decision-tables-apply'],
   subtopicDetails: subs('lr-cryptarithmetic-decision-tables', [
     [
       'Cryptarithmetic basics',
@@ -2299,4 +2299,112 @@ export const REASONING_QUESTIONS: UniversalQuestion[] = [
     q: 'In an addition cryptarithm, the units column reads D + E = D with no carry in. What is E?',
     options: ['0', '1', '5', '9'], answer: 0,
     why: 'Adding E leaves D unchanged only if E = 0 (9 would require a carry in).' }),
+  mcq({
+    id: 'q-lr-number-series-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-number-series',
+    q: "Continue the pattern of successive odd differences: 2, 5, 10, 17, 26, ...",
+    options: ["37", "35", "36", "39"], answer: 0,
+    why: "The gaps are 3, 5, 7 and 9. Add 11 to 26.",
+  }),
+  mcq({
+    id: 'q-lr-letter-alphanumeric-series-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-letter-alphanumeric-series',
+    q: "Continue the pattern B2, E5, H8, K11 using the same step.",
+    options: ["N14", "M14", "N13", "O15"], answer: 0,
+    why: "Letters and their alphabet positions advance by three each time.",
+  }),
+  mcq({
+    id: 'q-lr-analogy-classification-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-analogy-classification',
+    q: "Thermometer is to temperature as barometer is to what?",
+    options: ["Wind speed", "Humidity", "Rainfall", "Atmospheric pressure"], answer: 3,
+    why: "Each instrument is paired with the quantity it measures.",
+  }),
+  mcq({
+    id: 'q-lr-coding-decoding-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-coding-decoding',
+    q: "If every letter shifts forward two places with wraparound, how is ZONE coded?",
+    options: ["BPOG", "APOF", "BQPG", "ZQPG"], answer: 2,
+    why: "Z wraps to B, O becomes Q, N becomes P and E becomes G.",
+  }),
+  mcq({
+    id: 'q-lr-blood-relations-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-blood-relations',
+    q: "Mira is the sister of Dev. Dev is the father of Tara. How is Mira related to Tara?",
+    options: ["Maternal aunt", "Grandmother", "Sister", "Paternal aunt"], answer: 3,
+    why: "Mira is the sister of Tara’s father, making her the paternal aunt.",
+  }),
+  mcq({
+    id: 'q-lr-direction-sense-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-direction-sense',
+    q: "Walk 6 m north, 8 m east and 6 m south. Where are you relative to the start?",
+    options: ["8 m west", "20 m north", "8 m east", "10 m east"], answer: 2,
+    why: "The north and south movements cancel, leaving only the eastward displacement.",
+  }),
+  mcq({
+    id: 'q-lr-order-ranking-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-order-ranking',
+    q: "Ravi ranks 12th from the top and 19th from the bottom without ties. How many candidates are there?",
+    options: ["31", "30", "29", "32"], answer: 1,
+    why: "Add the two ranks and subtract one because Ravi is counted in both.",
+  }),
+  mcq({
+    id: 'q-lr-seating-arrangement-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-seating-arrangement',
+    q: "Four people face north in a row. D is at the right end. A sits immediately left of B. C is at the left end. Who sits immediately left of D?",
+    options: ["A", "C", "B", "Cannot tell"], answer: 2,
+    why: "The only possible order from left to right is C, A, B, D.",
+  }),
+  mcq({
+    id: 'q-lr-puzzles-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-puzzles',
+    q: "Three talks X, Y and Z occupy Monday to Wednesday, one per day. X is after Y and Z is not on Tuesday. If Y is Monday, when is X?",
+    options: ["Monday", "Wednesday", "Tuesday", "Cannot tell"], answer: 2,
+    why: "With Monday occupied and Tuesday forbidden for Z, Z must be Wednesday. X takes Tuesday.",
+  }),
+  mcq({
+    id: 'q-lr-syllogism-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-syllogism',
+    q: "All editors are readers. No reader is a robot. Which conclusion follows?",
+    options: ["All readers are editors", "No editor is a robot", "Some robots are editors", "All robots are readers"], answer: 1,
+    why: "Editors lie inside the reader set, which is disjoint from robots.",
+  }),
+  mcq({
+    id: 'q-lr-statement-reasoning-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-statement-reasoning',
+    q: "A library extends hours to attract evening visitors. Which assumption directly supports the decision?",
+    options: ["All books are new", "Some potential users can visit in the evening", "Nobody visits in the morning", "The library has no staff"], answer: 1,
+    why: "The plan depends on potential demand during the extra hours, not on eliminating daytime use.",
+  }),
+  mcq({
+    id: 'q-lr-data-sufficiency-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-data-sufficiency',
+    q: "Find x over the reals. I: x² = 25. II: x is negative. Which information suffices?",
+    options: ["I alone", "II alone", "Neither together", "Both together only"], answer: 3,
+    why: "I leaves ±5 and II alone leaves many numbers. Their intersection is −5.",
+  }),
+  mcq({
+    id: 'q-lr-coded-inequalities-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-coded-inequalities',
+    q: "If A # B means A ≥ B and A @ B means A > B, what follows from P # Q and Q @ R?",
+    options: ["P = R", "R > P", "P > R", "P < Q"], answer: 2,
+    why: "P is at least Q, and Q strictly exceeds R. Therefore P strictly exceeds R.",
+  }),
+  mcq({
+    id: 'q-lr-cubes-dice-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-cubes-dice',
+    q: "A cube painted on every face is cut into 27 equal cubes in a 3 × 3 × 3 arrangement. How many have exactly two painted faces?",
+    options: ["8", "6", "12", "1"], answer: 2,
+    why: "Only the middle cube on each of the twelve edges has exactly two painted faces.",
+  }),
+  mcq({
+    id: 'q-lr-non-verbal-reasoning-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-non-verbal-reasoning',
+    q: "An arrow starts pointing up and turns 90° clockwise at each step. Where does it point after seven turns?",
+    options: ["Right", "Up", "Left", "Down"], answer: 2,
+    why: "Four turns restore the starting position. Three further clockwise turns point left.",
+  }),
+  mcq({
+    id: 'q-lr-logical-venn-diagrams-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-logical-venn-diagrams',
+    q: "Among 60 students, 34 play cricket, 25 play chess and 11 play both. How many play neither?",
+    options: ["1", "48", "12", "22"], answer: 2,
+    why: "The union is 34 + 25 − 11 = 48. Subtract from 60.",
+  }),
+  mcq({
+    id: 'q-lr-input-output-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-input-output',
+    q: "A machine moves the smallest remaining number to the next leftmost position, preserving the order of others. After two passes on 7, 3, 5, 1 what is the output?",
+    options: ["1, 3, 5, 7", "3, 1, 7, 5", "1, 3, 7, 5", "1, 7, 3, 5"], answer: 2,
+    why: "First move 1 to the front, then place 3 second. The unselected numbers stay in order.",
+  }),
+  mcq({
+    id: 'q-lr-cryptarithmetic-decision-tables-apply', subjectId: 'apt-logical-reasoning', topicId: 'lr-cryptarithmetic-decision-tables',
+    q: "A shortlist requires a score of at least 70 AND attendance of at least 80%. Which pair qualifies?",
+    options: ["69 and 95%", "70 and 80%", "90 and 79%", "75 and 75%"], answer: 1,
+    why: "Both inclusive thresholds must hold. The first pair meets each exactly.",
+  }),
 ]
