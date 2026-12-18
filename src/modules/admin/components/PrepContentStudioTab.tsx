@@ -59,6 +59,7 @@ const SEEDABLE_PROGRAMS: Array<{ code: string; label: string }> = [
   { code: 'bca', label: 'BCA' },
   { code: 'ba', label: 'BA' },
   { code: 'bsc', label: 'B.Sc' },
+  { code: 'mba', label: 'MBA' },
   { code: 'mcom', label: 'M.Com' },
   // Supplementary, cross-university concept mastery for all programs.
   { code: 'universal', label: 'Universal Student Learning (all programs)' },

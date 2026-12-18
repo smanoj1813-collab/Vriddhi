@@ -1,6 +1,6 @@
 // Run with node --import tsx scripts/audit-prep.mjs
 const ids = new Set()
-for (const name of ['ba','bca','bba','bsc','mcom','aptitude','universalAcademicSupplement','bcom']) {
+for (const name of ['ba','bca','bba','bsc','mba','mcom','aptitude','universalAcademicSupplement','bcom']) {
   const file = name.endsWith('Supplement') ? name : name + 'SeedData'
   const data = await import(`../functions/src/data/${file}.ts` )
   // B.Com reuses the same documents, not a separate set of IDs.
@@ -22,7 +22,7 @@ for (const name of ['ba','bca','bba','bsc','mcom','aptitude','universalAcademicS
     check(t.explanationMd?.trim() && t.subtopics?.length, t.id, 'notes or outline')
     const linked = questions.filter(q => q.prepTags?.subjectId === t.subjectId && q.prepTags.topicIds?.includes(t.id))
     check(linked.length, t.id, 'no practice')
-    if (['bcom', 'bca', 'bba'].includes(name)) check(linked.filter(q => q.status === 'approved').length >= 2, t.id, 'needs two approved questions')
+    if (['bcom', 'bca', 'bba', 'mba'].includes(name)) check(linked.filter(q => q.status === 'approved').length >= 2, t.id, 'needs two approved questions')
     for (const id of t.featuredQuestionIds ?? []) check(linked.some(q => q.id === id), t.id, `broken feature ${id}`)
   }
   for (const q of questions) {

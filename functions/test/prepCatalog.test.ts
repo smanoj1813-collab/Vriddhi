@@ -33,6 +33,7 @@ import { BBA_SUBJECTS, SEEDED_BBA_TOPICS, SEEDED_UNIVERSAL_QUESTIONS } from '../
 import { MCOM_SUBJECTS, SEEDED_MCOM_TOPICS, SEEDED_MCOM_QUESTIONS } from '../src/data/mcomSeedData.ts'
 import { BSC_SUBJECTS, SEEDED_BSC_TOPICS, SEEDED_BSC_QUESTIONS } from '../src/data/bscSeedData.ts'
 import { BA_SUBJECTS, SEEDED_BA_TOPICS, SEEDED_BA_QUESTIONS } from '../src/data/baSeedData.ts'
+import { MBA_SUBJECTS, SEEDED_MBA_TOPICS, SEEDED_MBA_QUESTIONS } from '../src/data/mbaSeedData.ts'
 import { BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS } from '../src/data/bcaSeedData.ts'
 import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src/data/bcomSeedData.ts'
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
@@ -51,7 +52,7 @@ interface ProgramFixture {
   questions: UniversalQuestion[]
 }
 
-/** Programs authored to the full 5-module / 80-question completeness contract. */
+/** Programs authored to the full 5-module completeness contract. */
 const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'mcom',
@@ -66,7 +67,7 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
     programCode: 'bsc',
     degreeLevel: 'undergraduate',
     expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedQuestions: 120,
     subjects: BSC_SUBJECTS,
     topics: SEEDED_BSC_TOPICS,
     questions: SEEDED_BSC_QUESTIONS,
@@ -75,7 +76,7 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
     programCode: 'ba',
     degreeLevel: 'undergraduate',
     expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedQuestions: 120,
     subjects: BA_SUBJECTS,
     topics: SEEDED_BA_TOPICS,
     questions: SEEDED_BA_QUESTIONS,
@@ -172,14 +173,14 @@ describe('question mapping', () => {
       assert.equal(questionIds.size, fixture.questions.length)
     })
 
-    it(`${fixture.programCode}: has two questions per module`, () => {
-      assert.equal(fixture.questions.length, topics.length * 2)
+    it(`${fixture.programCode}: has the expected questions per module`, () => {
+      assert.equal(fixture.questions.length, topics.length * (fixture.programCode === "mcom" ? 2 : 3))
       assert.equal(fixture.questions.length, fixture.expectedQuestions)
     })
 
     it(`${fixture.programCode}: every featured question id resolves to a real question`, () => {
       for (const topic of topics) {
-        assert.equal(topic.featuredQuestionIds.length, 2, `${topic.id} must feature two questions`)
+        assert.equal(topic.featuredQuestionIds.length, fixture.programCode === "mcom" ? 2 : 3, `${topic.id} incorrect practice count`)
         for (const qid of topic.featuredQuestionIds) {
           assert.ok(questionIds.has(qid), `${topic.id} features unknown question "${qid}"`)
         }
@@ -691,6 +692,31 @@ describe('BCA study material', () => {
       const linked = SEEDED_BCA_QUESTIONS.filter(q => q.prepTags.topicIds.includes(t.id))
       assert.equal(linked.length, t.subtopicDetails ? 9 : 2, t.id)
       assert.ok(linked.every(q => !q.pyqTag && q.options[q.correctIndex] && q.explanation.trim()))
+    }
+  })
+})
+
+describe('MBA decision cases', () => {
+  it('seeds postgraduate cases with the shared learning material', () => {
+    const supplement = universalAcademicSupplementFor('mba')
+    const report = validatePrepCatalog({
+      programCode: 'mba',
+      subjects: [...MBA_SUBJECTS, ...supplement.subjects],
+      topics: { ...SEEDED_MBA_TOPICS, ...supplement.topics },
+      questions: [...SEEDED_MBA_QUESTIONS, ...supplement.questions],
+    })
+    assert.equal(report.valid, true, report.issues.map(issue => issue.message).join('\n'))
+    assert.equal(MBA_SUBJECTS[0].degreeLevel, 'postgraduate')
+    const topics = flattenTopics(SEEDED_MBA_TOPICS)
+    assert.equal(topics.length, 5)
+    assert.equal(SEEDED_MBA_QUESTIONS.length, 10)
+    for (const topic of topics) {
+      assert.equal(topic.howToSolve.length, 3)
+      assert.equal(topic.featuredQuestionIds.length, 2)
+      for (const id of topic.featuredQuestionIds) {
+        const q = SEEDED_MBA_QUESTIONS.find(question => question.id === id)
+        assert.ok(q && !q.pyqTag && q.prepTags.topicIds.includes(topic.id) && q.explanation.trim())
+      }
     }
   })
 })
