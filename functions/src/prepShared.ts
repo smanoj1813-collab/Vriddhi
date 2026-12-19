@@ -182,6 +182,7 @@ export interface PrepTopicContent {
 }
 
 export interface PrepTopic extends PrepTopicContent {
+  visualLearning?: import('./prepVisual').PrepVisual | null
   id: string
   subjectId: string
   title: string

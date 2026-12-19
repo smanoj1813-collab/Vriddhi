@@ -1,0 +1,278 @@
+[
+  {
+    "slug": "accounting-equation",
+    "title": "The accounting equation",
+    "icons": [
+      "store",
+      "scale"
+    ],
+    "banner": [
+      "A new shop opens with a bank loan and the owner’s savings.",
+      "Assets = Liabilities + Owner’s Equity",
+      "₹1,00,000 = ₹40,000 + ₹60,000"
+    ],
+    "cards": [
+      [
+        "Assets",
+        "₹1,00,000",
+        "Cash in the bank",
+        "wallet"
+      ],
+      [
+        "Liabilities",
+        "₹40,000",
+        "Loan owed to the bank",
+        "landmark"
+      ],
+      [
+        "Owner’s equity",
+        "₹60,000",
+        "Capital invested by the owner",
+        "coins"
+      ]
+    ],
+    "operators": [
+      "=",
+      "+"
+    ],
+    "example": [
+      "What if the shop repays ₹10,000?",
+      "Cash and the loan both fall by ₹10,000.",
+      "₹90,000 = ₹30,000 + ₹60,000",
+      "Equity stays the same. Both sides still balance."
+    ],
+    "layout": "cards",
+    "definitions": [
+      "Resources the shop controls",
+      "Amounts the shop owes",
+      "Assets less liabilities"
+    ],
+    "asset": "financial-accounting-001-accounting-equation",
+    "page": 1,
+    "template": "VR-VL-001",
+    "revision": 2
+  },
+  {
+    "slug": "journal-entries",
+    "title": "Journal entries",
+    "icons": [
+      "receipt",
+      "book-open"
+    ],
+    "banner": [
+      "A shop pays ₹3,000 in cash for this month’s rent.",
+      "Record both sides of the payment",
+      "Total debits = Total credits"
+    ],
+    "example": [
+      "Why debit rent?",
+      "This month’s rent is a business expense.",
+      "Narration: Paid rent in cash.",
+      "Record the payment once, with two equal sides."
+    ],
+    "layout": "journal",
+    "headers": [
+      "Account",
+      "Debit",
+      "Credit"
+    ],
+    "rows": [
+      [
+        "Rent expense",
+        "₹3,000",
+        ""
+      ],
+      [
+        "Cash",
+        "",
+        "₹3,000"
+      ]
+    ],
+    "notes": [
+      [
+        "receipt",
+        "Debit the expense",
+        "Rent expense increases."
+      ],
+      [
+        "wallet",
+        "Credit the asset",
+        "Cash on hand decreases."
+      ]
+    ],
+    "asset": "financial-accounting-002-journal-entries",
+    "page": 2,
+    "template": "VR-VL-001",
+    "revision": 2
+  },
+  {
+    "slug": "ledger-posting",
+    "title": "Ledger posting",
+    "icons": [
+      "book-open",
+      "wallet"
+    ],
+    "banner": [
+      "Group journal entries by account. Here we track only the Cash account.",
+      "Closing cash = Opening cash + Receipts − Payments",
+      "₹20,000 + ₹8,000 − ₹3,000 = ₹25,000"
+    ],
+    "example": [
+      "Pay another ₹2,000 in cash.",
+      "Post ₹2,000 to the credit side of Cash.",
+      "₹25,000 − ₹2,000 = ₹23,000",
+      "The remaining cash is a debit balance."
+    ],
+    "layout": "ledger",
+    "headers": [
+      "Dr  ·  Cash account",
+      "Cash account  ·  Cr"
+    ],
+    "rows": [
+      [
+        [
+          "Balance b/d",
+          "₹20,000"
+        ],
+        [
+          "Sales",
+          "₹8,000"
+        ]
+      ],
+      [
+        [
+          "Rent",
+          "₹3,000"
+        ],
+        [
+          "Balance c/d",
+          "₹25,000"
+        ]
+      ]
+    ],
+    "total": "₹28,000",
+    "notes": [
+      [
+        "book-open",
+        "Read the T-account",
+        "b/d: brought down",
+        "c/d: carried down"
+      ],
+      [
+        "wallet",
+        "Next period",
+        "Bring ₹25,000 down",
+        "on the debit side."
+      ]
+    ],
+    "asset": "financial-accounting-003-ledger-posting",
+    "page": 3,
+    "template": "VR-VL-001",
+    "revision": 2
+  },
+  {
+    "slug": "trial-balance",
+    "title": "Trial balance",
+    "icons": [
+      "clipboard-list",
+      "scale"
+    ],
+    "banner": [
+      "An owner invests ₹60,000 in cash. The shop buys equipment for ₹20,000 in cash.",
+      "List each ledger balance on one side",
+      "Total debits = Total credits"
+    ],
+    "example": [
+      "Do equal totals rule out errors?",
+      "No. A transaction may be left out entirely.",
+      "Both sides can still agree",
+      "Check the ledger against the original receipts."
+    ],
+    "layout": "trial",
+    "headers": [
+      "Ledger balance",
+      "Debit",
+      "Credit"
+    ],
+    "rows": [
+      [
+        "Cash",
+        "₹40,000",
+        ""
+      ],
+      [
+        "Equipment",
+        "₹20,000",
+        ""
+      ],
+      [
+        "Owner’s capital",
+        "",
+        "₹60,000"
+      ],
+      [
+        "Total",
+        "₹60,000",
+        "₹60,000"
+      ]
+    ],
+    "notes": [
+      [
+        "clipboard-list",
+        "1. List balances",
+        "Use closing balances,",
+        "not transaction totals."
+      ],
+      [
+        "scale",
+        "2. Compare totals",
+        "A mismatch signals",
+        "an error to investigate."
+      ]
+    ],
+    "asset": "financial-accounting-004-trial-balance",
+    "page": 4,
+    "template": "VR-VL-001",
+    "revision": 2
+  },
+  {
+    "slug": "depreciation",
+    "title": "Depreciation",
+    "icons": [
+      "truck",
+      "calendar"
+    ],
+    "banner": [
+      "A van costs ₹90,000 and has a useful life of four years. Use straight-line depreciation.",
+      "Annual charge = (Cost − Residual value) ÷ Useful life (years)",
+      "(₹90,000 − ₹10,000) ÷ 4 = ₹20,000 per year"
+    ],
+    "example": [
+      "What is it worth on the books?",
+      "After two full years, ignoring impairment:",
+      "₹90,000 − ₹40,000 = ₹50,000",
+      "Cost less accumulated depreciation."
+    ],
+    "layout": "timeline",
+    "values": [
+      90000,
+      70000,
+      50000,
+      30000,
+      10000
+    ],
+    "axis": [
+      "Purchase",
+      "Year 1",
+      "Year 2",
+      "Year 3",
+      "Year 4"
+    ],
+    "caption": "Carrying amount at each year-end",
+    "note": "Stop at the residual value.",
+    "asset": "financial-accounting-005-depreciation",
+    "page": 5,
+    "template": "VR-VL-001",
+    "revision": 2
+  }
+]

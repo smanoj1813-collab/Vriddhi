@@ -1,3 +1,5 @@
+import { PrepFigure } from './PrepFigure';
+import { prepImageLine, resolvePrepMedia } from '@/shared/utils/prepMedia';
 // src/modules/prep/prepPublicShared.tsx
 //
 // Building blocks shared by the public /prep views (catalog, topic, company):
@@ -83,7 +85,7 @@ import prepTrainingDevelopment from '../../assets/prep-images/training-developme
 import prepVarianceAnalysis from '../../assets/prep-images/variance-analysis.webp';
 import prepWindingUp from '../../assets/prep-images/winding-up.webp';
 
-const PREP_IMAGE_URLS: Record<string, string> = {
+export const PREP_IMAGE_URLS: Record<string, string> = {
   'bcg-matrix.webp': prepBcgMatrix,
   'big-five-personality.webp': prepBigFivePersonality,
   'break-even-analysis.webp': prepBreakEvenAnalysis,
@@ -151,11 +153,8 @@ const PREP_IMAGE_URLS: Record<string, string> = {
 };
 
 /** Resolve a markdown image src to a renderable URL, or null if unknown. */
-export function resolvePrepImageSrc(src: string): string | null {
-  if (/^https?:\/\//i.test(src)) return src;
-  const base = src.split('/').pop() || src;
-  if (PREP_IMAGE_URLS[base]) return PREP_IMAGE_URLS[base];
-  return src.startsWith('/') ? src : null;
+export function resolvePrepImageSrc(src: string, caption = ''): string | null {
+  return resolvePrepMedia(src, PREP_IMAGE_URLS, caption).url;
 }
 
 // Platform catalog, mirroring PREP_PROGRAM_CATALOG in functions/src/prepShared.ts
@@ -626,25 +625,13 @@ export function PrepMarkdown({ text }: { text: string }) {
     // with a Storage URL) and bare/relative filenames of bundled illustrations
     // (seed markdown embeds e.g. `swot-analysis.png`, resolved through
     // resolvePrepImageSrc). Unknown non-URL sources are skipped.
-    const image = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+    const image = line.match(prepImageLine);
     if (image) {
       flushList();
-      const src = resolvePrepImageSrc(image[2]);
+      const src = resolvePrepImageSrc(image[2], image[1]);
       if (src) {
         blocks.push(
-          <Box key={key++} sx={{ my: 1.5, textAlign: 'center' }}>
-            <img
-              src={src}
-              alt={image[1] || 'Diagram'}
-              loading="lazy"
-              style={{ maxWidth: '100%', height: 'auto', borderRadius: 8, border: '1px solid rgba(0,0,0,0.08)' }}
-            />
-            {image[1] ? (
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                {image[1]}
-              </Typography>
-            ) : null}
-          </Box>,
+          <PrepFigure key={`${key++}:${src}`} src={src} alt={image[1] || 'Diagram'} caption={image[1]} />,
         );
       }
       continue;
