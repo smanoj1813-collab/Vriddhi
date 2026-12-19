@@ -23,7 +23,7 @@ const qaEquations = topic({
   order: 16,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-eq-01', 'q-qa-eq-02'],
+  featuredQuestionIds: ['q-qa-eq-01', 'q-qa-eq-02', 'q-qa-linear-quadratic-equations-apply'],
   subtopicDetails: subs('qa-linear-quadratic-equations', [
     [
       'Linear equations in one and two variables',
@@ -143,7 +143,7 @@ const qaProgressions = topic({
   order: 17,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-prog-01', 'q-qa-prog-02'],
+  featuredQuestionIds: ['q-qa-prog-01', 'q-qa-prog-02', 'q-qa-progressions-apply'],
   subtopicDetails: subs('qa-progressions', [
     [
       'Arithmetic progression: nth term and sum',
@@ -267,7 +267,7 @@ const qaPnC = topic({
   difficulty: 'advanced',
   examFrequency: 'high',
   audience: ['pg', 'tech'],
-  featuredQuestionIds: ['q-qa-pnc-01', 'q-qa-pnc-02'],
+  featuredQuestionIds: ['q-qa-pnc-01', 'q-qa-pnc-02', 'q-qa-permutations-combinations-apply'],
   subtopicDetails: subs('qa-permutations-combinations', [
     [
       'Fundamental principle of counting',
@@ -395,7 +395,7 @@ const qaProbability = topic({
   order: 19,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-prob-01', 'q-qa-prob-02'],
+  featuredQuestionIds: ['q-qa-prob-01', 'q-qa-prob-02', 'q-qa-probability-apply'],
   subtopicDetails: subs('qa-probability', [
     [
       'Classical probability and sample spaces',
@@ -526,7 +526,7 @@ const qaMensuration = topic({
   order: 20,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-men-01', 'q-qa-men-02'],
+  featuredQuestionIds: ['q-qa-men-01', 'q-qa-men-02', 'q-qa-mensuration-apply'],
   subtopicDetails: subs('qa-mensuration', [
     [
       '2-D figures: rectangle, square, triangle, parallelogram, trapezium',
@@ -651,7 +651,7 @@ const qaGeometry = topic({
   difficulty: 'advanced',
   examFrequency: 'moderate',
   audience: ['pg', 'tech'],
-  featuredQuestionIds: ['q-qa-geo-01', 'q-qa-geo-02'],
+  featuredQuestionIds: ['q-qa-geo-01', 'q-qa-geo-02', 'q-qa-geometry-trigonometry-apply'],
   subtopicDetails: subs('qa-geometry-trigonometry', [
     [
       'Lines and angles',
@@ -775,7 +775,7 @@ const qaClocks = topic({
   order: 22,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-clk-01', 'q-qa-clk-02'],
+  featuredQuestionIds: ['q-qa-clk-01', 'q-qa-clk-02', 'q-qa-clocks-apply'],
   subtopicDetails: subs('qa-clocks', [
     [
       'Speeds of the hands',
@@ -899,7 +899,7 @@ const qaCalendars = topic({
   order: 23,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-cal-01', 'q-qa-cal-02'],
+  featuredQuestionIds: ['q-qa-cal-01', 'q-qa-cal-02', 'q-qa-calendars-apply'],
   subtopicDetails: subs('qa-calendars', [
     [
       'Odd days',
@@ -1022,7 +1022,7 @@ const qaDI = topic({
   order: 24,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-di-01', 'q-qa-di-02'],
+  featuredQuestionIds: ['q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply'],
   subtopicDetails: subs('qa-data-interpretation', [
     [
       'Reading tables and bar charts',
@@ -1236,4 +1236,58 @@ export const QUANT_QUESTIONS_PART2: UniversalQuestion[] = [
     q: 'A company\'s revenue was Rs 240 crore in 2023 and Rs 300 crore in 2024. The percentage growth is:',
     options: ['20%', '25%', '30%', '60%'], answer: 1,
     why: '(300 − 240)/240 × 100 = 25%. The base is the earlier year.' }),
+  mcq({
+    id: 'q-qa-linear-quadratic-equations-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-linear-quadratic-equations',
+    q: "Which is the larger root of x² − 11x + 24 = 0?",
+    options: ["8", "3", "6", "11"], answer: 0,
+    why: "Factor as (x − 3)(x − 8). The larger root is 8.",
+  }),
+  mcq({
+    id: 'q-qa-progressions-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-progressions',
+    q: "An arithmetic sequence starts 7, 11, 15. What is the 15th term?",
+    options: ["67", "60", "59", "63"], answer: 3,
+    why: "The 15th term is 7 + 14 × 4 = 63.",
+  }),
+  mcq({
+    id: 'q-qa-permutations-combinations-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-permutations-combinations',
+    q: "From six volunteers, choose a chair and a different secretary. How many assignments are possible?",
+    options: ["15", "36", "12", "30"], answer: 3,
+    why: "There are six choices for chair and five remaining choices for secretary. Roles are distinct.",
+  }),
+  mcq({
+    id: 'q-qa-probability-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-probability',
+    q: "A bag contains 3 blue and 2 green tokens. Draw two without replacement. Find the probability both are blue.",
+    options: ["3/10", "9/25", "2/5", "1/5"], answer: 0,
+    why: "Multiply 3/5 by the conditional probability 2/4.",
+  }),
+  mcq({
+    id: 'q-qa-mensuration-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-mensuration',
+    q: "A cylinder has radius 3 cm and height 8 cm. Find its volume.",
+    options: ["24π cm³", "48π cm³", "72π cm³", "144π cm³"], answer: 2,
+    why: "Volume equals πr²h = π × 9 × 8.",
+  }),
+  mcq({
+    id: 'q-qa-geometry-trigonometry-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-geometry-trigonometry',
+    q: "A ladder reaches 12 m up a wall with its foot 5 m from the wall. Find its length.",
+    options: ["17 m", "13 m", "7 m", "15 m"], answer: 1,
+    why: "The ladder is the hypotenuse: √(12² + 5²) = 13.",
+  }),
+  mcq({
+    id: 'q-qa-clocks-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-clocks',
+    q: "What is the smaller angle between clock hands at 4:30?",
+    options: ["45°", "60°", "30°", "75°"], answer: 0,
+    why: "The minute hand is at 180° and the hour hand at 135°. Their difference is 45°.",
+  }),
+  mcq({
+    id: 'q-qa-calendars-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-calendars',
+    q: "If 1 March is a Wednesday, what day is 1 April of the same year?",
+    options: ["Friday", "Saturday", "Sunday", "Thursday"], answer: 1,
+    why: "March has 31 days. The remainder on division by seven is three, so advance three weekdays.",
+  }),
+  mcq({
+    id: 'q-qa-data-interpretation-apply', subjectId: 'apt-quantitative-aptitude', topicId: 'qa-data-interpretation',
+    q: "A store sold 120, 150 and 180 units in three months. What share of total sales came in month three?",
+    options: ["40%", "50%", "33.3%", "60%"], answer: 0,
+    why: "Total units are 450. The final month accounts for 180/450 = 40%.",
+  }),
 ]

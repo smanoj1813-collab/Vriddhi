@@ -7,7 +7,7 @@
 // All explanations, briefs, tricks and questions are original Vriddhi content.
 //
 // Structure: 1 subject > 4 modules > 14 topics > 4-6 sub-topics each (with
-// briefs) + 2 MCQs per topic.
+// briefs) + 3 MCQs per topic.
 
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { ALL_PROGRAMS, VA_SUBJECT_ID, mcq, subs, topic } from './aptitudeShared'
@@ -45,7 +45,7 @@ const vaPartsOfSpeech = topic({
   order: 1,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-va-pos-01', 'q-va-pos-02'],
+  featuredQuestionIds: ['q-va-pos-01', 'q-va-pos-02', 'q-va-parts-of-speech-articles-prepositions-apply'],
   subtopicDetails: subs('va-parts-of-speech-articles-prepositions', [
     [
       'The eight parts of speech',
@@ -160,7 +160,7 @@ const vaTenses = topic({
   order: 2,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-tn-01', 'q-va-tn-02'],
+  featuredQuestionIds: ['q-va-tn-01', 'q-va-tn-02', 'q-va-tenses-verbs-apply'],
   subtopicDetails: subs('va-tenses-verbs', [
     [
       'The twelve tenses at a glance',
@@ -283,7 +283,7 @@ const vaAgreement = topic({
   order: 3,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-sva-01', 'q-va-sva-02'],
+  featuredQuestionIds: ['q-va-sva-01', 'q-va-sva-02', 'q-va-subject-verb-agreement-pronouns-apply'],
   subtopicDetails: subs('va-subject-verb-agreement-pronouns', [
     [
       'Basic agreement and intervening phrases',
@@ -404,7 +404,7 @@ const vaSentenceStructure = topic({
   order: 4,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-va-ss-01', 'q-va-ss-02'],
+  featuredQuestionIds: ['q-va-ss-01', 'q-va-ss-02', 'q-va-sentence-structure-voice-speech-apply'],
   subtopicDetails: subs('va-sentence-structure-voice-speech', [
     [
       'Clauses, conjunctions and parallelism',
@@ -538,7 +538,7 @@ const vaErrorSpotting = topic({
   order: 5,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-es-01', 'q-va-es-02'],
+  featuredQuestionIds: ['q-va-es-01', 'q-va-es-02', 'q-va-error-spotting-apply'],
   subtopicDetails: subs('va-error-spotting', [
     [
       'Format and approach',
@@ -663,7 +663,7 @@ const vaSentenceCorrection = topic({
   order: 6,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-sc-01', 'q-va-sc-02'],
+  featuredQuestionIds: ['q-va-sc-01', 'q-va-sc-02', 'q-va-sentence-correction-improvement-apply'],
   subtopicDetails: subs('va-sentence-correction-improvement', [
     [
       'Format and the "no improvement" option',
@@ -775,7 +775,7 @@ const vaFillBlanks = topic({
   order: 7,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-fb-01', 'q-va-fb-02'],
+  featuredQuestionIds: ['q-va-fb-01', 'q-va-fb-02', 'q-va-fill-in-the-blanks-cloze-apply'],
   subtopicDetails: subs('va-fill-in-the-blanks-cloze', [
     [
       'Grammar-based blanks',
@@ -914,7 +914,7 @@ const vaSynAnt = topic({
   order: 8,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-sa-01', 'q-va-sa-02'],
+  featuredQuestionIds: ['q-va-sa-01', 'q-va-sa-02', 'q-va-synonyms-antonyms-apply'],
   subtopicDetails: subs('va-synonyms-antonyms', [
     [
       'Roots, prefixes and suffixes',
@@ -1031,7 +1031,7 @@ const vaIdioms = topic({
   order: 9,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-va-id-01', 'q-va-id-02'],
+  featuredQuestionIds: ['q-va-id-01', 'q-va-id-02', 'q-va-idioms-phrases-one-word-apply'],
   subtopicDetails: subs('va-idioms-phrases-one-word', [
     [
       'High-frequency idioms',
@@ -1166,7 +1166,7 @@ const vaSpellingConfusables = topic({
   order: 10,
   difficulty: 'basic',
   examFrequency: 'moderate',
-  featuredQuestionIds: ['q-va-sp-01', 'q-va-sp-02'],
+  featuredQuestionIds: ['q-va-sp-01', 'q-va-sp-02', 'q-va-spelling-confusables-collocations-apply'],
   subtopicDetails: subs('va-spelling-confusables-collocations', [
     [
       'Frequently misspelt words',
@@ -1293,7 +1293,7 @@ const vaParaJumbles = topic({
   order: 11,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-pj-01', 'q-va-pj-02'],
+  featuredQuestionIds: ['q-va-pj-01', 'q-va-pj-02', 'q-va-para-jumbles-apply'],
   subtopicDetails: subs('va-para-jumbles', [
     [
       'Finding the opening sentence',
@@ -1411,7 +1411,7 @@ const vaSentenceCompletion = topic({
   order: 12,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-va-scp-01', 'q-va-scp-02'],
+  featuredQuestionIds: ['q-va-scp-01', 'q-va-scp-02', 'q-va-sentence-completion-para-completion-apply'],
   subtopicDetails: subs('va-sentence-completion-para-completion', [
     [
       'Sentence completion',
@@ -1523,7 +1523,7 @@ const vaReadingComprehension = topic({
   order: 13,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-va-rc-01', 'q-va-rc-02'],
+  featuredQuestionIds: ['q-va-rc-01', 'q-va-rc-02', 'q-va-reading-comprehension-apply'],
   subtopicDetails: subs('va-reading-comprehension', [
     [
       'Reading strategy: skim, map, then answer',
@@ -1644,7 +1644,7 @@ const vaWrittenCommunication = topic({
   order: 14,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-va-ew-01', 'q-va-ew-02'],
+  featuredQuestionIds: ['q-va-ew-01', 'q-va-ew-02', 'q-va-email-essay-writing-apply'],
   subtopicDetails: subs('va-email-essay-writing', [
     [
       'Email format for placement tests',
@@ -1909,4 +1909,88 @@ export const VERBAL_QUESTIONS: UniversalQuestion[] = [
     q: 'Which salutation and sign-off pair is conventionally correct in a formal letter?',
     options: ['Dear Sir/Madam … Yours sincerely', 'Dear Mr Sharma … Yours faithfully', 'Dear Sir/Madam … Yours faithfully', 'Hi Sharma … Regards'], answer: 2,
     why: 'Unknown recipient ("Dear Sir/Madam") pairs with "Yours faithfully"; a named recipient pairs with "Yours sincerely".' }),
+  mcq({
+    id: 'q-va-parts-of-speech-articles-prepositions-apply', subjectId: 'apt-verbal-ability', topicId: 'va-parts-of-speech-articles-prepositions',
+    q: "Choose the article: She gave ___ honest answer.",
+    options: ["a", "the only", "no article", "an"], answer: 3,
+    why: "Honest begins with a vowel sound because the h is silent.",
+  }),
+  mcq({
+    id: 'q-va-tenses-verbs-apply', subjectId: 'apt-verbal-ability', topicId: 'va-tenses-verbs',
+    q: "By the time the train arrived, they ___ the tickets. Choose the past perfect form.",
+    options: ["had bought", "buy", "will buy", "are buying"], answer: 0,
+    why: "Had bought places the purchase before another completed past event.",
+  }),
+  mcq({
+    id: 'q-va-subject-verb-agreement-pronouns-apply', subjectId: 'apt-verbal-ability', topicId: 'va-subject-verb-agreement-pronouns',
+    q: "Each of the reports ___ a summary.",
+    options: ["contain", "contains", "have contained", "are containing"], answer: 1,
+    why: "Each is the singular subject. The plural noun in the prepositional phrase does not control the verb.",
+  }),
+  mcq({
+    id: 'q-va-sentence-structure-voice-speech-apply', subjectId: 'apt-verbal-ability', topicId: 'va-sentence-structure-voice-speech',
+    q: "Choose the passive equivalent of “The panel reviewed the proposal.”",
+    options: ["The panel was reviewed by the proposal.", "The proposal was reviewed by the panel.", "The proposal is reviewing the panel.", "The panel will review the proposal."], answer: 1,
+    why: "The original object becomes the subject and simple past becomes was reviewed.",
+  }),
+  mcq({
+    id: 'q-va-error-spotting-apply', subjectId: 'apt-verbal-ability', topicId: 'va-error-spotting',
+    q: "Find the error in “She did not submitted the report yesterday.”",
+    options: ["She", "not", "yesterday", "submitted"], answer: 3,
+    why: "After did not, use the base verb submit. The auxiliary already carries past tense.",
+  }),
+  mcq({
+    id: 'q-va-sentence-correction-improvement-apply', subjectId: 'apt-verbal-ability', topicId: 'va-sentence-correction-improvement',
+    q: "Which sentence correctly uses parallel structure?",
+    options: ["He enjoys reading, swimming and cycling.", "He enjoys reading, to swim and cycling.", "He enjoys to read, swimming and cycle.", "He enjoys reading, swim and to cycle."], answer: 0,
+    why: "All three coordinated activities use the same gerund form.",
+  }),
+  mcq({
+    id: 'q-va-fill-in-the-blanks-cloze-apply', subjectId: 'apt-verbal-ability', topicId: 'va-fill-in-the-blanks-cloze',
+    q: "The roads were flooded. ___, the match was postponed. Choose the connector expressing a result.",
+    options: ["Nevertheless", "Similarly", "Meanwhile", "Consequently"], answer: 3,
+    why: "Consequently introduces an effect of the preceding situation.",
+  }),
+  mcq({
+    id: 'q-va-synonyms-antonyms-apply', subjectId: 'apt-verbal-ability', topicId: 'va-synonyms-antonyms',
+    q: "In “The manager gave a concise summary”, which word is closest to concise?",
+    options: ["Vague", "Lengthy", "Brief", "Delayed"], answer: 2,
+    why: "Concise means expressing the important points in few words.",
+  }),
+  mcq({
+    id: 'q-va-idioms-phrases-one-word-apply', subjectId: 'apt-verbal-ability', topicId: 'va-idioms-phrases-one-word',
+    q: "What does “break the ice” mean at a first team meeting?",
+    options: ["Ease initial awkwardness", "End the discussion", "Delay a decision", "Reject an offer"], answer: 0,
+    why: "The idiom refers to making people feel more comfortable at the start of an interaction.",
+  }),
+  mcq({
+    id: 'q-va-spelling-confusables-collocations-apply', subjectId: 'apt-verbal-ability', topicId: 'va-spelling-confusables-collocations',
+    q: "Choose the correct word: The change will ___ delivery times.",
+    options: ["affect", "effected", "affects", "effective"], answer: 0,
+    why: "Will takes a base verb. Affect here means influence.",
+  }),
+  mcq({
+    id: 'q-va-para-jumbles-apply', subjectId: 'apt-verbal-ability', topicId: 'va-para-jumbles',
+    q: "Order these events: P submitted the form. Q received confirmation of submission. R opened the blank form. S filled the required fields.",
+    options: ["P Q R S", "S R Q P", "Q P S R", "R S P Q"], answer: 3,
+    why: "Open the form, fill it, submit it and then receive confirmation.",
+  }),
+  mcq({
+    id: 'q-va-sentence-completion-para-completion-apply', subjectId: 'apt-verbal-ability', topicId: 'va-sentence-completion-para-completion',
+    q: "The pilot reduced waiting time but doubled costs. Choose the ending that best reflects both findings.",
+    options: ["Costs fell sharply.", "The pilot changed nothing.", "Compare the time saved with the added expense before expanding.", "Expansion has no trade-offs."], answer: 2,
+    why: "The evidence includes a benefit and a cost. A balanced decision must consider both.",
+  }),
+  mcq({
+    id: 'q-va-reading-comprehension-apply', subjectId: 'apt-verbal-ability', topicId: 'va-reading-comprehension',
+    q: "A survey of 80 library visitors found that 48 preferred longer weekend hours. Which claim is supported?",
+    options: ["60% of all residents agreed.", "60% of surveyed visitors preferred longer weekend hours.", "All students want longer hours.", "Weekend staffing will cost less."], answer: 1,
+    why: "48 out of 80 is 60%. The sample alone does not establish wider preferences or cost.",
+  }),
+  mcq({
+    id: 'q-va-email-essay-writing-apply', subjectId: 'apt-verbal-ability', topicId: 'va-email-essay-writing',
+    q: "Which email subject gives the clearest action and deadline?",
+    options: ["Important update", "Hello team", "Review the draft budget by 4 May", "Please see attached"], answer: 2,
+    why: "The first subject identifies the task, document and due date without requiring the reader to open the message.",
+  }),
 ]

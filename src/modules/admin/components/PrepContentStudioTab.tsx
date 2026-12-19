@@ -56,14 +56,16 @@ import { useColleges } from '@/modules/superadmin/hooks/useSuperAdmin';
 const SEEDABLE_PROGRAMS: Array<{ code: string; label: string }> = [
   { code: 'bba', label: 'BBA' },
   { code: 'bcom', label: 'B.Com' },
+  { code: 'bca', label: 'BCA' },
   { code: 'ba', label: 'BA' },
   { code: 'bsc', label: 'B.Sc' },
+  { code: 'mba', label: 'MBA' },
   { code: 'mcom', label: 'M.Com' },
   // Supplementary, cross-university concept mastery for all programs.
   { code: 'universal', label: 'Universal Student Learning (all programs)' },
-  // Shared placement-aptitude track (Quant / Reasoning / Verbal) — not a
+  // Shared placement track — not a
   // program; one seed serves every UG & PG program.
-  { code: 'aptitude', label: 'Aptitude (QA · LR · Verbal)' },
+  { code: 'aptitude', label: 'Aptitude · Soft Skills · Interview Prep' },
   // Company placement guides (TCS, Infosys, Wipro, Accenture, Capgemini,
   // Cognizant) — pattern + section→topic map over the aptitude catalogue.
   { code: 'companies', label: 'Company Prep' },
@@ -906,7 +908,7 @@ export default function PrepContentStudioTab() {
             >
               <option value="all">All Tracks</option>
               <option value="academic">Academic</option>
-              <option value="aptitude">Aptitude</option>
+              <option value="aptitude">Placement prep</option>
             </select>
             <select
               value={filterYear}
@@ -979,7 +981,7 @@ export default function PrepContentStudioTab() {
                     <p className="truncate font-bold">{s.name}</p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">
                       {effectivePrepTrack(s) === 'aptitude'
-                        ? `Placement aptitude · all programs`
+                        ? `Placement prep · all programs`
                         : `${formatStreamLabel(s.stream)} · ${s.yearGroup || 'All'}`}
                     </p>
                   </div>

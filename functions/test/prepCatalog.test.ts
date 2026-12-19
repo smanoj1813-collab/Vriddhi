@@ -8,7 +8,7 @@
 // question, unknown subject tag, short explanation, …) fails before release.
 //
 // Covered programs: M.Com, B.Sc and BA are held to the full completeness
-// contract (5 modules per subject, 2 questions per module, zero integrity
+// contract (5 modules per subject, 3 questions per module, zero integrity
 // errors). The pre-existing BBA seed file is a partial catalogue — 20 subjects
 // with 1-3 topics each and no `degreeLevel` — so it is asserted against the
 // weaker structural contract it actually satisfies, and is documented as such.
@@ -33,6 +33,8 @@ import { BBA_SUBJECTS, SEEDED_BBA_TOPICS, SEEDED_UNIVERSAL_QUESTIONS } from '../
 import { MCOM_SUBJECTS, SEEDED_MCOM_TOPICS, SEEDED_MCOM_QUESTIONS } from '../src/data/mcomSeedData.ts'
 import { BSC_SUBJECTS, SEEDED_BSC_TOPICS, SEEDED_BSC_QUESTIONS } from '../src/data/bscSeedData.ts'
 import { BA_SUBJECTS, SEEDED_BA_TOPICS, SEEDED_BA_QUESTIONS } from '../src/data/baSeedData.ts'
+import { MBA_SUBJECTS, SEEDED_MBA_TOPICS, SEEDED_MBA_QUESTIONS } from '../src/data/mbaSeedData.ts'
+import { BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS } from '../src/data/bcaSeedData.ts'
 import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src/data/bcomSeedData.ts'
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
 import {
@@ -50,13 +52,13 @@ interface ProgramFixture {
   questions: UniversalQuestion[]
 }
 
-/** Programs authored to the full 5-module / 80-question completeness contract. */
+/** Programs authored to the full 5-module completeness contract. */
 const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'mcom',
     degreeLevel: 'postgraduate',
     expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedQuestions: 120,
     subjects: MCOM_SUBJECTS,
     topics: SEEDED_MCOM_TOPICS,
     questions: SEEDED_MCOM_QUESTIONS,
@@ -64,8 +66,8 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'bsc',
     degreeLevel: 'undergraduate',
-    expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedSubjects: 12,
+    expectedQuestions: 180,
     subjects: BSC_SUBJECTS,
     topics: SEEDED_BSC_TOPICS,
     questions: SEEDED_BSC_QUESTIONS,
@@ -73,8 +75,8 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'ba',
     degreeLevel: 'undergraduate',
-    expectedSubjects: 8,
-    expectedQuestions: 80,
+    expectedSubjects: 12,
+    expectedQuestions: 180,
     subjects: BA_SUBJECTS,
     topics: SEEDED_BA_TOPICS,
     questions: SEEDED_BA_QUESTIONS,
@@ -171,14 +173,14 @@ describe('question mapping', () => {
       assert.equal(questionIds.size, fixture.questions.length)
     })
 
-    it(`${fixture.programCode}: has two questions per module`, () => {
-      assert.equal(fixture.questions.length, topics.length * 2)
+    it(`${fixture.programCode}: has the expected questions per module`, () => {
+      assert.equal(fixture.questions.length, topics.length * 3)
       assert.equal(fixture.questions.length, fixture.expectedQuestions)
     })
 
     it(`${fixture.programCode}: every featured question id resolves to a real question`, () => {
       for (const topic of topics) {
-        assert.equal(topic.featuredQuestionIds.length, 2, `${topic.id} must feature two questions`)
+        assert.equal(topic.featuredQuestionIds.length, 3, `${topic.id} incorrect practice count`)
         for (const qid of topic.featuredQuestionIds) {
           assert.ok(questionIds.has(qid), `${topic.id} features unknown question "${qid}"`)
         }
@@ -268,7 +270,7 @@ describe('legacy BBA catalogue (partial, pre-dates the completeness contract)', 
   it('pins the known partial shape so silent drift is caught', () => {
     assert.equal(LEGACY_BBA.subjects.length, 20)
     assert.equal(topics.length, 100)
-    assert.equal(LEGACY_BBA.questions.length, 169)
+    assert.equal(LEGACY_BBA.questions.length, 200)
   })
 
   it('has unique subject, topic and question ids', () => {
@@ -421,7 +423,7 @@ describe('derived B.Com catalogue (bcom-tagged slice of the UG bundles)', () => 
 })
 
 
-describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
+describe('shared placement catalogue', () => {
   const bundle: PrepCatalogBundle = {
     programCode: 'aptitude',
     subjects: APTITUDE_SUBJECTS,
@@ -429,6 +431,7 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     questions: SEEDED_APTITUDE_QUESTIONS,
   }
   const topics = flattenTopics(SEEDED_APTITUDE_TOPICS)
+  const workshops = new Set(['apt-soft-skills', 'apt-interview-prep'])
 
   it('reports zero integrity errors', () => {
     const report = validatePrepCatalog(bundle)
@@ -439,10 +442,10 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     assert.equal(report.valid, true)
   })
 
-  it('ships three aptitude subjects on the aptitude track for every program', () => {
+  it('ships five placement subjects on the aptitude track for every program', () => {
     assert.deepEqual(
       APTITUDE_SUBJECTS.map((s) => s.id),
-      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability'],
+      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep'],
     )
     for (const subject of APTITUDE_SUBJECTS) {
       assert.equal(subject.track, 'aptitude', `${subject.id} is not on the aptitude track`)
@@ -490,7 +493,13 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
       assert.ok(t.tricks.length >= 1, `${t.id} has no tricks`)
       assert.ok(t.howToSolve.length >= 2, `${t.id} has fewer than two how-to-solve steps`)
       assert.ok(Array.isArray(t.audience) && t.audience.length >= 1, `${t.id} has no audience`)
-      assert.ok(['very_high', 'high', 'moderate'].includes(t.examFrequency as string), `${t.id} bad examFrequency`)
+      if (workshops.has(t.subjectId)) {
+        // Role-play exercises are not claims about recruitment test frequency.
+        assert.equal(t.examFrequency, undefined)
+        assert.ok(t.explanationMd.includes('## Example response') && t.explanationMd.includes('## Rehearsal'))
+      } else {
+        assert.ok(['very_high', 'high', 'moderate'].includes(t.examFrequency as string), `${t.id} bad examFrequency`)
+      }
       assert.equal(t.status, 'published')
     }
   })
@@ -510,6 +519,20 @@ describe('shared placement-aptitude catalogue (QA / LR / Verbal)', () => {
     for (const t of topics) {
       assert.ok((byTopic.get(t.id) ?? 0) >= 2, `${t.id} has ${byTopic.get(t.id) ?? 0} questions`)
       for (const fid of t.featuredQuestionIds) assert.ok(ids.has(fid), `${t.id} features unknown question ${fid}`)
+    }
+  })
+
+  it('links three core questions or two workshop checks to each placement topic', () => {
+    const byId = new Map(SEEDED_APTITUDE_QUESTIONS.map(q => [q.id, q]))
+    for (const t of topics) {
+      const expected = workshops.has(t.subjectId) ? 2 : 3
+      assert.equal(new Set(t.featuredQuestionIds).size, expected, t.id)
+      for (const id of t.featuredQuestionIds) {
+        const question = byId.get(id)
+        assert.equal(question?.prepTags.subjectId, t.subjectId)
+        assert.ok(question?.prepTags.topicIds.includes(t.id))
+        if (workshops.has(t.subjectId)) assert.equal(question.pyqTag, undefined)
+      }
     }
   })
 
@@ -658,4 +681,87 @@ describe('chunkArray (Firestore batch splitting)', () => {
   it('falls back to width 1 for a non-positive size', () => {
     assert.deepEqual(chunkArray([1, 2], 0), [[1], [2]])
   })
+})
+
+describe('BCA study material', () => {
+  it('validates the Studio bundle with the shared study supplement', () => {
+    const supplement = universalAcademicSupplementFor('bca')
+    const report = validatePrepCatalog({
+      programCode: 'bca',
+      subjects: [...BCA_SUBJECTS, ...supplement.subjects],
+      topics: { ...SEEDED_BCA_TOPICS, ...supplement.topics },
+      questions: [...SEEDED_BCA_QUESTIONS, ...supplement.questions],
+    })
+    assert.equal(report.valid, true, report.issues.map(issue => issue.message).join('\n'))
+    assert.equal(BCA_SUBJECTS.length, 14)
+    assert.ok(BCA_SUBJECTS.every(s => s.programs.includes('bca') && !s.syllabusRef))
+  })
+
+  it('includes the complete bank and practice for each added lesson', () => {
+    const topics = flattenTopics(SEEDED_BCA_TOPICS)
+    assert.equal(topics.length, 70)
+    for (const subject of BCA_SUBJECTS) {
+      const modules = SEEDED_BCA_TOPICS[subject.id]
+      assert.equal(subject.topicCount, 5, subject.id)
+      assert.deepEqual(modules.map(t => t.moduleNumber), [1, 2, 3, 4, 5], subject.id)
+      assert.equal(new Set(modules.map(t => t.title)).size, 5, subject.id)
+      assert.ok(modules.every(t => t.formulas[0]?.exampleA && t.howToSolve[0]?.detail && t.tricks[0]?.trick))
+    }
+    assert.equal(topics.reduce((n, t) => n + (t.subtopicDetails?.length ?? 0), 0), 48)
+    assert.equal(SEEDED_BCA_QUESTIONS.length, 252)
+    for (const t of topics) {
+      const linked = SEEDED_BCA_QUESTIONS.filter(q => q.prepTags.topicIds.includes(t.id))
+      assert.equal(linked.length, t.subtopicDetails ? 9 : 2, t.id)
+      assert.ok(linked.every(q => !q.pyqTag && q.options[q.correctIndex] && q.explanation.trim()))
+    }
+  })
+})
+
+describe('MBA decision cases', () => {
+  it('seeds postgraduate cases with the shared learning material', () => {
+    const supplement = universalAcademicSupplementFor('mba')
+    const report = validatePrepCatalog({
+      programCode: 'mba',
+      subjects: [...MBA_SUBJECTS, ...supplement.subjects],
+      topics: { ...SEEDED_MBA_TOPICS, ...supplement.topics },
+      questions: [...SEEDED_MBA_QUESTIONS, ...supplement.questions],
+    })
+    assert.equal(report.valid, true, report.issues.map(issue => issue.message).join('\n'))
+    assert.equal(MBA_SUBJECTS[0].degreeLevel, 'postgraduate')
+    const topics = flattenTopics(SEEDED_MBA_TOPICS)
+    assert.equal(topics.length, 5)
+    assert.equal(SEEDED_MBA_QUESTIONS.length, 10)
+    for (const topic of topics) {
+      assert.equal(topic.howToSolve.length, 3)
+      assert.equal(topic.featuredQuestionIds.length, 2)
+      for (const id of topic.featuredQuestionIds) {
+        const q = SEEDED_MBA_QUESTIONS.find(question => question.id === id)
+        assert.ok(q && !q.pyqTag && q.prepTags.topicIds.includes(topic.id) && q.explanation.trim())
+      }
+    }
+  })
+})
+
+describe('BA and B.Sc foundation packs', () => {
+  for (const fixture of COMPLETE_FIXTURES.filter(f => ['ba', 'bsc'].includes(f.programCode))) {
+    it(`${fixture.programCode}: adds four standalone courses without changing regional mappings`, () => {
+      const additions = fixture.subjects.filter(s => s.id.startsWith(`${fixture.programCode}-foundation-`))
+      assert.deepEqual(additions.map(s => s.order), [9, 10, 11, 12])
+      for (const subject of additions) {
+        assert.deepEqual(subject.programs, [fixture.programCode])
+        assert.ok(!subject.semester && !subject.syllabusRef && !subject.universityRegion)
+        for (const topic of fixture.topics[subject.id]) {
+          assert.equal(topic.subtopics?.length, 3)
+          assert.ok(topic.formulas[0].exampleA && topic.tricks[0].trick)
+          for (const id of topic.featuredQuestionIds) {
+            const question = fixture.questions.find(q => q.id === id)
+            assert.ok(question && !question.pyqTag && question.explanation.trim())
+            assert.equal(question.prepTags.subjectId, subject.id)
+            assert.deepEqual(question.prepTags.topicIds, [topic.id])
+            assert.equal(new Set(question.options).size, 4)
+          }
+        }
+      }
+    })
+  }
 })
