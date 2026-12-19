@@ -1,3 +1,4 @@
+import { programCatalogue, forProgram, validPlacements } from '../prepPlacement'
 // functions/src/routes/prep.ts
 //
 // PrepInsta-style Prep-Content API for UG/PG Commerce & Management.
@@ -45,6 +46,7 @@ import {
   validatePrepCatalog,
   resolveSeedPrograms,
   chunkArray,
+  PREP_PROGRAM_CODES,
   getPrepProgramsForLevel,
   effectiveDegreeLevel,
   effectiveTrack,
@@ -422,7 +424,7 @@ router.get('/subjects', async (req, res) => {
 
     if (typeof program === 'string' && program.trim()) {
       const p = program.toLowerCase().trim()
-      subjects = subjects.filter((s) => s.programs?.some((prog: string) => prog.toLowerCase() === p))
+      subjects = programCatalogue(subjects, p)
     }
 
     if (typeof stream === 'string' && stream.trim()) {
@@ -467,7 +469,9 @@ router.get('/subjects/:subjectId', async (req, res) => {
       return
     }
     const data = doc.data() as any
-    res.json({ success: true, data: { ...data, id: doc.id } })
+    const subject: PrepSubject = { ...data, id: doc.id }
+    const program = req.query.program
+    res.json({ success: true, data: typeof program === 'string' && program.trim() ? forProgram(subject, program) : subject })
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to fetch subject', detail: err.message })
   }
@@ -696,9 +700,17 @@ router.post('/content/save', verifyAuth, async (req: AuthenticatedRequest, res: 
 router.post('/subjects', verifyAuth, async (req: AuthenticatedRequest, res: Response) => {
   if (!requireSuperadmin(req, res)) return
 
-  const { id, name, stream, programs, yearGroup, icon, order, status, description } = req.body
+  const { id, name, stream, programs, yearGroup, programPlacements, icon, order, status, description } = req.body
   if (!id || !name || !stream) {
     res.status(400).json({ error: 'id, name, and stream are required.' })
+    return
+  }
+
+  if (programPlacements !== undefined && (
+    !Array.isArray(programs) || !programs.length || !programs.every(code => PREP_PROGRAM_CODES.includes(code)) ||
+    !validPlacements(programPlacements, programs)
+  )) {
+    res.status(400).json({ error: 'Invalid programme placement.' })
     return
   }
 
@@ -709,7 +721,7 @@ router.post('/subjects', verifyAuth, async (req: AuthenticatedRequest, res: Resp
       name: name.trim(),
       stream,
       programs: Array.isArray(programs) ? programs : ['bba'],
-      yearGroup: yearGroup || '1st-year',
+      ...(programPlacements ? { programPlacements } : yearGroup ? { yearGroup } : {}),
       icon: icon || 'BookOpen',
       order: Number(order) || 1,
       topicCount: 0,
@@ -718,7 +730,11 @@ router.post('/subjects', verifyAuth, async (req: AuthenticatedRequest, res: Resp
       updatedAt: now,
     }
 
-    await db.collection('prep_subjects').doc(id.trim()).set(subjectData, { merge: true })
+    const ref = db.collection('prep_subjects').doc(id.trim())
+    if (programPlacements) {
+      Object.assign(subjectData, forProgram(subjectData, subjectData.programs[0]))
+    }
+    await ref.set(subjectData, { merge: true })
     res.json({ success: true, message: 'Subject saved successfully.', data: subjectData })
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to save subject', detail: err.message })

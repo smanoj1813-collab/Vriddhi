@@ -209,7 +209,8 @@ export interface PrepSubject {
   /** UG vs PG. Absent on legacy (BBA) records — inferred as undergraduate. */
   degreeLevel?: PrepDegreeLevel
   /** PG programs run 4 semesters, so they get their own year grouping. */
-  yearGroup?: '1st-year' | '2nd-year' | 'final-year' | 'pg-first-year' | 'pg-second-year'
+  programPlacements?: import('./prepPlacement').ProgramPlacements
+  yearGroup?: import('./prepPlacement').PrepYear
   semester?: number // UG 1 to 6, PG 1 to 4
   universityRegion?: 'karnataka' | 'national'
   syllabusRef?: string

@@ -655,7 +655,7 @@ const prepSubjects = [
   { id: 'bba-math', name: 'Business Mathematics & Quantitative Techniques', stream: 'aptitude', track: 'academic', programs: ['bba'],
     yearGroup: '1st-year', semester: 2, order: 5, topicCount: 5, status: 'published',
     description: 'Matrices, calculus and linear programming for commerce.' },
-  // Semester 3 — 2nd year.
+  // Semester 3 — Second Year.
   { id: 'bba-cost', name: 'Cost Accounting', stream: 'commerce', track: 'academic', programs: ['bba', 'bcom'],
     yearGroup: '2nd-year', semester: 3, order: 7, topicCount: 5, status: 'published', description: 'Costing methods.' },
   { id: 'bba-stats', name: 'Business Statistics', stream: 'aptitude', track: 'academic', programs: ['bba'],
@@ -744,9 +744,9 @@ await section('prep hub (bba)', PREP_VIEWER, { view: 'hub' }, (t, view) => {
     active.length === 1 && active[0].textContent.trim() === 'BBA', active.map((a) => a.textContent).join('|'));
   check('prep hub: the catalog is grouped by semester, in order, with year + count on the header',
     JSON.stringify(groupHeaders(view)) === JSON.stringify([
-      'Semester 1 · 1st year · 3 subjects',
-      'Semester 2 · 1st year · 2 subjects',
-      'Semester 3 · 2nd year · 2 subjects',
+      'Semester 1 · First Year · 3 subjects',
+      'Semester 2 · First Year · 2 subjects',
+      'Semester 3 · Second Year · 2 subjects',
     ]), groupHeaders(view).join(' | '));
   check('prep hub: semester 1 is open on arrival and lists its subjects, title first',
     t.includes('Microeconomics') && t.includes('Management Principles & Applications')
@@ -814,18 +814,18 @@ await section('prep hub (accordion + program switch)', PREP_VIEWER, { view: 'hub
     switched.includes('Advanced Corporate Accounting') && !switched.includes('Microeconomics'), switched);
   check('prep hub (interaction): the study column reports what it is showing',
     /M\.Com · 4 subjects · 18 topics/.test(switched), switched);
-  check('prep hub (interaction): a subject shared with another program is listed here too',
-    switched.includes('Fundamentals of Business Accounting'), switched);
-  check('prep hub (interaction): no semester → year group, no year group → "Other study packs"',
+  check('prep hub (interaction): shared undergraduate material stays out of PG semesters',
+    !switched.includes('Fundamentals of Business Accounting'), switched);
+  check('prep hub (interaction): no semester → year group, no year group → "Supplementary Learning"',
     JSON.stringify(groupHeaders(view)) === JSON.stringify([
-      'Semester 1 · 1st year · 2 subjects',
-      '1st year · 1 subject',
-      'Other study packs · 1 subject',
+      'Semester 1 · PG First Year · 1 subject',
+      'PG First Year · 1 subject',
+      'Supplementary Learning · 2 subjects',
     ]), groupHeaders(view).join(' | '));
-  const other = view.all('button[aria-expanded]').find((b) => /Other study packs/.test(b.textContent));
+  const other = view.all('button[aria-expanded]').find((b) => /Supplementary Learning/.test(b.textContent));
   await view.click(other);
   check('prep hub (interaction): the catch-all group opens onto its subject',
-    view.openText().includes('Elective Pack'), view.openText());
+    view.openText().includes('Elective Pack') && view.openText().includes('Fundamentals of Business Accounting'), view.openText());
   check('prep hub (interaction): the chosen program is remembered on this device',
     localStorage.getItem('vriddhi.prep.program') === 'mcom', localStorage.getItem('vriddhi.prep.program'));
 });
@@ -838,8 +838,8 @@ await section('prep hub (reload)', PREP_VIEWER, { view: 'hub' }, (t, view) => {
   const expanded = expandedGroups(view);
   check('prep hub (reload): reopens the semester the learner left open, and only that one',
     ot.includes('Cost Accounting') && ot.includes('Business Statistics')
-    && expanded['Semester 3 · 2nd year · 2 subjects'] === 'true'
-    && expanded['Semester 1 · 1st year · 3 subjects'] === 'false', JSON.stringify(expanded));
+    && expanded['Semester 3 · Second Year · 2 subjects'] === 'true'
+    && expanded['Semester 1 · First Year · 3 subjects'] === 'false', JSON.stringify(expanded));
 });
 
 // ── A `?sem=` hint from a breadcrumb wins over the stored semester ───────────
@@ -849,8 +849,8 @@ await section('prep hub (?sem hint)', PREP_VIEWER, { view: 'hub' }, (t, view) =>
   const expanded = expandedGroups(view);
   check('prep hub (?sem): opens the semester the learner came back from',
     ot.includes('Organizational Behaviour')
-    && expanded['Semester 2 · 1st year · 2 subjects'] === 'true'
-    && expanded['Semester 1 · 1st year · 3 subjects'] === 'false', JSON.stringify(expanded));
+    && expanded['Semester 2 · First Year · 2 subjects'] === 'true'
+    && expanded['Semester 1 · First Year · 3 subjects'] === 'false', JSON.stringify(expanded));
 });
 
 // ── BCA: Capgemini becomes eligible ─────────────────────────────────────────
@@ -876,7 +876,7 @@ await section('prep hub (company prep hidden)', PREP_VIEWER, { view: 'hub' }, (t
   check('prep hub (hidden companies): no company row and no mock CTA left behind',
     !/Company guides/.test(t) && !/Take a 20-question mock/.test(t), t);
   check('prep hub (hidden companies): the study column is untouched',
-    /Semester 1 · 1st year · 3 subjects/.test(t), t);
+    /Semester 1 · First Year · 3 subjects/.test(t), t);
 });
 
 // ── Nothing published at all ─────────────────────────────────────────────────
