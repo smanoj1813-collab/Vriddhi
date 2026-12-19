@@ -217,9 +217,11 @@ export function streamColor(stream?: string | null): string {
 export function yearGroupLabel(yearGroup?: string | null): string | null {
   if (!yearGroup) return null;
   const mapped: Record<string, string> = {
-    '1st-year': '1st year',
-    '2nd-year': '2nd year',
-    'final-year': 'Final year',
+    '1st-year': 'First Year',
+    '2nd-year': 'Second Year',
+    'final-year': 'Final Year',
+    'pg-first-year': 'PG First Year',
+    'pg-second-year': 'PG Second Year',
   };
   return mapped[yearGroup] || yearGroup.replace(/-/g, ' ');
 }

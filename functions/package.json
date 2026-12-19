@@ -57,6 +57,12 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "^1.14.7"
+    },
+    "firebase-tools": {
+      "tar": "8.1.10"
+    },
+    "node-gyp": {
+      "tar": "8.1.10"
     }
   },
   "private": true

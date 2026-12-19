@@ -1,12 +1,16 @@
 // Run with node --import tsx scripts/audit-prep.mjs
+import { workshops } from '../functions/src/data/appliedStudies.ts'
 const ids = new Set()
-for (const name of ['ba','bca','bba','bsc','mba','mcom','aptitude','universalAcademicSupplement','bcom']) {
+for (const name of ['ba','bca','bba','bsc','mba','mca','mcom','aptitude','universalAcademicSupplement','bcom']) {
   const file = name.endsWith('Supplement') ? name : name + 'SeedData'
-  const data = await import(`../functions/src/data/${file}.ts` )
+  const data = name === 'mca' ? {} : await import(`../functions/src/data/${file}.ts` )
   // B.Com reuses the same documents, not a separate set of IDs.
   const seen = name === 'bcom' ? new Set() : ids
-  const get = suffix => Object.entries(data).find(([key]) => key.endsWith(suffix))[1]
-  const subjects = get('_SUBJECTS'), buckets = get('_TOPICS'), questions = get('_QUESTIONS')
+  const get = suffix => Object.entries(data).find(([key]) => key.endsWith(suffix))?.[1]
+  const extra = workshops[name]
+  const subjects = [...(get('_SUBJECTS') ?? []), ...(extra?.subjects ?? [])]
+  const buckets = { ...get('_TOPICS'), ...extra?.topics }
+  const questions = [...(get('_QUESTIONS') ?? []), ...(extra?.questions ?? [])]
   const topics = Object.values(buckets).flat()
   console.log(name, subjects.length, topics.length, questions.length)
   function check(ok, id, issue) {
@@ -22,7 +26,7 @@ for (const name of ['ba','bca','bba','bsc','mba','mcom','aptitude','universalAca
     check(t.explanationMd?.trim() && t.subtopics?.length, t.id, 'notes or outline')
     const linked = questions.filter(q => q.prepTags?.subjectId === t.subjectId && q.prepTags.topicIds?.includes(t.id))
     check(linked.length, t.id, 'no practice')
-    if (['bcom', 'bca', 'bba', 'mba'].includes(name)) check(linked.filter(q => q.status === 'approved').length >= 2, t.id, 'needs two approved questions')
+    if (['bcom', 'bca', 'bba', 'mba', 'mca'].includes(name)) check(linked.filter(q => q.status === 'approved').length >= 2, t.id, 'needs two approved questions')
     for (const id of t.featuredQuestionIds ?? []) check(linked.some(q => q.id === id), t.id, `broken feature ${id}`)
   }
   for (const q of questions) {

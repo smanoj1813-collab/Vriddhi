@@ -1,3 +1,5 @@
+import { workshops } from '../src/data/appliedStudies.ts'
+import { mysoreLead, reviewErrors, reviewedCurricula, type CurriculumReview } from '../src/prepCurriculum.ts'
 // functions/test/prepCatalog.test.ts
 //
 // Data-integrity tests for regional legacy catalogues and the new universal
@@ -13,6 +15,7 @@
 // with 1-3 topics each and no `degreeLevel` — so it is asserted against the
 // weaker structural contract it actually satisfies, and is documented as such.
 
+import { forProgram, programCatalogue, validPlacements } from '../src/prepPlacement.ts'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
@@ -764,4 +767,109 @@ describe('BA and B.Sc foundation packs', () => {
       }
     })
   }
+})
+
+
+describe('Programme-specific academic placement', () => {
+  const all = [...BBA_SUBJECTS, ...BA_SUBJECTS, ...BSC_SUBJECTS, ...BCOM_SUBJECTS,
+    ...MCOM_SUBJECTS, ...MBA_SUBJECTS, ...BCA_SUBJECTS, ...UNIVERSAL_ACADEMIC_BUNDLE.subjects]
+
+  for (const { code, degreeLevel } of PREP_PROGRAM_CATALOG) {
+    it(`${code}: preserves IDs once and only displays in-range semesters`, () => {
+      const rows = programCatalogue(all, code)
+      const ids = new Set(all.filter(s => s.programs.includes(code)).map(s => s.id))
+      assert.ok(ids.size)
+      assert.deepEqual(rows.map(s => s.id), [...ids])
+      assert.deepEqual(programCatalogue(rows, code), rows)
+      for (const row of rows) {
+        assert.equal(row.degreeLevel, degreeLevel)
+        if (row.semester) {
+          assert.ok(row.semester <= (degreeLevel === 'postgraduate' ? 4 : 6))
+          assert.equal(row.yearGroup?.startsWith('pg-'), degreeLevel === 'postgraduate')
+        }
+      }
+    })
+  }
+
+  it('keeps the derived B.Com sequence independent of source semester edits', () => {
+    for (const s of BCOM_SUBJECTS) {
+      assert.equal(forProgram({ ...s, semester: 99 }, 'bcom').semester, s.semester)
+    }
+  })
+
+  it('does not move BBA, M.Com or B.Sc metadata into MBA or MCA', () => {
+    for (const code of ['mba', 'mca']) {
+      const shared = programCatalogue([...BBA_SUBJECTS, ...MCOM_SUBJECTS, ...BSC_SUBJECTS], code)
+      assert.ok(shared.length)
+      for (const s of shared) {
+        assert.equal(s.semester, undefined)
+        assert.equal(s.yearGroup, undefined)
+        assert.equal(s.syllabusRef, undefined)
+      }
+    }
+  })
+
+  it('rejects unknown, contradictory and out-of-range Studio mappings', () => {
+    assert.ok(validPlacements({ mba: { semester: 4 }, bba: null }, ['bba', 'mba']))
+    for (const map of [{ bba: null }, { mba: { semester: 5 } }, { mba: { semester: 1.5 } },
+      { mba: { semester: 1, yearGroup: 'pg-second-year' } }, { mba: {} }]) {
+      assert.equal(validPlacements(map, ['mba']), false)
+    }
+  })
+
+  it('honours overrides, explicit supplementary placement and invalid semester fallback without mutation', () => {
+    const s: PrepSubject = { ...BBA_SUBJECTS[0], programs: ['bba', 'mba', 'mca'], semester: 6,
+      programPlacements: { bba: null, mba: { semester: 3 }, mca: { semester: 5 } } }
+    assert.equal(forProgram(s, 'bba').semester, undefined)
+    assert.equal(forProgram(s, 'mba').yearGroup, 'pg-second-year')
+    assert.equal(forProgram(s, 'mca').semester, undefined)
+    assert.equal(s.semester, 6)
+    assert.equal(forProgram(APTITUDE_SUBJECTS[0], 'mba'), APTITUDE_SUBJECTS[0])
+  })
+})
+
+describe('Supplementary workshops', () => {
+  const ids = new Set<string>()
+  for (const program of PREP_PROGRAM_CODES) {
+    it(`${program}: seedable without invented paper, semester or PYQ labels`, () => {
+      const pack = workshops[program]
+      const supplement = universalAcademicSupplementFor(program)
+      const report = validatePrepCatalog({programCode: program,
+        subjects: [...pack.subjects, ...supplement.subjects], topics: {...pack.topics, ...supplement.topics},
+        questions: [...pack.questions, ...supplement.questions]})
+      assert.ok(report.valid, JSON.stringify(report.issues))
+      assert.ok(pack.subjects.length > 0)
+      for (const s of pack.subjects) {
+        assert.equal(forProgram(s, program).semester, undefined)
+        assert.deepEqual(s.programs, [program])
+        assert.ok(!s.syllabusRef && s.topicCount >= 2)
+        for (const topic of pack.topics[s.id]) {
+          assert.equal(topic.featuredQuestionIds.length, 2)
+          assert.equal(topic.howToSolve.length, 3)
+        }
+      }
+      for (const q of pack.questions) {
+        assert.ok(!q.pyqTag && q.status === 'approved' && q.options.length === 4)
+        assert.ok(!ids.has(q.id))
+        ids.add(q.id)
+      }
+    })
+  }
+})
+
+it('requires scoped university evidence, not just a plausible course title', () => {
+  const subject = BBA_SUBJECTS[0]
+  const fixture: CurriculumReview = { university: 'University of Mysore', program: 'bba',
+    admissionYear: '2024-25', scheme: 'Test only', duration: 6, authority: 'university', status: 'reviewed',
+    source: 'https://uni-mysore.ac.in/fixture', courses: [{ subjectId: subject.id, semester: 1,
+      paperCode: 'TEST', assessment: 'Fixture', locator: 'p. 1' }] }
+  assert.deepEqual(reviewErrors(fixture, [subject]), [])
+  for (const change of [{source: mysoreLead.source}, {authority: 'mirror' as const}, {status: 'partial' as const},
+    {admissionYear:'2024-26'}, {program:'mca'}, {courses:[]}, {courses:[...fixture.courses,...fixture.courses]},
+    {courses:[{...fixture.courses[0], semester:7}]}, {courses:[{...fixture.courses[0], locator:''}]}]) {
+    assert.ok(reviewErrors({...fixture,...change}, [subject]).length)
+  }
+  const subjects = [...BBA_SUBJECTS, ...BA_SUBJECTS, ...BSC_SUBJECTS, ...MCOM_SUBJECTS,
+    ...MBA_SUBJECTS, ...BCA_SUBJECTS, ...Object.values(workshops).flatMap(pack => pack.subjects)]
+  for (const review of reviewedCurricula) assert.deepEqual(reviewErrors(review, subjects), [])
 })

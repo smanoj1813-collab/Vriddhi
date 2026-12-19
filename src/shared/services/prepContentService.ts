@@ -29,7 +29,8 @@ export interface PrepSubject {
   programs: string[]
   track?: PrepTrack
   degreeLevel?: 'undergraduate' | 'postgraduate'
-  yearGroup?: '1st-year' | '2nd-year' | 'final-year'
+  programPlacements?: import('../../../functions/src/prepPlacement').ProgramPlacements
+  yearGroup?: import('../../../functions/src/prepPlacement').PrepYear
   semester?: number
   universityRegion?: 'karnataka' | 'national'
   syllabusRef?: string

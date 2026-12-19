@@ -1,3 +1,4 @@
+import { programCatalogue, forProgram } from '../../../functions/src/prepPlacement';
 // src/modules/prep/PrepPublicViewer.tsx
 //
 // The PUBLIC face of the Prep catalog — a shareable URL anyone can open to
@@ -257,7 +258,7 @@ function groupAcademicSubjects(subjects: PrepSubject[]): SemesterGroup[] {
     });
   }
   if (other.length > 0) {
-    groups.push({ key: 'other', label: 'Other study packs', yearLabel: null, subjects: sortSubjects(other) });
+    groups.push({ key: 'other', label: 'Supplementary Learning', yearLabel: null, subjects: sortSubjects(other) });
   }
   return groups;
 }
@@ -291,7 +292,7 @@ function HubView() {
     setLoading(true);
     setError(null);
     fetchPrepSubjects({ program })
-      .then((data) => !cancelled && setSubjects(data))
+      .then((data) => !cancelled && setSubjects(programCatalogue(data, program)))
       .catch((err) => !cancelled && setError(err instanceof Error ? err.message : 'Could not load the catalog.'))
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -482,7 +483,7 @@ function HubView() {
                             <Stack spacing={1}>
                               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
                                 <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700, flex: 1 }}>
-                                  {s.semester ? `Semester ${s.semester}` : s.yearGroup || 'All'}
+                                  {s.semester ? `Semester ${s.semester}` : yearGroupLabel(s.yearGroup) || 'Supplementary Learning'}
                                 </Typography>
                                 <Chip size="small" variant="outlined" label={formatStreamLabel(s.stream)} />
                               </Stack>
@@ -841,7 +842,7 @@ function AptitudeTile({ subject, program }: { subject: PrepSubject; program: str
 function SubjectView({ subjectId }: { subjectId: string }) {
   const [searchParams] = useSearchParams();
   const urlProgram = String(searchParams.get('program') || '').toLowerCase();
-  const [subject, setSubject] = useState<PrepSubject | null>(null);
+  const [sourceSubject, setSubject] = useState<PrepSubject | null>(null);
   const [topics, setTopics] = useState<PrepTopic[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -868,13 +869,14 @@ function SubjectView({ subjectId }: { subjectId: string }) {
 
   if (loading) return <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}><CircularProgress /></Box>;
   if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error}</Box></Card></Container>;
-  if (!subject) return null;
+  if (!sourceSubject) return null;
 
-  const isAptitude = effectivePrepTrack(subject) === 'aptitude';
+  const isAptitude = effectivePrepTrack(sourceSubject) === 'aptitude';
   // The hub links here with `?program=`, so "back" returns to the catalog the
   // learner was actually browsing; a bare deep link falls back to the
   // subject's own program list.
-  const backProgram = PROGRAM_LABELS[urlProgram] ? urlProgram : subject.programs?.[0] || readStoredProgram() || 'bba';
+  const backProgram = PROGRAM_LABELS[urlProgram] ? urlProgram : sourceSubject.programs?.[0] || readStoredProgram() || 'bba';
+  const subject = forProgram(sourceSubject, backProgram);
   const hubPath = `/prep?program=${backProgram}`;
   const crumbs = [
     { label: 'Prep', to: '/prep' },
@@ -900,12 +902,12 @@ function SubjectView({ subjectId }: { subjectId: string }) {
   return (
     <Container maxWidth="lg" sx={{ py: 3 }}>
       <Stack spacing={2}>
-        <PrepPageNav crumbs={crumbs} sharePath={`/prep/subject/${subject.id}`} backTo={hubPath} />
+        <PrepPageNav crumbs={crumbs} sharePath={`/prep/subject/${subject.id}?program=${backProgram}`} backTo={hubPath} />
         <Typography variant="h4" sx={{ fontWeight: 800 }}>{subject.name}</Typography>
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }} useFlexGap>
           <Chip label={formatStreamLabel(subject.stream)} size="small" />
           {subject.semester ? <Chip size="small" variant="outlined" label={`Semester ${subject.semester}`} /> : null}
-          {subject.yearGroup ? <Chip size="small" variant="outlined" label={subject.yearGroup} /> : null}
+          {subject.yearGroup ? <Chip size="small" variant="outlined" label={yearGroupLabel(subject.yearGroup)} /> : null}
           {isAptitude ? (
             <Chip size="small" variant="outlined" color="primary" label="All UG & PG programs" />
           ) : (
@@ -913,7 +915,7 @@ function SubjectView({ subjectId }: { subjectId: string }) {
               <Chip key={p} size="small" variant="outlined" color="primary" label={PROGRAM_LABELS[p] || p} />
             ))
           )}
-          {subject.syllabusRef ? <Chip size="small" variant="outlined" label={subject.syllabusRef} /> : null}
+          {!isAptitude && <Chip size="small" variant="outlined" label="Independent study resource" />}
         </Stack>
         {subject.description ? (
           <Typography variant="body1" color="text.secondary">{subject.description}</Typography>
@@ -989,7 +991,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
   const [topic, setTopic] = useState<PrepTopic | null>(null);
   // Fetched only to name the breadcrumb (`… › Business Statistics › Topic`);
   // a failure here must never block the topic itself.
-  const [subject, setSubject] = useState<PrepSubject | null>(null);
+  const [sourceSubject, setSubject] = useState<PrepSubject | null>(null);
   const [practice, setPractice] = useState<UniversalQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1025,7 +1027,8 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
   if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error}</Box></Card></Container>;
   if (!topic) return null;
 
-  const backProgram = PROGRAM_LABELS[urlProgram] ? urlProgram : subject?.programs?.[0] || readStoredProgram() || 'bba';
+  const backProgram = PROGRAM_LABELS[urlProgram] ? urlProgram : sourceSubject?.programs?.[0] || readStoredProgram() || 'bba';
+  const subject = sourceSubject && forProgram(sourceSubject, backProgram);
   const hubPath = `/prep?program=${backProgram}`;
   const subjectHref = `/prep/subject/${subjectId}?program=${backProgram}`;
   const isAptitudeSubject = effectivePrepTrack(subject) === 'aptitude';
@@ -1053,7 +1056,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
       <Stack spacing={2}>
         <PrepPageNav
           crumbs={crumbs}
-          sharePath={`/prep/subject/${subjectId}/topic/${topicId}`}
+          sharePath={`/prep/subject/${subjectId}/topic/${topicId}?program=${backProgram}`}
           backTo={subjectHref}
         />
 
@@ -1237,8 +1240,8 @@ export default function PrepPublicViewer({
       {body}
       <Box component="footer" sx={{ py: 4, textAlign: 'center' }}>
         <Typography variant="caption" color="text.secondary">
-          Vriddhi Prep — Karnataka NEP 2020 / CBCS platform curriculum. Content is platform-wide and
-          needs no college assignment; only published material is visible here.
+          Vriddhi Prep — Supplementary resources for undergraduate and postgraduate students.
+          Semester groupings are study guides, not official syllabi. Check your university’s curriculum.
         </Typography>
       </Box>
     </Box>

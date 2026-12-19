@@ -1,3 +1,4 @@
+import { mysoreLead, reviewedCurricula, reviewErrors } from '../../../../functions/src/prepCurriculum';
 // src/modules/admin/components/PrepContentStudioTab.tsx
 //
 // Superadmin Console: Prep Content Studio (BBA, B.Com, MBA PrepInsta-style Product)
@@ -8,6 +9,8 @@
 //   - Curator Review & Publishing State Machine
 //   - Practice Pool Inspection
 
+import { programCatalogue } from '../../../../functions/src/prepPlacement';
+import { PROGRAMS, yearGroupLabel } from '../../prep/prepPublicShared';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen, Sparkles, Plus, Check, AlertTriangle, Loader2, RefreshCw,
@@ -60,6 +63,7 @@ const SEEDABLE_PROGRAMS: Array<{ code: string; label: string }> = [
   { code: 'ba', label: 'BA' },
   { code: 'bsc', label: 'B.Sc' },
   { code: 'mba', label: 'MBA' },
+  { code: 'mca', label: 'MCA' },
   { code: 'mcom', label: 'M.Com' },
   // Supplementary, cross-university concept mastery for all programs.
   { code: 'universal', label: 'Universal Student Learning (all programs)' },
@@ -524,7 +528,10 @@ export default function PrepContentStudioTab() {
   const [showNewSubject, setShowNewSubject] = useState(false);
   const [newSubjName, setNewSubjName] = useState('');
   const [newSubjStream, setNewSubjStream] = useState('management');
-  const [newSubjYear, setNewSubjYear] = useState<'1st-year' | '2nd-year' | 'final-year'>('1st-year');
+  const [filterProgram, setFilterProgram] = useState('all');
+  const [newProgram, setNewProgram] = useState('bba');
+  const [newSemester, setNewSemester] = useState('');
+  const isPg = (code: string) => PROGRAMS.some(p => p.code === code && p.level === 'postgraduate');
 
   // New topic modal state
   const [showNewTopic, setShowNewTopic] = useState(false);
@@ -637,14 +644,15 @@ export default function PrepContentStudioTab() {
 
   const handleCreateSubject = async () => {
     if (!newSubjName.trim()) return;
-    const slug = `bba-${newSubjName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    const slug = `${newProgram}-${newSubjName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    if (subjects.some(s => s.id === slug)) return showToast('err', 'This subject already exists.');
     try {
       await savePrepSubject({
         id: slug,
         name: newSubjName.trim(),
         stream: newSubjStream as any,
-        programs: ['bba'],
-        yearGroup: newSubjYear,
+        programs: [newProgram],
+        programPlacements: { [newProgram]: newSemester ? { semester: Number(newSemester) } : null },
         icon: 'BookOpen',
         order: subjects.length + 1,
       });
@@ -779,7 +787,8 @@ export default function PrepContentStudioTab() {
     }
   };
 
-  const filteredSubjects = subjects.filter((s) => {
+  const scopedSubjects = filterProgram === 'all' ? subjects : programCatalogue(subjects, filterProgram);
+  const filteredSubjects = scopedSubjects.filter((s) => {
     const track = effectivePrepTrack(s);
     if (filterTrack !== 'all' && track !== filterTrack) return false;
     // Shared aptitude subjects have no year / semester; the academic filters
@@ -876,7 +885,7 @@ export default function PrepContentStudioTab() {
                 : `Seed ${selectedSeedCodes.length} Selected`}
           </button>
           <button
-            onClick={() => setShowNewSubject(true)}
+            onClick={() => { setNewProgram(filterProgram === 'all' ? 'bba' : filterProgram); setNewSemester(''); setShowNewSubject(true); }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -893,13 +902,35 @@ export default function PrepContentStudioTab() {
       {/* Previous-year university question papers */}
       <PreviousYearPapersSection refreshKey={seedPass} />
 
+      <details className="rounded-xl border p-4 text-sm dark:border-slate-700">
+        <summary className="cursor-pointer font-semibold">University of Mysore · Curriculum review</summary>
+        <p className="my-2">Study groups are not official semester assignments. Review each admission year and scheme separately.</p>
+        {PROGRAMS.filter(p => filterProgram === 'all' || filterProgram === p.code).map(p => {
+          const reviews = reviewedCurricula.filter(r => r.program === p.code && !reviewErrors(r, subjects).length);
+          return <div key={p.code} className="border-t py-2">
+            <strong>{p.label}</strong> · {reviews.length ? `${reviews.length} reviewed cohorts` : 'No verified mappings'}
+            {p.code === mysoreLead.program && <p><a className="underline" href={mysoreLead.source} target="_blank" rel="noreferrer">
+              {mysoreLead.scheme} · {mysoreLead.admissionYear} source lead</a> — {mysoreLead.scope}</p>}
+            {reviews.map(r => <div key={`${r.scheme}-${r.admissionYear}`}>
+              <a className="underline" href={r.source} target="_blank" rel="noreferrer">{r.scheme} · {r.admissionYear} · {r.duration} semesters</a>
+              {r.courses.map(c => <p key={`${c.combination}-${c.paperCode}`}>Sem {c.semester} · {c.paperCode} · {subjects.find(s => s.id === c.subjectId)?.name} · {c.combination} {c.assessment} ({c.locator})</p>)}
+            </div>)}
+          </div>;
+        })}
+      </details>
+
       {/* Studio Workspace Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Subjects & Topics Navigation */}
         <div className="lg:col-span-4 space-y-4">
           {/* Filters */}
-          <div className="p-3 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/50 flex items-center gap-2 text-xs">
+          <div className="p-3 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/50 flex flex-wrap items-center gap-2 text-xs">
             <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+            <select aria-label="Programme" value={filterProgram} className="rounded border p-1 dark:bg-slate-900"
+              onChange={e => { setFilterProgram(e.target.value); setFilterYear('all'); setFilterSemester('all'); }}>
+              <option value="all">All programmes</option>
+              {PROGRAMS.map(p => <option key={p.code} value={p.code}>{p.label}</option>)}
+            </select>
             <select
               value={filterTrack}
               onChange={(e) => setFilterTrack(e.target.value as 'all' | PrepTrack)}
@@ -916,9 +947,11 @@ export default function PrepContentStudioTab() {
               className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 w-1/2"
             >
               <option value="all">All Years</option>
-              <option value="1st-year">1st Year (Foundations)</option>
-              <option value="2nd-year">2nd Year (Core Functional)</option>
-              <option value="final-year">Final Year (Capstone)</option>
+              <option value="pg-first-year">PG First Year</option>
+              <option value="pg-second-year">PG Second Year</option>
+              <option value="1st-year">First Year</option>
+              <option value="2nd-year">Second Year</option>
+              <option value="final-year">Final Year</option>
             </select>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semester:</span>
@@ -927,13 +960,8 @@ export default function PrepContentStudioTab() {
                 onChange={(e) => setFilterSemester(e.target.value)}
                 className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-700 dark:text-slate-200 text-xs"
               >
-                <option value="all">All Semesters (1–6)</option>
-                <option value="1">Sem 1 (1st Year)</option>
-                <option value="2">Sem 2 (1st Year)</option>
-                <option value="3">Sem 3 (2nd Year)</option>
-                <option value="4">Sem 4 (2nd Year)</option>
-                <option value="5">Sem 5 (Final Year)</option>
-                <option value="6">Sem 6 (Final Year)</option>
+                <option value="all">All Semesters</option>
+                {Array.from({ length: isPg(filterProgram) ? 4 : 6 }, (_, i) => <option key={i} value={i+1}>Semester {i+1}</option>)}
               </select>
             </div>
           </div>
@@ -982,7 +1010,7 @@ export default function PrepContentStudioTab() {
                     <p className="text-[10px] text-slate-500 dark:text-slate-400">
                       {effectivePrepTrack(s) === 'aptitude'
                         ? `Placement prep · all programs`
-                        : `${formatStreamLabel(s.stream)} · ${s.yearGroup || 'All'}`}
+                        : `${formatStreamLabel(s.stream)} · ${yearGroupLabel(s.yearGroup) || 'Supplementary Learning'}`}
                     </p>
                   </div>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
@@ -1638,16 +1666,19 @@ export default function PrepContentStudioTab() {
                 </select>
               </div>
               <div>
-                <label className="font-bold text-slate-500 block mb-1">Year Group *</label>
-                <select
-                  value={newSubjYear}
-                  onChange={(e) => setNewSubjYear(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
-                >
-                  <option value="1st-year">1st Year</option>
-                  <option value="2nd-year">2nd Year</option>
-                  <option value="final-year">Final Year</option>
-                </select>
+                <label className="block font-bold">Programme
+                  <select value={newProgram} className="block w-full rounded border p-2 dark:bg-slate-900"
+                    onChange={e => { setNewProgram(e.target.value); setNewSemester(''); }}>
+                    {PROGRAMS.map(p => <option key={p.code} value={p.code}>{p.label}</option>)}
+                  </select>
+                </label>
+                <label className="block mt-3 font-bold">Study placement
+                  <select value={newSemester} className="block w-full rounded border p-2 dark:bg-slate-900"
+                    onChange={e => setNewSemester(e.target.value)}>
+                    <option value="">Supplementary Learning</option>
+                    {Array.from({ length: isPg(newProgram) ? 4 : 6 }, (_, i) => <option key={i} value={i+1}>Semester {i+1}</option>)}
+                  </select>
+                </label>
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
