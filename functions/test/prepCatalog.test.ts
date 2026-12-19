@@ -1,3 +1,5 @@
+import { workshops } from '../src/data/appliedStudies.ts'
+import { mysoreLead, reviewErrors, reviewedCurricula, type CurriculumReview } from '../src/prepCurriculum.ts'
 // functions/test/prepCatalog.test.ts
 //
 // Data-integrity tests for regional legacy catalogues and the new universal
@@ -824,4 +826,50 @@ describe('Programme-specific academic placement', () => {
     assert.equal(s.semester, 6)
     assert.equal(forProgram(APTITUDE_SUBJECTS[0], 'mba'), APTITUDE_SUBJECTS[0])
   })
+})
+
+describe('Supplementary workshops', () => {
+  const ids = new Set<string>()
+  for (const program of PREP_PROGRAM_CODES) {
+    it(`${program}: seedable without invented paper, semester or PYQ labels`, () => {
+      const pack = workshops[program]
+      const supplement = universalAcademicSupplementFor(program)
+      const report = validatePrepCatalog({programCode: program,
+        subjects: [...pack.subjects, ...supplement.subjects], topics: {...pack.topics, ...supplement.topics},
+        questions: [...pack.questions, ...supplement.questions]})
+      assert.ok(report.valid, JSON.stringify(report.issues))
+      assert.ok(pack.subjects.length > 0)
+      for (const s of pack.subjects) {
+        assert.equal(forProgram(s, program).semester, undefined)
+        assert.deepEqual(s.programs, [program])
+        assert.ok(!s.syllabusRef && s.topicCount >= 2)
+        for (const topic of pack.topics[s.id]) {
+          assert.equal(topic.featuredQuestionIds.length, 2)
+          assert.equal(topic.howToSolve.length, 3)
+        }
+      }
+      for (const q of pack.questions) {
+        assert.ok(!q.pyqTag && q.status === 'approved' && q.options.length === 4)
+        assert.ok(!ids.has(q.id))
+        ids.add(q.id)
+      }
+    })
+  }
+})
+
+it('requires scoped university evidence, not just a plausible course title', () => {
+  const subject = BBA_SUBJECTS[0]
+  const fixture: CurriculumReview = { university: 'University of Mysore', program: 'bba',
+    admissionYear: '2024-25', scheme: 'Test only', duration: 6, authority: 'university', status: 'reviewed',
+    source: 'https://uni-mysore.ac.in/fixture', courses: [{ subjectId: subject.id, semester: 1,
+      paperCode: 'TEST', assessment: 'Fixture', locator: 'p. 1' }] }
+  assert.deepEqual(reviewErrors(fixture, [subject]), [])
+  for (const change of [{source: mysoreLead.source}, {authority: 'mirror' as const}, {status: 'partial' as const},
+    {admissionYear:'2024-26'}, {program:'mca'}, {courses:[]}, {courses:[...fixture.courses,...fixture.courses]},
+    {courses:[{...fixture.courses[0], semester:7}]}, {courses:[{...fixture.courses[0], locator:''}]}]) {
+    assert.ok(reviewErrors({...fixture,...change}, [subject]).length)
+  }
+  const subjects = [...BBA_SUBJECTS, ...BA_SUBJECTS, ...BSC_SUBJECTS, ...MCOM_SUBJECTS,
+    ...MBA_SUBJECTS, ...BCA_SUBJECTS, ...Object.values(workshops).flatMap(pack => pack.subjects)]
+  for (const review of reviewedCurricula) assert.deepEqual(reviewErrors(review, subjects), [])
 })

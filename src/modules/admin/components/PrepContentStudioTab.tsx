@@ -1,3 +1,4 @@
+import { mysoreLead, reviewedCurricula, reviewErrors } from '../../../../functions/src/prepCurriculum';
 // src/modules/admin/components/PrepContentStudioTab.tsx
 //
 // Superadmin Console: Prep Content Studio (BBA, B.Com, MBA PrepInsta-style Product)
@@ -62,6 +63,7 @@ const SEEDABLE_PROGRAMS: Array<{ code: string; label: string }> = [
   { code: 'ba', label: 'BA' },
   { code: 'bsc', label: 'B.Sc' },
   { code: 'mba', label: 'MBA' },
+  { code: 'mca', label: 'MCA' },
   { code: 'mcom', label: 'M.Com' },
   // Supplementary, cross-university concept mastery for all programs.
   { code: 'universal', label: 'Universal Student Learning (all programs)' },
@@ -899,6 +901,23 @@ export default function PrepContentStudioTab() {
 
       {/* Previous-year university question papers */}
       <PreviousYearPapersSection refreshKey={seedPass} />
+
+      <details className="rounded-xl border p-4 text-sm dark:border-slate-700">
+        <summary className="cursor-pointer font-semibold">University of Mysore · Curriculum review</summary>
+        <p className="my-2">Study groups are not official semester assignments. Review each admission year and scheme separately.</p>
+        {PROGRAMS.filter(p => filterProgram === 'all' || filterProgram === p.code).map(p => {
+          const reviews = reviewedCurricula.filter(r => r.program === p.code && !reviewErrors(r, subjects).length);
+          return <div key={p.code} className="border-t py-2">
+            <strong>{p.label}</strong> · {reviews.length ? `${reviews.length} reviewed cohorts` : 'No verified mappings'}
+            {p.code === mysoreLead.program && <p><a className="underline" href={mysoreLead.source} target="_blank" rel="noreferrer">
+              {mysoreLead.scheme} · {mysoreLead.admissionYear} source lead</a> — {mysoreLead.scope}</p>}
+            {reviews.map(r => <div key={`${r.scheme}-${r.admissionYear}`}>
+              <a className="underline" href={r.source} target="_blank" rel="noreferrer">{r.scheme} · {r.admissionYear} · {r.duration} semesters</a>
+              {r.courses.map(c => <p key={`${c.combination}-${c.paperCode}`}>Sem {c.semester} · {c.paperCode} · {subjects.find(s => s.id === c.subjectId)?.name} · {c.combination} {c.assessment} ({c.locator})</p>)}
+            </div>)}
+          </div>;
+        })}
+      </details>
 
       {/* Studio Workspace Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

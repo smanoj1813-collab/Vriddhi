@@ -1,3 +1,4 @@
+import { workshops } from '../data/appliedStudies'
 import { programCatalogue, forProgram, validPlacements } from '../prepPlacement'
 // functions/src/routes/prep.ts
 //
@@ -156,12 +157,13 @@ function withUniversalSupplement(
   questions: UniversalQuestion[],
 ) {
   const supplement = universalAcademicSupplementFor(code)
+  const applied = workshops[code]
   return {
     code,
     label,
-    subjects: [...subjects, ...supplement.subjects],
-    topics: { ...topics, ...supplement.topics },
-    questions: [...questions, ...supplement.questions],
+    subjects: [...subjects, ...applied.subjects, ...supplement.subjects],
+    topics: { ...topics, ...applied.topics, ...supplement.topics },
+    questions: [...questions, ...applied.questions, ...supplement.questions],
   }
 }
 
@@ -171,6 +173,7 @@ PREP_SEED_BUNDLES.push(
   withUniversalSupplement('bca', 'BCA', BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS),
   withUniversalSupplement('bsc', 'B.Sc', BSC_SUBJECTS, SEEDED_BSC_TOPICS, SEEDED_BSC_QUESTIONS),
   withUniversalSupplement('ba', 'BA', BA_SUBJECTS, SEEDED_BA_TOPICS, SEEDED_BA_QUESTIONS),
+  withUniversalSupplement('mca', 'MCA', [], {}, []),
   withUniversalSupplement('mba', 'MBA', MBA_SUBJECTS, SEEDED_MBA_TOPICS, SEEDED_MBA_QUESTIONS),
   withUniversalSupplement('mcom', 'M.Com', MCOM_SUBJECTS, SEEDED_MCOM_TOPICS, SEEDED_MCOM_QUESTIONS),
   {

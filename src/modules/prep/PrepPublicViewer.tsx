@@ -915,7 +915,7 @@ function SubjectView({ subjectId }: { subjectId: string }) {
               <Chip key={p} size="small" variant="outlined" color="primary" label={PROGRAM_LABELS[p] || p} />
             ))
           )}
-          {subject.syllabusRef ? <Chip size="small" variant="outlined" label={subject.syllabusRef} /> : null}
+          {!isAptitude && <Chip size="small" variant="outlined" label="Independent study resource" />}
         </Stack>
         {subject.description ? (
           <Typography variant="body1" color="text.secondary">{subject.description}</Typography>
