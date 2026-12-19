@@ -22,6 +22,8 @@ import { programCatalogue, forProgram } from '../../../functions/src/prepPlaceme
 // content only to the superadmin, so this page can never leak an unpublished
 // draft even though it is reachable from any URL.
 
+import { loadSearchTopics } from './topicSearch';
+import { ApiResponseError } from '@/shared/api/apiBase';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -317,23 +319,20 @@ function HubView() {
   const academicSubjects = useMemo(() => subjects.filter((s) => effectivePrepTrack(s) === 'academic'), [subjects]);
   const aptitudeSubjects = useMemo(() => subjects.filter((s) => effectivePrepTrack(s) === 'aptitude'), [subjects]);
 
-  // When searching, fetch topics for any subject that doesn't have them cached yet,
-  // so topic titles are included in search results.
+  const searching = Boolean(searchQuery.trim());
+  const loadedIds = React.useRef(new Set<string>());
   useEffect(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return;
-    const missing = academicSubjects.filter((s) => !subjectTopics[s.id]);
-    missing.forEach((s) => {
-      fetchPrepTopics(s.id)
-        .then((tops) => {
-          setSubjectTopics((prev) => ({ ...prev, [s.id]: tops }));
-        })
-        .catch(() => {
-          // Topic fetch failure must not block subject search.
-          setSubjectTopics((prev) => ({ ...prev, [s.id]: [] }));
-        });
-    });
-  }, [searchQuery, academicSubjects, subjectTopics]);
+    if (!searching) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      const ids = academicSubjects.map(s => s.id).filter(id => !loadedIds.current.has(id));
+      void loadSearchTopics(ids, fetchPrepTopics, (id, topics) => {
+        loadedIds.current.add(id);
+        setSubjectTopics(prev => ({ ...prev, [id]: topics }));
+      }, () => cancelled);
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [searching, academicSubjects]);
 
   /** Subjects matching the search query (empty = all academic subjects).
    *  Matches subject name, stream, year group, or any topic title within the subject. */
@@ -847,13 +846,14 @@ function SubjectView({ subjectId }: { subjectId: string }) {
   const [sourceSubject, setSubject] = useState<PrepSubject | null>(null);
   const [topics, setTopics] = useState<PrepTopic[]>([]);
   const [loading, setLoading] = useState(true);
+  const [attempt, retry] = React.useReducer((n: number) => n + 1, 0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    Promise.all([fetchPrepSubject(subjectId).catch(() => null), fetchPrepTopics(subjectId).catch(() => [])])
+    Promise.all([fetchPrepSubject(subjectId), fetchPrepTopics(subjectId)])
       .then(([subj, tops]) => {
         if (cancelled) return;
         if (!subj) {
@@ -863,14 +863,21 @@ function SubjectView({ subjectId }: { subjectId: string }) {
         setSubject(subj);
         setTopics(tops);
       })
+      .catch(err => {
+        if (cancelled) return;
+        const status = err instanceof ApiResponseError ? err.status : undefined;
+        setError(status === 429 ? 'Too many requests. Wait a minute before trying again.'
+          : status === 404 ? 'This study material could not be found.'
+          : 'Could not load the study material. Check your connection and try again.');
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [subjectId]);
+  }, [subjectId, attempt]);
 
   if (loading) return <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}><CircularProgress /></Box>;
-  if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error}</Box></Card></Container>;
+  if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error} <Button onClick={() => retry()}>Try again</Button></Box></Card></Container>;
   if (!sourceSubject) return null;
 
   const isAptitude = effectivePrepTrack(sourceSubject) === 'aptitude';
@@ -996,6 +1003,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
   const [sourceSubject, setSubject] = useState<PrepSubject | null>(null);
   const [practice, setPractice] = useState<UniversalQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [attempt, retry] = React.useReducer((n: number) => n + 1, 0);
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<'explanation' | 'formulas' | 'tricks' | 'howtosolve' | 'practice'>('explanation');
 
@@ -1005,7 +1013,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
     setError(null);
     setActiveSection('explanation');
     Promise.all([
-      fetchPrepTopic(subjectId, topicId).catch(() => null),
+      fetchPrepTopic(subjectId, topicId),
       fetchPrepSubject(subjectId).catch(() => null),
       fetchPracticeQuestions({ topicId, count: 6 }).catch(() => []),
     ])
@@ -1019,14 +1027,21 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
         setSubject(subj);
         setPractice(questions);
       })
+      .catch(err => {
+        if (cancelled) return;
+        const status = err instanceof ApiResponseError ? err.status : undefined;
+        setError(status === 429 ? 'Too many requests. Wait a minute before trying again.'
+          : status === 404 ? 'This study material could not be found.'
+          : 'Could not load the study material. Check your connection and try again.');
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [subjectId, topicId]);
+  }, [subjectId, topicId, attempt]);
 
   if (loading) return <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}><CircularProgress /></Box>;
-  if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error}</Box></Card></Container>;
+  if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error} <Button onClick={() => retry()}>Try again</Button></Box></Card></Container>;
   if (!topic) return null;
 
   const backProgram = PROGRAM_LABELS[urlProgram] ? urlProgram : sourceSubject?.programs?.[0] || readStoredProgram() || 'bba';

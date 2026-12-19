@@ -1,0 +1,249 @@
+[
+  {
+    "slug": "accounting-equation",
+    "title": "The accounting equation",
+    "icons": [
+      "store",
+      "scale"
+    ],
+    "banner": [
+      "A new shop opens with a bank loan and the owner’s savings.",
+      "Assets = Liabilities + Owner’s Equity",
+      "₹1,00,000 = ₹40,000 + ₹60,000"
+    ],
+    "cards": [
+      [
+        "Assets",
+        "₹1,00,000",
+        "Cash in the bank",
+        "wallet"
+      ],
+      [
+        "Liabilities",
+        "₹40,000",
+        "Loan owed to the bank",
+        "landmark"
+      ],
+      [
+        "Owner’s equity",
+        "₹60,000",
+        "Capital invested by the owner",
+        "coins"
+      ]
+    ],
+    "operators": [
+      "=",
+      "+"
+    ],
+    "example": [
+      "Repay ₹10,000 of loan principal",
+      "Debit Loan ₹10,000; credit Cash ₹10,000.",
+      "₹90,000 = ₹30,000 + ₹60,000",
+      "Assets and liabilities fall equally. Equity is unchanged."
+    ],
+    "layout": "cards",
+    "definitions": [
+      "Resources the shop controls",
+      "Amounts the shop owes",
+      "Assets less liabilities"
+    ],
+    "topicId": "acc-mod1-concepts-rules"
+  },
+  {
+    "slug": "journal-ledger-trial-balance",
+    "title": "The accounting cycle",
+    "icons": [
+      "book-open",
+      "scale"
+    ],
+    "banner": [
+      "A new shop receives ₹20,000 from its owner in cash and pays ₹3,000 for rent.",
+      "From transactions to balances",
+      "Debit (Dr) and credit (Cr) must agree"
+    ],
+    "cards": [
+      [
+        "Journal",
+        "Record",
+        "Dr Cash · Cr Capital",
+        "receipt"
+      ],
+      [
+        "Ledger",
+        "Post",
+        "Cash: ₹20,000 − ₹3,000",
+        "book-open"
+      ],
+      [
+        "Trial balance",
+        "Check",
+        "Dr Cash ₹17,000 + Rent ₹3,000",
+        "scale"
+      ]
+    ],
+    "operators": [
+      "→",
+      "→"
+    ],
+    "example": [
+      "Does agreement prove accuracy?",
+      "Omit the rent entry and totals still agree.",
+      "Cash would be overstated by ₹3,000.",
+      "A suspense account cannot reveal a complete omission."
+    ],
+    "layout": "cards",
+    "definitions": [
+      "Dr Rent · Cr Cash",
+      "Cash balance: ₹17,000 Dr",
+      "Cr Capital ₹20,000"
+    ],
+    "topicId": "acc-mod2-journal-ledger-trial-balance"
+  },
+  {
+    "layout": "cards",
+    "title": "Consignment stock",
+    "icons": [
+      "truck",
+      "package"
+    ],
+    "banner": [
+      "1,000 units sent at ₹100 each. An accident destroys 100 in transit.",
+      "The agent sells 700 of 900 received",
+      "Unsold stock: 200 units × ₹107 = ₹21,400"
+    ],
+    "cards": [
+      [
+        "Cost",
+        "₹100",
+        "Per unit sent",
+        "package"
+      ],
+      [
+        "Freight",
+        "₹5",
+        "₹5,000 ÷ 1,000 sent",
+        "truck"
+      ],
+      [
+        "Clearing",
+        "₹2",
+        "₹1,800 ÷ 900 received",
+        "receipt"
+      ]
+    ],
+    "definitions": [
+      "Owner: consignor",
+      "Includes units lost in transit",
+      "Only on units received"
+    ],
+    "operators": [
+      "+",
+      "+"
+    ],
+    "example": [
+      "What is the abnormal loss?",
+      "Include freight, not later clearing costs.",
+      "100 × ₹105 = ₹10,500",
+      "Before insurance. Exclude ordinary storage from stock."
+    ],
+    "topicId": "acc-mod3-consignment"
+  },
+  {
+    "layout": "cards",
+    "title": "SLM vs WDV",
+    "icons": [
+      "calendar",
+      "truck"
+    ],
+    "banner": [
+      "Machine: ₹1,00,000. Residual: ₹10,000. Compare the first two full years.",
+      "Fixed charge or reducing balance?",
+      "SLM: 5 years • WDV: alternative 20% rate"
+    ],
+    "cards": [
+      [
+        "Straight line",
+        "₹18,000",
+        "(₹1,00,000 − ₹10,000) ÷ 5",
+        "calendar"
+      ],
+      [
+        "WDV · Year 1",
+        "₹20,000",
+        "20% × ₹1,00,000",
+        "truck"
+      ],
+      [
+        "WDV · Year 2",
+        "₹16,000",
+        "20% × ₹80,000",
+        "receipt"
+      ]
+    ],
+    "definitions": [
+      "Same charge each full year",
+      "Closing value ₹80,000",
+      "Closing value ₹64,000"
+    ],
+    "operators": [
+      "vs",
+      "→"
+    ],
+    "example": [
+      "Sell after year 2 for ₹70,000?",
+      "WDV book value: ₹64,000.",
+      "Gain = ₹70,000 − ₹64,000",
+      "₹6,000 gain. Do not depreciate below residual value."
+    ],
+    "topicId": "acc-mod4-depreciation-slm-wdv"
+  },
+  {
+    "layout": "cards",
+    "title": "Final accounts",
+    "icons": [
+      "store",
+      "scale"
+    ],
+    "banner": [
+      "Net sales ₹1,20,000. Cost of goods sold ₹90,000. No other income or drawings.",
+      "Follow profit into closing capital",
+      "Opening capital ₹60,000 • No new investment"
+    ],
+    "cards": [
+      [
+        "Trading",
+        "₹30,000",
+        "Sales less cost of goods sold",
+        "store"
+      ],
+      [
+        "Profit & loss",
+        "₹20,000",
+        "Less ₹10,000 office costs",
+        "receipt"
+      ],
+      [
+        "Balance sheet",
+        "₹80,000",
+        "Opening capital + net profit",
+        "scale"
+      ]
+    ],
+    "definitions": [
+      "Gross profit",
+      "Net profit",
+      "Closing capital"
+    ],
+    "operators": [
+      "→",
+      "→"
+    ],
+    "example": [
+      "Missed ₹2,000 of unpaid rent?",
+      "Add the expense and record a liability.",
+      "Revised net profit: ₹18,000",
+      "Capital falls to ₹78,000. Cash is unchanged."
+    ],
+    "topicId": "acc-mod5-final-accounts-adjustments"
+  }
+]

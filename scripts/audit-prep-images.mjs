@@ -74,6 +74,9 @@ for (const code of codes) {
           key,
           subject: subject.name,
           title: topic.title,
+          order: topic.order,
+          subtopics: topic.subtopics ?? [],
+          briefs: topic.subtopicDetails ?? [],
           programmes: code === 'aptitude' ? [code] : subject.programs,
           refs,
         })
@@ -177,3 +180,30 @@ writeFileSync(
 writeFileSync('docs/prep-image-audit.md', summary.join('\n') + '\n')
 console.log(summary.join('\n'))
 if (count(rows, 'missing')) process.exitCode = 1
+
+// Optional programme review: one row per topic, preserving cross-programme IDs.
+for (const programme of (process.argv[2] === 'all' ? codes : process.argv.slice(2))) {
+  if (!codes.includes(programme)) throw Error('Unknown programme')
+  const selected = rows.filter(t => t.programmes.includes(programme))
+    .sort((a,b) => a.subject.localeCompare(b.subject) || a.order-b.order)
+  const lines = [`# ${programme.toUpperCase()} · seed topic review`, '',
+    'Source inventory, not a verified university syllabus. Brief counts require a matching title and 20+ characters. Visual decisions require academic review.', '']
+  let last = '', total = 0, complete = 0
+  for (const t of selected) {
+    if (last !== t.subject) lines.push(`## ${last = t.subject}`, '')
+    const names = t.subtopics.map(name => name.trim())
+    const filled = names.filter(name => t.briefs.some(b => b.title.trim() === name && b.briefMd?.trim().length >= 20)).length
+    const flags = []
+    if (!t.title.trim() || !names.length || names.includes('')) flags.push('missing title or outline')
+    if (new Set(names.map(n => n.toLowerCase())).size !== names.length) flags.push('duplicate subtopic')
+    total += names.length
+    complete += filled
+    lines.push(`### ${t.title}`, '', '`'+t.key+'`', '',
+      `Briefs: ${filled}/${names.length} · ${action(t)} ${flags.join(', ')}`.trim(), '',
+      ...names.map(n => '- '+n), '')
+  }
+  const stats = `${new Set(selected.map(t=>t.subject)).size} subjects, ${selected.length} topics, ${total} subtopics, ${complete} populated briefs.`
+  console.log(programme, stats)
+  lines.splice(2,0,stats,'')
+  writeFileSync(`docs/prep-${programme}-review.md`, lines.join('\n'))
+}
