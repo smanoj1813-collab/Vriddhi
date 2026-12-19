@@ -622,6 +622,33 @@ MBO is a collaborative management system where superiors and subordinates jointl
       contentVersion: 1,
       publishedAt: '2026-09-16T12:00:00.000Z',
       featuredQuestionIds: ['q-acc-01'],
+      subtopicDetails: [
+        {
+                "id": "acc-1-1",
+                "title": "Meaning, Scope and Users of Accounting Information",
+                "briefMd": "Accounting records and summarises transactions. Managers use reports to plan purchases; lenders look for evidence that a business can repay debt."
+        },
+        {
+                "id": "acc-1-2",
+                "title": "GAAP, Indian Accounting Standards (AS) vs. Ind AS Overview",
+                "briefMd": "GAAP describes accepted reporting principles. AS and Ind AS are distinct Indian frameworks; identify which applies to the entity before choosing a measurement rule."
+        },
+        {
+                "id": "acc-1-3",
+                "title": "Double Entry Mechanics & Traditional Golden Rules of Accounting",
+                "briefMd": "For ₹5,000 cash rent, debit Rent (expense) and credit Cash (asset). A compound entry can affect more than two accounts, but total debits must equal total credits."
+        },
+        {
+                "id": "acc-1-4",
+                "title": "Modern Account Classification (DEALER: Assets, Liabilities, Capital, Expenses, Revenue)",
+                "briefMd": "Drawings, expenses and assets increase with debits. Liabilities, equity and revenue increase with credits. Reverse the entry direction for decreases."
+        },
+        {
+                "id": "acc-1-5",
+                "title": "Key Conventions: Going Concern, Matching, Accrual & Conservatism (Prudence)",
+                "briefMd": "Going concern assumes continued operation. Accrue unpaid March wages in March to match the work performed. Prudence means caution under uncertainty, not deliberately understating profit."
+        }
+],
       subtopics: [
         'Meaning, Scope and Users of Accounting Information',
         'GAAP, Indian Accounting Standards (AS) vs. Ind AS Overview',
@@ -632,7 +659,7 @@ MBO is a collaborative management system where superiors and subordinates jointl
       explanationMd: `# Accounting Principles, Concepts & Double Entry Rules
 
 ### Core Concept & University Framework
-Financial accounting represents the structured language of commercial enterprise. In Karnataka universities (BU/BCU/BNU/UOM), candidates must demonstrate mastery over the **Accounting Equation**, the **Golden Rules of Accounting**, and standard accounting conventions.
+Financial accounting represents the structured language of commercial enterprise. Start with the **Accounting Equation**, the **Golden Rules of Accounting**, and standard accounting conventions.
 
 ---
 
@@ -657,11 +684,11 @@ Every commercial transaction alters at least two accounts such that this balance
 ---
 
 ### Key Accounting Conventions
-- **Business Entity Concept**: Business is treated as a separate legal entity distinct from its proprietor.
-- **Going Concern Concept**: Financial statements assume the business will operate indefinitely.
+- **Business Entity Concept**: Business is treated as a separate accounting entity (not necessarily a separate legal entity) distinct from its proprietor.
+- **Going Concern Concept**: Financial statements assume the business will continue for the foreseeable future.
 - **Accrual Concept**: Revenue and expenses are recognized when earned or incurred, not when cash changes hands.
 - **Matching Principle**: Period expenses must match against period revenues.
-- **Prudence (Conservatism)**: Anticipate all foreseeable losses; never anticipate unrealized gains.`,
+- **Prudence (Conservatism)**: Exercise caution under uncertainty without deliberately biasing estimates.`,
       formulas: [
         {
           id: 'formula-acc-k1',
@@ -694,16 +721,42 @@ Every commercial transaction alters at least two accounts such that this balance
       title: 'Consignment Accounts: Valuation of Unsold Stock & Abnormal Loss',
       moduleNumber: 3,
       moduleName: 'Module 3: Consignment & Special Accounts',
-      order: 2,
+      order: 3,
       difficulty: 'core',
       tier: 'free',
       status: 'published',
       examFrequency: 'very_high',
-      pyqHighlights: ['Bangalore Univ (BU) 2024 · 10 Marks', 'Mysore Univ (UOM) 2023 · 10 Marks'],
       generatedBy: 'curator',
       contentVersion: 1,
       publishedAt: '2026-09-16T12:00:00.000Z',
       featuredQuestionIds: ['q-acc-03'],
+      subtopicDetails: [
+        {
+                "id": "acc-3-1",
+                "title": "Consignment vs. Sale Differences (Ownership, Risk & Pro-Forma Invoice)",
+                "briefMd": "Sending goods to an agent does not itself earn sales revenue. The consignor retains ownership and normally bears inventory risk. A pro-forma invoice describes the shipment."
+        },
+        {
+                "id": "acc-3-2",
+                "title": "Ordinary, Del Credere, and Over-Riding Commission",
+                "briefMd": "Ordinary commission rewards sales. Del credere commission compensates the agent for agreed customer default risk. Overriding commission rewards a specified result, such as selling above a target price."
+        },
+        {
+                "id": "acc-3-3",
+                "title": "Valuation of Unsold Consignment Stock (Cost + Proportionate Non-Recurring Expenses)",
+                "briefMd": "Include attributable costs of bringing stock to its present location and condition. For 200 unsold units at ₹100 plus ₹7 per unit in eligible charges, cost is ₹21,400."
+        },
+        {
+                "id": "acc-3-4",
+                "title": "Accounting for Normal Loss vs Abnormal Loss in Transit & Insurance Claims",
+                "briefMd": "Expected evaporation spreads cost across remaining units. Value unexpected damage separately at the loss point, then deduct any recognised insurance recovery to find the net loss."
+        },
+        {
+                "id": "acc-3-5",
+                "title": "Consignment Account & Consignee Account Ledgers in Consignor Books",
+                "briefMd": "Debit Consignment for goods and eligible costs. On receiving the sales statement, debit Consignee and credit Consignment for sales. Commission reduces the amount due from the agent."
+        }
+],
       subtopics: [
         'Consignment vs. Sale Differences (Ownership, Risk & Pro-Forma Invoice)',
         'Ordinary, Del Credere, and Over-Riding Commission',
@@ -716,7 +769,6 @@ Every commercial transaction alters at least two accounts such that this balance
 ### Core Concept & University Framework
 In a consignment transaction, the principal (**Consignor**) sends goods to an agent (**Consignee**) for sale on a commission basis. Ownership of goods remains with the consignor until sold to the final customer.
 
-Under Karnataka university examinations (BU/BCU/BNU/UOM), calculating the **Value of Unsold Consignment Stock** and handling **Abnormal Loss in Transit** is a standard 10-mark problem.
 
 ---
 
@@ -749,7 +801,7 @@ $$\\text{Value of Consignment Stock} = \\text{Proportionate Cost of Unsold Units
           id: 'trick-cons-1',
           title: 'Consignee Godown Rent Exclusion Trap',
           trick: 'NEVER include Consignee godown rent or selling expenses in closing stock! Only expenses incurred up to reaching the godown door (freight, customs, clearing) are included.',
-          whenToUse: 'Deducted in 90% of consignment numerical mistakes.',
+          whenToUse: 'Use when separating storage costs from inward freight.',
         },
       ],
       howToSolve: [
@@ -766,8 +818,8 @@ $$\\text{Value of Consignment Stock} = \\text{Proportionate Cost of Unsold Units
       subjectId: 'bba-karnataka-accounting',
       title: 'Depreciation Accounting: SLM vs. WDV Methods',
       moduleNumber: 4,
-      moduleName: 'Module 4: Depreciation Accounting & Bank Reconciliation',
-      order: 3,
+      moduleName: 'Module 4: Depreciation Accounting',
+      order: 4,
       difficulty: 'core',
       tier: 'free',
       status: 'published',
@@ -775,6 +827,33 @@ $$\\text{Value of Consignment Stock} = \\text{Proportionate Cost of Unsold Units
       contentVersion: 2,
       publishedAt: '2026-09-16T12:00:00.000Z',
       featuredQuestionIds: ['q-acc-dep-slm', 'q-acc-dep-wdv'],
+      subtopicDetails: [
+        {
+                "id": "acc-4-1",
+                "title": "Causes and Necessity of Providing Depreciation under AS-10",
+                "briefMd": "Wear, use and obsolescence consume service potential. AS 10 allocates depreciable cost systematically from the date an asset is available for use."
+        },
+        {
+                "id": "acc-4-2",
+                "title": "Straight Line Method (Fixed Installment Method) Computation & Ledger Accounts",
+                "briefMd": "Divide cost less residual value by useful life. For ₹1,00,000 less ₹10,000 over five years, debit depreciation expense and credit accumulated depreciation ₹18,000 annually."
+        },
+        {
+                "id": "acc-4-3",
+                "title": "Written Down Value (Diminishing Balance) Method Computation & Ledger Accounts",
+                "briefMd": "At 20% of opening carrying amount, ₹1,00,000 produces charges of ₹20,000 and ₹16,000 in years one and two. Respect the residual value floor."
+        },
+        {
+                "id": "acc-4-4",
+                "title": "Accounting for Sale and Disposal of Depreciable Assets",
+                "briefMd": "Update depreciation to the disposal date. Remove cost and accumulated depreciation. Proceeds of ₹70,000 less carrying amount ₹64,000 give a gain of ₹6,000."
+        },
+        {
+                "id": "acc-4-5",
+                "title": "Change in Method of Depreciation (Prospective Treatment)",
+                "briefMd": "When expected usage changes, revise the method prospectively. Allocate remaining carrying amount less residual value over the revised remaining life without restating earlier years."
+        }
+],
       subtopics: [
         'Causes and Necessity of Providing Depreciation under AS-10',
         'Straight Line Method (Fixed Installment Method) Computation & Ledger Accounts',
@@ -821,7 +900,7 @@ If the expected consumption pattern changes, revise the method prospectively. Ap
           id: 'trick-dep-1',
           title: 'Fractional Year Depreciation Rule',
           trick: 'For monthly pro-rating in an April–March year, a machine available for use from 1 October receives six months of depreciation.',
-          whenToUse: 'Primary reason students lose marks in practical exam ledgers.',
+          whenToUse: 'Use for assets available for only part of the year.',
         },
       ],
       howToSolve: [
@@ -833,7 +912,34 @@ If the expected consumption pattern changes, revise the method prospectively. Ap
         },
       ],
     },
-      { id: 'acc-mod2-journal-ledger-trial-balance', subjectId: 'bba-karnataka-accounting', title: 'Journal, Ledger & Trial Balance', moduleNumber: 2, moduleName: 'Module 2: Journal, Ledger & Trial Balance', order: 2, difficulty: 'basic', tier: 'free', status: 'published', examFrequency: 'high', generatedBy: 'curator', contentVersion: 1, publishedAt: '2026-09-16T12:00:00.000Z', featuredQuestionIds: ['q-acc-02', 'q-acc-02b'], subtopics: [
+      { id: 'acc-mod2-journal-ledger-trial-balance', subjectId: 'bba-karnataka-accounting', title: 'Journal, Ledger & Trial Balance', moduleNumber: 2, moduleName: 'Module 2: Journal, Ledger & Trial Balance', order: 2, difficulty: 'basic', tier: 'free', status: 'published', examFrequency: 'high', generatedBy: 'curator', contentVersion: 1, publishedAt: '2026-09-16T12:00:00.000Z', featuredQuestionIds: ['q-acc-02', 'q-acc-02b'], subtopicDetails: [
+        {
+                "id": "acc-2-1",
+                "title": "Journal: Meaning, Format & Rules of Debit/Credit",
+                "briefMd": "Record transactions by date with account names, ledger references, debit and credit amounts and a narration. For cash capital of ₹20,000, debit Cash and credit Capital."
+        },
+        {
+                "id": "acc-2-2",
+                "title": "Ledger: Posting from Journal, Balancing Accounts",
+                "briefMd": "Group journal entries by account. Post ₹20,000 to the debit of Cash and ₹3,000 rent paid to its credit. The difference is a debit balance of ₹17,000."
+        },
+        {
+                "id": "acc-2-3",
+                "title": "Trial Balance: Preparation, Objectives & Limitations",
+                "briefMd": "List ledger balances by side. Cash ₹17,000 and Rent ₹3,000 debit equal Capital ₹20,000 credit. Agreement checks arithmetic, not completeness."
+        },
+        {
+                "id": "acc-2-4",
+                "title": "Errors Disclosed & Not Disclosed by Trial Balance",
+                "briefMd": "Leaving out just the rent debit creates a ₹3,000 difference. Omitting both sides leaves totals equal but overstates cash and profit."
+        },
+        {
+                "id": "acc-2-5",
+                "title": "Suspense Account: Meaning & Rectification",
+                "briefMd": "If the rent debit alone was missed, temporarily debit Suspense ₹3,000 to balance. Once identified, debit Rent and credit Suspense to clear the difference."
+        }
+],
+      subtopics: [
         'Journal: Meaning, Format & Rules of Debit/Credit',
         'Ledger: Posting from Journal, Balancing Accounts',
         'Trial Balance: Preparation, Objectives & Limitations',
@@ -842,7 +948,7 @@ If the expected consumption pattern changes, revise the method prospectively. Ap
       ], explanationMd: `# Journal, Ledger & Trial Balance
 
 ### Core Concept
-Accounting records flow **Journal (book of original entry) to Ledger (classified accounts) to Trial Balance (arithmetical check)**. The golden rules: personal accounts (debit the receiver, credit the giver), real accounts (debit what comes in, credit what goes out), nominal accounts (debit expenses/losses, credit incomes/gains). KSHEC tests journalising, posting and trial-balance preparation with suspense accounts.
+Accounting records flow **Journal (book of original entry) to Ledger (classified accounts) to Trial Balance (arithmetical check)**. The golden rules: personal accounts (debit the receiver, credit the giver), real accounts (debit what comes in, credit what goes out), nominal accounts (debit expenses/losses, credit incomes/gains). A suspense account temporarily holds an unexplained difference.
 
 ---
 
@@ -873,7 +979,34 @@ Accounting records flow **Journal (book of original entry) to Ledger (classified
               { id: 'solve-acc-mod2-journal-ledger-trial-balance-4', step: 'Step 4: prepare the trial balance; if totals differ, open a suspense account...', detail: 'prepare the trial balance; if totals differ, open a suspense account and note the error type.', questionType: 'Problem Solving / 5 to 10 Marks' },
             ],
     },
-    { id: 'acc-mod5-final-accounts-adjustments', subjectId: 'bba-karnataka-accounting', title: 'Final Accounts & Adjustments', moduleNumber: 5, moduleName: 'Module 5: Final Accounts & Adjustments', order: 5, difficulty: 'core', tier: 'free', status: 'published', examFrequency: 'very_high', generatedBy: 'curator', contentVersion: 1, publishedAt: '2026-09-16T12:00:00.000Z', featuredQuestionIds: ['q-acc-05', 'q-acc-05b'], subtopics: [
+    { id: 'acc-mod5-final-accounts-adjustments', subjectId: 'bba-karnataka-accounting', title: 'Final Accounts & Adjustments', moduleNumber: 5, moduleName: 'Module 5: Final Accounts & Adjustments', order: 5, difficulty: 'core', tier: 'free', status: 'published', examFrequency: 'very_high', generatedBy: 'curator', contentVersion: 1, publishedAt: '2026-09-16T12:00:00.000Z', featuredQuestionIds: ['q-acc-05', 'q-acc-05b'], subtopicDetails: [
+        {
+                "id": "acc-5-1",
+                "title": "Trading Account: Gross Profit/Loss Determination",
+                "briefMd": "Deduct cost of goods sold from net sales. Opening stock ₹20,000 plus net purchases ₹80,000 and freight ₹5,000 less closing stock ₹15,000 gives cost ₹90,000."
+        },
+        {
+                "id": "acc-5-2",
+                "title": "Profit & Loss Account: Net Profit/Loss Determination",
+                "briefMd": "Gross profit plus other income less indirect expenses gives net profit before tax. Do not deduct freight inward again if included in cost of goods sold."
+        },
+        {
+                "id": "acc-5-3",
+                "title": "Balance Sheet: Assets & Liabilities Classification",
+                "briefMd": "Show assets, liabilities and equity at a date. Closing capital equals opening capital plus further investment and profit less drawings for a sole proprietor."
+        },
+        {
+                "id": "acc-5-4",
+                "title": "Adjustments: Closing Stock, Outstanding/Prepaid Expenses, Accrued/Unearned Income",
+                "briefMd": "Closing stock outside the trial balance reduces cost of sales and adds inventory. Unpaid expenses and unearned income are liabilities; prepayments and accrued income are assets."
+        },
+        {
+                "id": "acc-5-5",
+                "title": "Depreciation, Bad Debts & Provision for Doubtful Debts",
+                "briefMd": "Depreciation reduces carrying amount. Write off confirmed bad debts before estimating a doubtful debt allowance on remaining receivables. Charge only the required change in allowance."
+        }
+],
+      subtopics: [
         'Trading Account: Gross Profit/Loss Determination',
         'Profit & Loss Account: Net Profit/Loss Determination',
         'Balance Sheet: Assets & Liabilities Classification',
@@ -882,7 +1015,7 @@ Accounting records flow **Journal (book of original entry) to Ledger (classified
       ], explanationMd: `# Final Accounts & Adjustments
 
 ### Core Concept
-Final accounts of a trading concern: **Trading Account** (gross profit), **Profit and Loss Account** (net profit), **Balance Sheet** (financial position). Adjustments (closing stock, outstanding and prepaid expenses, depreciation, bad debts and provisions, drawings) must appear twice: in the P&L/trading figures and in the balance sheet. This dual-entry rule is the highest-frequency exam trap.
+Final accounts of a trading concern: **Trading Account** (gross profit), **Profit and Loss Account** (net profit), **Balance Sheet** (financial position). Adjustments (closing stock, outstanding and prepaid expenses, depreciation, bad debts and provisions, drawings) must appear twice: in the P&L/trading figures and in the balance sheet. Check both effects before balancing.
 
 ---
 
@@ -890,7 +1023,7 @@ Final accounts of a trading concern: **Trading Account** (gross profit), **Profi
 1. **Trading account**: Net sales minus Cost of goods sold (Opening stock + Purchases + Direct expenses minus Closing stock) = Gross profit.
 2. **P&L account**: Gross profit plus other incomes minus indirect expenses (office, selling, financial) = Net profit.
 3. **Adjustments**: closing stock (credit trading, asset side); outstanding expenses (add to expense, liability side); prepaid (minus expense, asset side); depreciation (add to expense, minus from asset).
-4. **Balance sheet**: assets (fixed, current, fictitious) versus liabilities (capital minus drawings plus profit, long-term, current).
+4. **Balance sheet**: assets (current and non-current) versus liabilities and equity.
 
 ---
 
@@ -903,7 +1036,7 @@ Final accounts of a trading concern: **Trading Account** (gross profit), **Profi
               { id: 'formula-acc-mod5-final-accounts-adjustments-2', label: 'Net profit', formula: 'NP = Gross profit plus other incomes minus indirect expenses', exampleQ: 'GP Rs 1,20,000; indirect Rs 70,000; other income Rs 10,000.', exampleA: 'NP = Rs 60,000.' },
             ],
             tricks: [
-              { id: 'trick-acc-mod5-final-accounts-adjustments-1', title: 'Closing stock twice', trick: 'Credit trading account; show as current asset. Never adjust purchases directly.', whenToUse: 'Most common error trap.' },
+              { id: 'trick-acc-mod5-final-accounts-adjustments-1', title: 'Closing stock twice', trick: 'Credit trading account; show as current asset. Use for closing inventory given outside the trial balance.', whenToUse: 'Most common error trap.' },
               { id: 'trick-acc-mod5-final-accounts-adjustments-2', title: 'Outstanding vs prepaid', trick: 'Outstanding: add expense and show liability. Prepaid: minus expense and show asset.', whenToUse: 'Adjustment pair memorisation.' },
             ],
             howToSolve: [

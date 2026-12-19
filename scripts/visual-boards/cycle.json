@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "journal-ledger-trial-balance",
+    "title": "The accounting cycle",
+    "icons": [
+      "book-open",
+      "scale"
+    ],
+    "banner": [
+      "A new shop receives ₹20,000 from its owner in cash and pays ₹3,000 for rent.",
+      "From transactions to balances",
+      "Debit (Dr) and credit (Cr) must agree"
+    ],
+    "cards": [
+      [
+        "Journal",
+        "Record",
+        "Dr Cash · Cr Capital",
+        "receipt"
+      ],
+      [
+        "Ledger",
+        "Post",
+        "Cash: ₹20,000 − ₹3,000",
+        "book-open"
+      ],
+      [
+        "Trial balance",
+        "Check",
+        "Dr Cash ₹17,000 + Rent ₹3,000",
+        "scale"
+      ]
+    ],
+    "operators": [
+      "→",
+      "→"
+    ],
+    "example": [
+      "Does agreement prove accuracy?",
+      "Omit the rent entry and totals still agree.",
+      "Cash would be overstated by ₹3,000.",
+      "A suspense account cannot reveal a complete omission."
+    ],
+    "layout": "cards",
+    "definitions": [
+      "Dr Rent · Cr Cash",
+      "Cash balance: ₹17,000 Dr",
+      "Cr Capital ₹20,000"
+    ]
+  }
+]

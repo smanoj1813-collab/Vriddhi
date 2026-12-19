@@ -1,3 +1,4 @@
+import sys
 import re
 from fontTools.ttLib import TTFont
 import base64
@@ -12,8 +13,19 @@ from pptx.dml.color import RGBColor
 import json, os, subprocess, shutil
 
 os.chdir(Path(__file__).resolve().parent)
-boards = json.loads(Path("accounting.json").read_text(encoding="utf8"))
+cycle = "--cycle" in sys.argv
+boards = json.loads(Path("cycle.json" if cycle else "accounting.json").read_text(encoding="utf8"))
 out = Path("../../docs/prep-visuals/hybrid")
+if cycle:
+    out = out.parent
+batch = "--batch" in sys.argv
+if batch:
+    source = Path(sys.argv[sys.argv.index("--batch") + 1])
+    boards = json.loads(source.read_text(encoding="utf8"))
+    out = out.parent / "drafts" / source.stem
+    ids = [b["topicId"] for b in boards]
+    if len(set(ids)) != len(ids) or not all(re.fullmatch(r"[a-zA-Z0-9_-]+", i) for i in ids):
+        raise ValueError("Expected one safe, unique topic ID per board")
 out.mkdir(parents=True, exist_ok=True)
 work = TemporaryDirectory()
 tmp = Path(work.name)
@@ -32,7 +44,7 @@ prs.slide_width = Pt(960)
 prs.slide_height = Pt(540)
 pages = []
 for idx, board in enumerate(boards, 1):
-    key = f"financial-accounting-{idx:03}-{board['slug']}"
+    key = board["topicId"] if batch else f"financial-accounting-{idx:03}-{board['slug']}"
     labels = []
     banner = board["banner"]
     ex = board["example"]
@@ -96,7 +108,7 @@ for idx, board in enumerate(boards, 1):
     box(0, 0, 1600, 900, "url(#dots)")
     s += f'<image x="48" y="32" width="216" height="74" xlink:href="data:image/png;base64,{logo}"/>'
     txt(800, 94, board["title"], 68)
-    txt(1400, 78, "FINANCIAL ACCOUNTING", 21, g)
+    txt(1400, 78, board.get("subject", "FINANCIAL ACCOUNTING"), 21, g)
     path("M535 115 Q805 105 1060 115", g, w=5)
     path(
         "M72 149 H1528 Q1550 149 1550 175 V329 Q1550 352 1528 352 H814 L780 385 L781 352 H72 Q49 352 49 329 V175 Q49 149 72 149Z",
@@ -234,10 +246,20 @@ for key, labels in pages:
         font.bold = w == 700
         font.size = Pt(z * 0.58)
         font.color.rgb = RGBColor.from_string(b[1:])
+    if batch:
+        Image.open(tmp / f"{key}.png").convert("RGB").save(out / f"{key}.webp", lossless=True)
+        continue
+    if cycle:
+        Image.open(tmp / f"{key}.png").convert("RGB").save(out / "accounting-cycle.webp", lossless=True)
+        work.cleanup()
+        sys.exit(0)
     shutil.copy(tmp / f"{key}.png", out)
     im = Image.open(out / f"{key}.png").convert("RGB")
     images.append(im)
     im.save(out / f"{key}.webp", lossless=True)
+if batch:
+    work.cleanup()
+    sys.exit(0)
 prs.save(out / "Vriddhi-Hybrid.pptx")
 images[0].save(
     out / "Vriddhi-Hybrid.pdf",
