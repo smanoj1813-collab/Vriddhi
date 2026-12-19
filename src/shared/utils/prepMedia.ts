@@ -80,3 +80,45 @@ export function insertMarkdownImage(text: string, imageLine: string, cursor: num
   const afterSep = after ? (after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n') : '';
   return `${before}${imageLine}${afterSep}${after}`;
 }
+
+// Keep the inventory and student renderer on the same standalone Markdown syntax.
+export const prepImageLine = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/
+
+// These legacy captions point at unrelated or incomplete diagrams. Don't restore
+// them by extension fallback until a subject reviewer approves a replacement.
+const reviewPairs = new Set([
+  'break-even-analysis.png:Time Value of Money Diagram',
+  'break-even-analysis.png:Capital Budgeting Diagram',
+  'org-structure.png:Inventory Management Diagram',
+  'supply-demand-curve.png:Production Functions Diagram',
+  'supply-demand-curve.png:Managerial Pricing Diagram',
+  'financial-statements.png:Journal Ledger Trial Balance Diagram',
+])
+
+export function resolvePrepMedia(src: string, registry: Record<string, string>, caption = '') {
+  if (/^https?:\/\//i.test(src)) return { status: 'external', url: src }
+  if (src.startsWith('/')) return { status: 'site-path', url: src.startsWith('//') ? null : src }
+  const base = src.split('/').pop() || ''
+  if (Object.prototype.hasOwnProperty.call(registry, base)) return { status: 'exact', url: registry[base] }
+  const webp = base.replace(/\.png$/i, '.webp')
+  if (webp !== base && Object.prototype.hasOwnProperty.call(registry, webp)) {
+    if (reviewPairs.has(`${base}:${caption}`)) return { status: 'review', url: null }
+    return { status: 'recovered', url: registry[webp] }
+  }
+  return { status: 'missing', url: null }
+}
+
+import type { PrepVisual } from '../../../functions/src/prepVisual'
+
+export function visualExplanation(text: string, visual?: PrepVisual | null) {
+  // Keep source Markdown unchanged, including when a lesson is reseeded.
+  return !visual ? text : text.split('\n').filter(line => !prepImageLine.test(line.trimEnd())).join('\n')
+}
+
+export function visualStatus(topic: {visualLearning?: PrepVisual | null; explanationMd?: string}, registry: Record<string,string>) {
+  const visual = topic.visualLearning
+  if (visual) return visual.status
+  const refs = (topic.explanationMd || '').split('\n').map(line => line.trimEnd().match(prepImageLine)).filter(Boolean)
+  if (!refs.length) return 'unassigned'
+  return refs.every(m => resolvePrepMedia(m![2],registry,m![1]).url) ? 'inline' : 'review'
+}

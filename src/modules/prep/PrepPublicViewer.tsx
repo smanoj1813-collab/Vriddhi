@@ -1,3 +1,5 @@
+import { PrepFigure } from './PrepFigure';
+import { visualExplanation } from '@/shared/utils/prepMedia';
 import { programCatalogue, forProgram } from '../../../functions/src/prepPlacement';
 // src/modules/prep/PrepPublicViewer.tsx
 //
@@ -71,7 +73,7 @@ import {
   AUDIENCE_LABELS,
   DifficultyChip,
   PROGRAM_LABELS,
-  PrepMarkdown,
+  PrepMarkdown, resolvePrepImageSrc,
   PrepPageNav,
   ProgramControl,
   SectionHeader,
@@ -1105,7 +1107,13 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
 
         <Card>
           <Box sx={{ p: { xs: 2, md: 3 } }}>
-            {activeSection === 'explanation' && <PrepMarkdown text={topic.explanationMd || 'No explanation published yet.'} />}
+            {activeSection === 'explanation' && <>
+              <PrepMarkdown text={visualExplanation(topic.explanationMd || 'No explanation published yet.', topic.visualLearning)} />
+              {topic.status === 'published' && topic.visualLearning?.status === 'approved' && topic.visualLearning.images.map(image => {
+                const src = resolvePrepImageSrc(image.src);
+                return src ? <PrepFigure key={src} src={src} alt={image.alt} caption={image.caption}/> : <p key={image.src}>{image.alt}</p>;
+              })}
+            </>}
             {activeSection === 'formulas' && (
               (topic.formulas || []).length === 0 ? (
                 <Typography color="text.secondary">No formulas published yet.</Typography>

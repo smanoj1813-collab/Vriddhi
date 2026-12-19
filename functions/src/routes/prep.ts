@@ -1,3 +1,4 @@
+import { studentVisual, visualProblem } from '../prepVisual'
 import { workshops } from '../data/appliedStudies'
 import { programCatalogue, forProgram, validPlacements } from '../prepPlacement'
 // functions/src/routes/prep.ts
@@ -481,7 +482,15 @@ router.get('/subjects/:subjectId', async (req, res) => {
 })
 
 // ── GET /subjects/:subjectId/topics ─────────────────────────────────────────
-router.get('/subjects/:subjectId/topics', async (req, res) => {
+const studioRead: import('express').RequestHandler = (req, res, next) => {
+  if (req.query.studio !== '1') return next()
+  res.set('Cache-Control', 'private, no-store')
+  return verifyAuth(req, res, () => {
+    if (requireSuperadmin(req, res)) next()
+  })
+}
+
+router.get('/subjects/:subjectId/topics', studioRead, async (req, res) => {
   try {
     const { subjectId } = req.params
     const snap = await db.collection('prep_subjects').doc(subjectId).collection('topics').get()
@@ -494,9 +503,9 @@ router.get('/subjects/:subjectId/topics', async (req, res) => {
       }
     })
 
-    const isSuperadmin = (req as any).user?.role === 'superadmin'
-    if (!isSuperadmin) {
+    if (req.query.studio !== '1') {
       topics = topics.filter((t) => t.status === 'published')
+      for (const t of topics) if (t.visualLearning) t.visualLearning = studentVisual(t.visualLearning, true)
     }
 
     topics.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
@@ -507,7 +516,7 @@ router.get('/subjects/:subjectId/topics', async (req, res) => {
 })
 
 // ── GET /subjects/:subjectId/topics/:topicId ────────────────────────────────
-router.get('/subjects/:subjectId/topics/:topicId', async (req, res) => {
+router.get('/subjects/:subjectId/topics/:topicId', studioRead, async (req, res) => {
   try {
     const { subjectId, topicId } = req.params
     const doc = await db.collection('prep_subjects').doc(subjectId).collection('topics').doc(topicId).get()
@@ -517,6 +526,9 @@ router.get('/subjects/:subjectId/topics/:topicId', async (req, res) => {
     }
 
     const data = doc.data() as any
+    if (req.query.studio !== '1' && data.visualLearning) {
+      data.visualLearning = studentVisual(data.visualLearning, data.status === 'published')
+    }
     const topic = { ...data, id: doc.id }
     res.json({ success: true, data: topic })
   } catch (err: any) {
@@ -554,6 +566,7 @@ router.post('/content/draft', verifyAuth, aiGenerationLimiter, async (req: Authe
     const existing = (await topicRef.get()).data() || {}
 
     const updatedTopic: PrepTopic = {
+      ...(existing.visualLearning ? { visualLearning: existing.visualLearning } : {}),
       id: topicId,
       subjectId,
       title: title.trim(),
@@ -665,6 +678,12 @@ router.post('/content/save', verifyAuth, async (req: AuthenticatedRequest, res: 
   const { subjectId, topicId, ...fields } = req.body
   if (!subjectId || !topicId) {
     res.status(400).json({ error: 'subjectId and topicId are required.' })
+    return
+  }
+
+  const problem = visualProblem(fields.visualLearning)
+  if (problem) {
+    res.status(400).json({ error: problem })
     return
   }
 

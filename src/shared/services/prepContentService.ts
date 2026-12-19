@@ -72,6 +72,7 @@ export interface PyqTag {
 }
 
 export interface PrepTopic {
+  visualLearning?: import('../../../functions/src/prepVisual').PrepVisual | null
   id: string
   subjectId: string
   title: string
@@ -252,14 +253,14 @@ export async function fetchPrepSubject(subjectId: string): Promise<PrepSubject> 
   return data.data
 }
 
-export async function fetchPrepTopics(subjectId: string): Promise<PrepTopic[]> {
-  const res = await authedFetch(`/prep/subjects/${encodeURIComponent(subjectId)}/topics`, { method: 'GET' })
+export async function fetchPrepTopics(subjectId: string, studio = false): Promise<PrepTopic[]> {
+  const res = await authedFetch(`/prep/subjects/${encodeURIComponent(subjectId)}/topics${studio ? '?studio=1' : ''}`, { method: 'GET' })
   const data = await res.json()
   return data.data || []
 }
 
-export async function fetchPrepTopic(subjectId: string, topicId: string): Promise<PrepTopic> {
-  const res = await authedFetch(`/prep/subjects/${encodeURIComponent(subjectId)}/topics/${encodeURIComponent(topicId)}`, { method: 'GET' })
+export async function fetchPrepTopic(subjectId: string, topicId: string, studio = false): Promise<PrepTopic> {
+  const res = await authedFetch(`/prep/subjects/${encodeURIComponent(subjectId)}/topics/${encodeURIComponent(topicId)}${studio ? '?studio=1' : ''}`, { method: 'GET' })
   const data = await res.json()
   return data.data
 }
@@ -297,6 +298,7 @@ export async function savePrepTopic(
     method: 'POST',
     body: JSON.stringify(payload),
   })
+  if (!res.ok) throw new Error((await res.json()).error || 'Could not save topic')
   return res.json()
 }
 

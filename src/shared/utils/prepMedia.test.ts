@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   PREP_IMAGE_MAX_BYTES,
+  prepImageLine,
+  resolvePrepMedia,
   insertMarkdownImage,
   markdownImageLine,
   prepImageExtension,
@@ -113,4 +115,62 @@ describe('insertMarkdownImage', () => {
     const text = 'a\n\nb'
     assert.equal(insertMarkdownImage(text, line, 2), `a\n\n${line}\n\nb`)
   })
+})
+
+describe('bundled Prep illustrations', () => {
+  const assets = { 'org-structure.webp': '/assets/org.hash.webp' }
+  it('recovers relative PNGs without modifying the saved markdown', () => {
+    const [, caption, src] = '![Organisation](old/org-structure.png)'.match(prepImageLine)!
+    assert.equal(resolvePrepMedia(src, assets, caption).url, assets['org-structure.webp'])
+    assert.equal(resolvePrepMedia('org-structure.png', {...assets, 'org-structure.png':'original'}).url, 'original')
+  })
+  it('does not override signed URLs or public paths', () => {
+    for (const src of ['https://example.com/org-structure.png?token=test', '/images/org-structure.png']) {
+      assert.equal(resolvePrepMedia(src, assets).url, src)
+    }
+  })
+  it('withholds unrelated legacy diagrams and unknown assets', () => {
+    assert.equal(resolvePrepMedia('org-structure.png', assets, 'Inventory Management Diagram').url, null)
+    for (const src of ['unknown.png','constructor','//example.com/file.png']) assert.equal(resolvePrepMedia(src, assets).url, null)
+  })
+})
+
+import { visualProblem, type PrepVisual } from '../../../functions/src/prepVisual'
+import { visualExplanation, visualStatus } from './prepMedia'
+
+describe('managed topic illustrations', () => {
+  const image = {src:'org-structure.webp',alt:'Organisation chart',caption:''}
+  const visual:PrepVisual = {status:'approved',images:[image],reason:''}
+  const text = 'Before\n![Chart](org-structure.png)\nAfter'
+  it('preserves the explanation and restores legacy content on reset',()=>{
+    assert.equal(visualExplanation(text,visual),'Before\nAfter')
+    assert.equal(visualExplanation(text,null),text)
+    assert.equal(visualStatus({explanationMd:text},{[image.src]:'url'}),'inline')
+    assert.equal(visualStatus({explanationMd:text},{}),'review')
+    assert.equal(visualStatus({visualLearning:visual},{}),'approved')
+  })
+  it('requires distinct assets and justification for an exception',()=>{
+    const two = {...visual,images:[image,{...image,src:'swot-analysis.webp'}]}
+    assert.equal(visualProblem(visual),null)
+    assert.ok(visualProblem(two))
+    assert.equal(visualProblem({...two,reason:'Compare strategies'}),null)
+    assert.ok(visualProblem({...two,images:[image,image],reason:'duplicate'}))
+    assert.ok(visualProblem({...two,images:[...two.images,image],reason:'too many'}))
+  })
+  it('rejects invalid approvals, empty descriptions and arbitrary URLs',()=>{
+    assert.ok(visualProblem({...visual,images:[]}))
+    assert.ok(visualProblem({...visual,status:'not-required'}))
+    assert.ok(visualProblem({...visual,images:[{...image,alt:' '}]}))
+    assert.ok(visualProblem({...visual,images:[{...image,src:'https://example.com/img.webp'}]}))
+    assert.equal(visualProblem({...visual,images:[{...image,src:'https://firebasestorage.googleapis.com/v0/b/example.appspot.com/o/prep-media%2Fa.webp?alt=media&token=x'}]}),null)
+  })
+})
+
+import { studentVisual } from '../../../functions/src/prepVisual'
+it('keeps pending illustrations and editorial reasons out of public topic reads',()=>{
+  const v:PrepVisual={status:'approved',images:[{src:'diagram.webp',alt:'Example',caption:''}],reason:'private note'}
+  assert.equal(studentVisual(v,true).reason,'')
+  assert.equal(studentVisual(v,true).images.length,1)
+  assert.equal(studentVisual(v,false).images.length,0)
+  assert.equal(studentVisual({...v,status:'review'},true).images.length,0)
 })

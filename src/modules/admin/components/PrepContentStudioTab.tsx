@@ -10,13 +10,13 @@ import { mysoreLead, reviewedCurricula, reviewErrors } from '../../../../functio
 //   - Practice Pool Inspection
 
 import { programCatalogue } from '../../../../functions/src/prepPlacement';
-import { PROGRAMS, yearGroupLabel } from '../../prep/prepPublicShared';
+import { PREP_IMAGE_URLS, PROGRAMS, yearGroupLabel } from '../../prep/prepPublicShared';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen, Sparkles, Plus, Check, AlertTriangle, Loader2, RefreshCw,
   Eye, Save, Send, Database, Filter, Search, Award, FileText,
   ChevronRight, ExternalLink, HelpCircle, Layers, CheckCircle2, Circle, Trash2,
-  ImagePlus, X
+  X
 } from 'lucide-react';
 import {
   fetchPrepSubjects,
@@ -42,8 +42,9 @@ import {
   type PrepHowToSolve,
   type UniversalQuestion
 } from '@/shared/services/prepContentService';
-import { uploadPrepImage } from '@/shared/services/prepMediaUpload';
-import { insertMarkdownImage, markdownImageLine } from '@/shared/utils/prepMedia';
+import { PrepVisualEditor } from './PrepVisualEditor';
+import { visualProblem } from '../../../../functions/src/prepVisual';
+import { visualStatus } from '@/shared/utils/prepMedia';
 import { formatStreamLabel, formatDifficultyBadge } from '@/shared/utils/prepHelpers';
 import CompanyPrepVisibilityPanel from '@/shared/components/prep/CompanyPrepVisibilityPanel';
 import CourseAssignmentPanel from '@/shared/components/courses/CourseAssignmentPanel';
@@ -487,34 +488,9 @@ export default function PrepContentStudioTab() {
   const [publishing, setPublishing] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Explanation "Upload image": the file picker is hidden; the textarea ref
-  // gives the cursor position so the markdown line lands where the editor
-  // was working (null cursor → appended at the end).
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const explanationRef = useRef<HTMLTextAreaElement | null>(null);
-  const imageFileRef = useRef<HTMLInputElement | null>(null);
-
-  const handleUploadImage = async (file: File) => {
-    if (!activeTopic) return;
-    setUploadingImage(true);
-    try {
-      const url = await uploadPrepImage(file);
-      const caption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Diagram';
-      const line = markdownImageLine(caption, url);
-      const cursor = explanationRef.current?.selectionStart ?? null;
-      setActiveTopic({
-        ...activeTopic,
-        explanationMd: insertMarkdownImage(activeTopic.explanationMd || '', line, cursor),
-      });
-      showToast('ok', 'Image uploaded — the markdown line was added at your cursor. Remember to Save the topic.');
-    } catch (err: any) {
-      showToast('err', err?.message || 'Image upload failed.');
-    } finally {
-      setUploadingImage(false);
-      if (imageFileRef.current) imageFileRef.current.value = '';
-    }
-  };
-
+  const [visualFilter, setVisualFilter] = useState('');
+  const subjectRequest = useRef(0);
+  const topicRequest = useRef(0);
   const [filterYear, setFilterYear] = useState<string>('all');
   const [filterTrack, setFilterTrack] = useState<'all' | PrepTrack>('all');
   const [filterSemester, setFilterSemester] = useState<string>('all');
@@ -568,22 +544,28 @@ export default function PrepContentStudioTab() {
 
   const loadTopics = async (subjId: string) => {
     if (!subjId) return;
-    setLoadingTopics(false);
+    const request = ++subjectRequest.current;
+    setLoadingTopics(true);
     try {
-      const data = await fetchPrepTopics(subjId);
+      const data = await fetchPrepTopics(subjId, true);
+      if (request !== subjectRequest.current) return;
       setTopics(data);
       if (data.length > 0) {
-        setSelectedTopicId(data[0].id);
+        setSelectedTopicId(old => data.some(t=>t.id===old) ? old : data[0].id);
       } else {
         setSelectedTopicId('');
         setActiveTopic(null);
       }
     } catch (err: any) {
       showToast('err', `Failed to load topics: ${err.message}`);
+    } finally {
+      if(request === subjectRequest.current) setLoadingTopics(false);
     }
   };
 
   useEffect(() => {
+    setActiveTopic(null); setSelectedTopicId(''); setTopics([]); setVisualFilter('');
+    subjectRequest.current++; topicRequest.current++;
     if (selectedSubjectId) {
       loadTopics(selectedSubjectId);
     }
@@ -591,19 +573,21 @@ export default function PrepContentStudioTab() {
 
   const loadTopicDetail = async (subjId: string, topId: string) => {
     if (!subjId || !topId) return;
+    const request = ++topicRequest.current;
+    setActiveTopic(null);
     setLoadingTopic(true);
     try {
-      const data = await fetchPrepTopic(subjId, topId);
-      setActiveTopic(data);
+      const data = await fetchPrepTopic(subjId, topId, true);
+      if(request === topicRequest.current) setActiveTopic(data);
     } catch (err: any) {
       showToast('err', `Failed to load topic details: ${err.message}`);
     } finally {
-      setLoadingTopic(false);
+      if(request === topicRequest.current) setLoadingTopic(false);
     }
   };
 
   useEffect(() => {
-    if (selectedSubjectId && selectedTopicId) {
+    if (selectedSubjectId && selectedTopicId && topics.some(t=>t.id===selectedTopicId && t.subjectId===selectedSubjectId)) {
       loadTopicDetail(selectedSubjectId, selectedTopicId);
     }
   }, [selectedSubjectId, selectedTopicId]);
@@ -732,6 +716,8 @@ export default function PrepContentStudioTab() {
 
   const handleSaveTopic = async () => {
     if (!activeTopic || !selectedSubjectId) return;
+    const problem = visualProblem(activeTopic.visualLearning);
+    if(problem || activeTopic.subjectId !== selectedSubjectId || activeTopic.id !== selectedTopicId) return showToast('err',problem || 'Wait for the selected topic to load.');
     setSaving(true);
     try {
       // Drop rows with no title; trim what remains. The API mirrors titles
@@ -811,6 +797,7 @@ export default function PrepContentStudioTab() {
 
   /** Topics for the selected subject, filtered by topic search term. */
   const filteredTopics = topics.filter((t) => {
+    if (visualFilter && visualStatus(t, PREP_IMAGE_URLS) !== visualFilter) return false;
     const q = topicSearch.trim().toLowerCase();
     if (!q) return true;
     return t.title.toLowerCase().includes(q);
@@ -1036,6 +1023,15 @@ export default function PrepContentStudioTab() {
               </button>
             </div>
 
+            <div className="mb-3 rounded-xl bg-teal-50 p-3 text-xs text-teal-950">
+              <strong>Visual coverage · selected subject</strong>
+              <div className="mt-2 flex flex-wrap gap-1">
+              {['','approved','inline','review','unassigned','not-required'].map(status => (
+                <button key={status} type="button" aria-pressed={visualFilter===status} className={`rounded px-2 py-1 ${visualFilter===status?'bg-teal-800 text-white':'bg-white'}`} onClick={()=>setVisualFilter(status)}>
+                  {status||'All'} · {topics.filter(t=>!status || visualStatus(t,PREP_IMAGE_URLS)===status).length}
+                </button>))}
+              </div>
+            </div>
             <div className="max-h-80 overflow-y-auto space-y-1">
               {loadingTopics ? (
                 <div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">Loading topics…</div>
@@ -1254,42 +1250,16 @@ export default function PrepContentStudioTab() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span>Comprehensive Markdown Explanation (curriculum-aligned)</span>
-                    <div className="flex items-center gap-2">
-                      <span className="hidden sm:inline">Markdown · KaTeX · images</span>
-                      <input
-                        ref={imageFileRef}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void handleUploadImage(file);
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => imageFileRef.current?.click()}
-                        disabled={uploadingImage}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-600 px-2.5 py-1 font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
-                        title="Upload a diagram (PNG/JPEG/WebP/GIF, max 4 MB) and insert it at your cursor"
-                      >
-                        {uploadingImage ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <ImagePlus className="w-3.5 h-3.5" />
-                        )}
-                        {uploadingImage ? 'Uploading…' : 'Upload image'}
-                      </button>
-                    </div>
                   </div>
                   <textarea
-                    ref={explanationRef}
                     rows={16}
                     value={activeTopic.explanationMd || ''}
                     onChange={(e) => setActiveTopic({ ...activeTopic, explanationMd: e.target.value })}
                     className="w-full font-mono text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    placeholder={'Enter academic explanation in Markdown...\n\nVisuals: use "Upload image" above, or paste  ![Caption](https://image-url)  on its own line.'}
+                    placeholder="Enter academic explanation in Markdown…"
                   />
+                  <PrepVisualEditor key={`${activeTopic.subjectId}/${activeTopic.id}`} text={activeTopic.explanationMd || ''} value={activeTopic.visualLearning}
+                    onChange={visualLearning=>setActiveTopic(current=>current && current.id===activeTopic.id && current.subjectId===activeTopic.subjectId ? {...current,visualLearning}:current)}/>
                 </div>
               )}
 

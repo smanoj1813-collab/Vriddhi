@@ -697,7 +697,8 @@ const prepCompanies = [
 
 const prepTopic = {
   id: 'bba-micro-t1', subjectId: 'bba-micro', title: 'Demand, Supply & Equilibrium', order: 1, difficulty: 'core',
-  moduleNumber: 1, moduleName: 'Module 1: Microeconomics', subtopics: ['Demand'], explanationMd: '## Demand',
+  moduleNumber: 1, moduleName: 'Module 1: Microeconomics', subtopics: ['Demand'], explanationMd: '## Demand\n![Old](org-structure.png)',
+  visualLearning: {status:'approved',reason:'',images:[{src:'supply-demand-curve.webp',alt:'Market equilibrium',caption:'Supply meets demand'}]},
   formulas: [], tricks: [], howToSolve: [], featuredQuestionIds: [], status: 'published',
   generatedBy: 'curator', contentVersion: 1, tier: 'free',
 };
@@ -903,6 +904,8 @@ await section('prep subject page', PREP_VIEWER, { view: 'subject' }, (t, view) =
 resetPrep({ topics: [prepTopic] }, { search: '?program=bba', params: { subjectId: 'bba-micro', topicId: 'bba-micro-t1' } });
 await section('prep topic page', PREP_VIEWER, { view: 'topic' }, (t, view) => {
   check('prep topic: mounts without throwing', true);
+  check('prep topic: one approved visual replaces the legacy illustration',
+    view.all('figure img[alt="Market equilibrium"]').length === 1 && !view.all('img[alt="Old"]').length && t.includes('Supply meets demand'), t);
   check('prep topic: breadcrumb names program, semester, subject and topic',
     JSON.stringify(crumbs(view)) === JSON.stringify(
       ['Prep', 'BBA', 'Semester 1', 'Microeconomics', 'Demand, Supply & Equilibrium']), crumbs(view).join(' | '));
