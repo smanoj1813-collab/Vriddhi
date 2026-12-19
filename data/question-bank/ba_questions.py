@@ -47,7 +47,7 @@ BA += [
       "A", "The Preamble is the key to the constitution's philosophy and objectives."),
     Q("The words socialist and secular were inserted into the Preamble by the:", SUB, "mcq", "medium", "Preamble and Fundamental Rights", 1,
       ["42nd Amendment", "44th Amendment", "1st Amendment", "86th Amendment"],
-      "A", "The 42nd Amendment of 1976 adopted the famous Kiriti mantra language."),
+      "A", "The 42nd Amendment of 1976 inserted socialist and secular into the Preamble."),
     Q("Articles 12 to 35 of the Constitution deal with:", SUB, "mcq", "easy", "Preamble and Fundamental Rights", 1,
       ["Fundamental Rights", "Fundamental Duties", "Directive Principles of State Policy", "Emergency powers"],
       "B", "Part III of the Constitution contains the fundamental rights."),

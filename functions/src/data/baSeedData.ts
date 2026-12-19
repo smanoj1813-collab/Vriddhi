@@ -1,19 +1,7 @@
 // functions/src/data/baSeedData.ts
 //
-// Complete BA Curriculum (Undergraduate — Semesters 1 to 4, Karnataka Region)
-// Majors covered: Economics and Business Communication / Media Studies under the
-// Karnataka State Higher Education Council (KSHEC) NEP 2020 / CBCS four-year
-// honours model adopted by Bangalore University (BU), Bengaluru City University
-// (BCU), Bengaluru North University (BNU), Mysore University (UOM), Mangalore
-// University, Karnatak University Dharwad (KUD), Tumkur and Kuvempu Universities.
-//
-// Structure:
-// 8 Core Subjects across Semesters 1 through 4 (2 subjects per semester)
-// Subject > 5 Modules / Topics > Granular Subtopics
-//
-// Shares the exact PrepInsta content contract used by bbaSeedData.ts:
-//   PrepSubject[]  +  Record<subjectId, PrepTopic[]>  +  UniversalQuestion[]
-
+// Eight regional subjects for semesters 1–4 plus four independent foundation packs.
+import { baFoundations } from './baFoundations'
 import { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 
 const PUBLISHED_AT = '2026-09-17T12:00:00.000Z'
@@ -171,6 +159,7 @@ export const BA_SUBJECTS: PrepSubject[] = [
     description:
       'The economy at independence and the planning era, the 1991 liberalisation and LPG reforms, NEP 2020 in education and the skill economy, banking and Digital India, and contemporary issues of GST, inflation and employment.',
   },
+  ...baFoundations.subjects,
 ]
 
 export const SEEDED_BA_TOPICS: Record<string, PrepTopic[]> = {
@@ -3493,6 +3482,7 @@ The vision targets developed-country status by the centenary of independence, re
       ],
     },
   ],
+  ...baFoundations.topics,
 }
 
 
@@ -5008,4 +4998,5 @@ export const SEEDED_BA_QUESTIONS: UniversalQuestion[] = [
     status: 'approved',
     prepTags: { subjectId: 'ba-karnataka-indian-economy', topicIds: ['ind-mod5-contemporary-india'], stream: 'economics', program: 'ba' },
   },
+  ...baFoundations.questions,
 ]

@@ -66,8 +66,8 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'bsc',
     degreeLevel: 'undergraduate',
-    expectedSubjects: 8,
-    expectedQuestions: 120,
+    expectedSubjects: 12,
+    expectedQuestions: 180,
     subjects: BSC_SUBJECTS,
     topics: SEEDED_BSC_TOPICS,
     questions: SEEDED_BSC_QUESTIONS,
@@ -75,8 +75,8 @@ const COMPLETE_FIXTURES: ProgramFixture[] = [
   {
     programCode: 'ba',
     degreeLevel: 'undergraduate',
-    expectedSubjects: 8,
-    expectedQuestions: 120,
+    expectedSubjects: 12,
+    expectedQuestions: 180,
     subjects: BA_SUBJECTS,
     topics: SEEDED_BA_TOPICS,
     questions: SEEDED_BA_QUESTIONS,
@@ -740,4 +740,28 @@ describe('MBA decision cases', () => {
       }
     }
   })
+})
+
+describe('BA and B.Sc foundation packs', () => {
+  for (const fixture of COMPLETE_FIXTURES.filter(f => ['ba', 'bsc'].includes(f.programCode))) {
+    it(`${fixture.programCode}: adds four standalone courses without changing regional mappings`, () => {
+      const additions = fixture.subjects.filter(s => s.id.startsWith(`${fixture.programCode}-foundation-`))
+      assert.deepEqual(additions.map(s => s.order), [9, 10, 11, 12])
+      for (const subject of additions) {
+        assert.deepEqual(subject.programs, [fixture.programCode])
+        assert.ok(!subject.semester && !subject.syllabusRef && !subject.universityRegion)
+        for (const topic of fixture.topics[subject.id]) {
+          assert.equal(topic.subtopics?.length, 3)
+          assert.ok(topic.formulas[0].exampleA && topic.tricks[0].trick)
+          for (const id of topic.featuredQuestionIds) {
+            const question = fixture.questions.find(q => q.id === id)
+            assert.ok(question && !question.pyqTag && question.explanation.trim())
+            assert.equal(question.prepTags.subjectId, subject.id)
+            assert.deepEqual(question.prepTags.topicIds, [topic.id])
+            assert.equal(new Set(question.options).size, 4)
+          }
+        }
+      }
+    })
+  }
 })

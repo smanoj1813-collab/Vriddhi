@@ -1,19 +1,7 @@
 // functions/src/data/bscSeedData.ts
 //
-// Complete B.Sc Curriculum (Undergraduate — Semesters 1 to 4, Karnataka Region)
-// Streams covered: Mathematics, Statistics, Physics and Computer Science majors
-// under the Karnataka State Higher Education Council (KSHEC) NEP 2020 / CBCS
-// four-year honours model adopted by Bangalore University (BU), Bengaluru City
-// University (BCU), Bengaluru North University (BNU), Mysore University (UOM),
-// Mangalore University, Karnatak University Dharwad (KUD), Tumkur and Kuvempu Universities.
-//
-// Structure:
-// 8 Core Subjects across Semesters 1 through 4 (2 subjects per semester)
-// Subject > 5 Modules / Topics > Granular Subtopics
-//
-// Shares the exact PrepInsta content contract used by bbaSeedData.ts:
-//   PrepSubject[]  +  Record<subjectId, PrepTopic[]>  +  UniversalQuestion[]
-
+// Eight regional subjects for semesters 1–4 plus four independent foundation packs.
+import { bscFoundations } from './bscFoundations'
 import { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 
 const PUBLISHED_AT = '2026-09-17T12:00:00.000Z'
@@ -171,6 +159,7 @@ export const BSC_SUBJECTS: PrepSubject[] = [
     description:
       'Sampling distributions and the central limit theorem, point and interval estimation, hypothesis testing with t, chi-square and F tests, correlation and regression analysis, and design of experiments with ANOVA.',
   },
+  ...bscFoundations.subjects,
 ]
 
 export const SEEDED_BSC_TOPICS: Record<string, PrepTopic[]> = {
@@ -3650,6 +3639,7 @@ Points outside the control limits, or systematic patterns within them, indicate 
       ],
     },
   ],
+  ...bscFoundations.topics,
 }
 
 export const SEEDED_BSC_QUESTIONS: UniversalQuestion[] = [
@@ -5105,4 +5095,5 @@ export const SEEDED_BSC_QUESTIONS: UniversalQuestion[] = [
     status: 'approved',
     prepTags: { subjectId: 'bsc-karnataka-applied-stats', topicIds: ['stat-mod5-index-time-series'], stream: 'statistics', program: 'bsc' },
   },
+  ...bscFoundations.questions,
 ]
