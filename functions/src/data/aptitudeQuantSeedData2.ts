@@ -12,7 +12,6 @@ import { QA_SUBJECT_ID as S, mcq, subs, topic } from './aptitudeShared'
 // MODULE 4 — ALGEBRA & PROGRESSIONS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M4 = 'Module 4: Algebra & Progressions'
 
 const qaEquations = topic({
   id: 'qa-linear-quadratic-equations',
@@ -255,7 +254,6 @@ AM ≥ GM ≥ HM for positive numbers, with equality only when the numbers are e
 // MODULE 5 — COUNTING & PROBABILITY
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M5 = 'Module 5: Counting & Probability'
 
 const qaPnC = topic({
   id: 'qa-permutations-combinations',
@@ -515,7 +513,6 @@ Drawing two balls *with* replacement keeps the denominator fixed; *without* repl
 // MODULE 6 — GEOMETRY, MENSURATION, CLOCKS & DATA
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M6 = 'Module 6: Geometry, Mensuration & Data Interpretation'
 
 const qaMensuration = topic({
   id: 'qa-mensuration',
