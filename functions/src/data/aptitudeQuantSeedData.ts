@@ -26,7 +26,7 @@ export const QUANT_SUBJECT: PrepSubject = {
   syllabusRef: 'Placement Aptitude — TCS NQT / Infosys / Wipro / Accenture / Capgemini pattern',
   icon: 'Calculator',
   order: 101,
-  topicCount: 31,
+  topicCount: 35,
   status: 'published',
   description:
     'Numbers, percentages and commercial arithmetic, time-speed-work, algebra and progressions, counting and probability, geometry, clocks-calendars and data interpretation — every quant area that appears in campus placement papers, with formulas, shortcuts and step-by-step methods.',
@@ -816,116 +816,130 @@ If a shopkeeper discounts more than he marked up, he must be in loss; if the dis
 const qaInterest = topic({
   id: 'qa-simple-compound-interest',
   subjectId: S,
-  title: 'Simple & Compound Interest',
+  title: 'Simple Interest',
   moduleNumber: 2,
   moduleName: M2,
   order: 16,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-int-01', 'q-qa-int-02', 'q-qa-simple-compound-interest-apply'],
+  featuredQuestionIds: ['q-qa-int-01', 'q-qa-int-02', 'q-qa-int-04'],
   subtopicDetails: subs('qa-simple-compound-interest', [
     [
       'Simple interest and amount',
-      'SI = P × R × T / 100 and Amount = P + SI. Interest is linear in time, so money doubles in 100/R years and triples in 200/R years at simple interest. If the amount is given at two different times, the difference is pure interest for the gap.',
+      'SI = P × R × T / 100 and Amount = P + SI. Interest is linear in time, so money doubles in 100/R years and triples in 200/R years. If the amount is given at two different times, the difference is pure interest for the gap.',
     ],
     [
-      'Compound interest: annual compounding',
-      'A = P(1 + R/100)^n and CI = A − P. Each year interest is earned on the previous amount. The first-year CI equals the SI; the difference starts in year two.',
+      'Amount and total repayment',
+      'Amount = P + SI is what the borrower finally pays. "A sum amounts to X in t years" means SI = X − P; dividing by the years gives the yearly interest, and the rate follows from P.',
     ],
     [
-      'Half-yearly, quarterly and mixed rates',
-      'Compounded half-yearly: rate becomes R/2 and periods 2n. Quarterly: R/4 and 4n. Different rates in different years: multiply the factors (1 + r1/100)(1 + r2/100)... Fractional years at CI: compound for whole years, then apply simple interest for the fraction.',
+      'Partial-year periods — months and days',
+      'Convert months to T/12 years and days to T/365 (ordinary year) or T/366 (leap year). 73 days at 5% on ₹20000 is 1/5 of the annual interest — the day-count basis must match the question.',
     ],
     [
-      'Difference between CI and SI',
-      'For 2 years: CI − SI = P(R/100)². For 3 years: P(R/100)² × (3 + R/100). These two formulas answer a whole family of "find the principal / find the rate" questions in one line.',
+      'Comparing two schemes',
+      'SI scales linearly, so comparisons are pure proportion: interest for (t₁ + t₂) years splits as t₁ : t₂; a rate change scales the interest directly. Two schemes with different rates and times compare on P × R × T.',
     ],
     [
-      'Instalments and depreciation',
-      'Equal annual instalment X that clears a loan P in n years at CI: P = X/(1 + r) + X/(1 + r)² + ... For depreciation use A = P(1 − R/100)^n. "Rule of 72": years to double at CI ≈ 72/R.',
+      'Reverse questions — find P, R or T',
+      'If the interest (or amount) is known, any missing element follows from one line of the formula: P = SI × 100/(R × T), R = SI × 100/(P × T), T = SI × 100/(P × R).',
     ],
   ]),
-  explanationMd: `# Simple & Compound Interest
+  explanationMd: `# Simple Interest
 
-### The difference in one sentence
-Simple interest is earned only on the original principal; compound interest is earned on the principal **plus** all interest accumulated so far. In year one they are identical; from year two compound pulls ahead.
+![Simple Interest Diagram](qa-simple-compound-interest.webp)
 
-### Simple interest
-SI = PRT/100. Because it is linear, ratios work directly: if SI for 3 years is 900, SI for 5 years is 1500. "Sum becomes 3 times in 10 years" means interest = 2P in 10 years, so R = 20%.
+The board below wires the whole topic: **card 1 — the basic formula** (SI = P × R × T / 100), **card 2 — the amount** (A = P + SI), **card 3 — time in days** (T = days/365). The **exam trap** strip warns: the rate is per annum — the time unit must match.
 
-### Compound interest
-A = P(1 + R/100)^n. Memorise the factors: 1.1² = 1.21, 1.1³ = 1.331, 1.2² = 1.44, 1.05² = 1.1025, 1.25² = 1.5625. A question like "CI on 8000 at 10% for 3 years" is 8000 × 0.331 = 2648 without a calculator.
+### Reading the board
+- **Card 1 — Simple interest**: interest is earned only on the original principal; SI = P × R × T / 100.
+- **Card 2 — Amount**: A = P + SI — what the borrower finally repays.
+- **Card 3 — Time in days**: months → T/12, days → T/365 (or 366 in a leap year).
+- **Exam trap (bottom strip)**: "rate is per annum" — match the time unit before multiplying.
 
-**Compounding frequency**: halve the rate and double the periods for half-yearly; quarter the rate and quadruple the periods for quarterly. More frequent compounding means slightly more interest.
+### Why it matters
+Simple interest is the arithmetic core of every loan, deposit and instalment problem — linear in time, so ratios and proportions do the work for you. Nearly every campus paper opens its commercial arithmetic with an SI item.
 
-### CI − SI shortcuts
-- 2 years: P(R/100)²
-- 3 years: P(R/100)²(3 + R/100)
+### Core method
+1. Extract P, R and T in matching units (years).
+2. SI = P × R × T / 100; amount = P + SI.
+3. Reverse questions: solve the same formula for the missing element.
 
-These let you back out the principal or rate instantly. "Difference between CI and SI for 2 years at 5% is Rs 25" → P × 0.0025 = 25 → P = 10,000.
+### Worked solutions
+1. **₹6000 at 8% for 2.5 years.** SI = 6000 × 8 × 2.5/100 = ₹1200 → amount = ₹7200.
+2. **A sum amounts to ₹11,200 in 3 years at 8%.** Interest = 1200 over 3 years → 400/year; P = 400 × 100/8 = ₹5000.
 
-### Successive-percentage view
-CI is just successive percentage increase. Two years at 10% = 10 + 10 + 1 = 21% total, which is exactly the a + b + ab/100 formula from percentages. Seeing the connection saves memorising anything new.
+### Shortcuts & error traps
+- SI doubles money in 100/R years; triples in 200/R years (linear!).
+- Days basis: 365-day year unless the question says leap year.
+- Interest vs amount — subtract P only when interest is asked.
 
-### Traps
-- "Per annum compounded half-yearly" — the rate given is annual; halve it.
-- CI questions asking for **interest** versus **amount** — subtract P when they ask for interest.
-- Depreciation uses (1 − R/100); do not simply subtract R% × n.`,
+### Exam-style descriptive questions (with model answers)
+**Q1 (4 marks): A sum of ₹5000 amounts to ₹6500 in 3 years at simple interest. Find the rate and the amount after 5 years.**
+*Model answer:* SI for 3 years = 1500 → yearly interest 500 → R = 500 × 100/5000 = 10%. At 10%, 5-year SI = 500 × 5 = 2500 → amount = ₹7500. Marks for the rate extraction and the linear extension.
+
+**Q2 (2 marks): ₹20000 at 5% for 73 days (ordinary year). Find the SI.**
+*Model answer:* SI = 20000 × 5 × (73/365) / 100 = ₹200.
+
+### Past-paper note
+Questions here are practice-standard and exam-pattern based; no past-paper or university claims are made.
+
+`,
   formulas: [
     {
       id: 'f-qa-int-1',
       label: 'Simple interest',
       formula: 'SI = P × R × T / 100;   Amount = P + SI',
-      exampleQ: 'Find the SI on Rs 6000 at 8% per annum for 2.5 years.',
-      exampleA: '6000 × 8 × 2.5 / 100 = Rs 1200.',
+      exampleQ: 'Find the SI on ₹6000 at 8% per annum for 2.5 years.',
+      exampleA: '6000 × 8 × 2.5 / 100 = ₹1200.',
     },
     {
       id: 'f-qa-int-2',
-      label: 'Compound amount',
-      formula: 'A = P (1 + R/100)^n;   half-yearly: R → R/2, n → 2n',
-      exampleQ: 'Find the CI on Rs 10,000 at 10% per annum for 2 years.',
-      exampleA: 'A = 10,000 × 1.1² = 12,100; CI = 12,100 − 10,000 = Rs 2100.',
+      label: 'Reverse formulas',
+      formula: 'P = SI × 100/(R × T);   R = SI × 100/(P × T);   T = SI × 100/(P × R)',
+      exampleQ: 'SI ₹1000 on ₹5000 in 4 years — find the rate.',
+      exampleA: 'R = 1000 × 100 / (5000 × 4) = 5%.',
     },
     {
       id: 'f-qa-int-3',
-      label: 'CI − SI difference',
-      formula: '2 years: P (R/100)²;   3 years: P (R/100)² (3 + R/100)',
-      exampleQ: 'The difference between CI and SI on a sum for 2 years at 4% is Rs 32. Find the sum.',
-      exampleA: 'P × (0.04)² = 32 → P × 0.0016 = 32 → P = Rs 20,000.',
+      label: 'Partial-year time',
+      formula: 'months → T/12 years;   days → T/365 (366 in a leap year)',
+      exampleQ: 'SI on ₹20000 at 5% for 73 days?',
+      exampleA: '20000 × 5 × (1/5) / 100 = ₹200.',
     },
   ],
   tricks: [
     {
       id: 't-qa-int-1',
-      title: 'Effective rate table',
-      trick: '2 years at R% compound = 2R + R²/100 % overall. 10% → 21%, 20% → 44%, 5% → 10.25%, 8% → 16.64%. 3 years at 10% → 33.1%.',
-      whenToUse: 'Any 2- or 3-year CI question at a standard rate.',
+      title: 'Doubling and tripling',
+      trick: 'SI doubles in 100/R years and triples in 200/R years — pure linear proportion, so any multiple follows.',
+      whenToUse: '"In how many years will the money become k times" at SI.',
     },
     {
       id: 't-qa-int-2',
-      title: 'Doubling time',
-      trick: 'Simple interest doubles in 100/R years. Compound interest doubles in about 72/R years (Rule of 72). If a sum doubles in n years at CI, it becomes 4× in 2n years and 8× in 3n years.',
-      whenToUse: '"In how many years will the money become 4 times / 8 times" questions.',
+      title: 'Interest scales linearly',
+      trick: 'If SI for 3 years is ₹900, then for 5 years it is 900 × 5/3 = ₹1500; a rate change scales it the same way.',
+      whenToUse: 'Comparison and "same sum" questions.',
     },
   ],
   howToSolve: [
     {
       id: 'h-qa-int-1',
-      step: 'Step 1: Extract P, R, T and the compounding frequency',
-      detail: 'Write them on one line. Convert months to years (SI) and adjust R and n for half-yearly or quarterly compounding (CI) before anything else.',
-      questionType: 'All interest questions',
+      step: 'Step 1: Extract P, R, T in matching units',
+      detail: 'Write them on one line; convert months and days to years before anything else.',
+      questionType: 'All simple-interest questions',
     },
     {
       id: 'h-qa-int-2',
-      step: 'Step 2: Decide whether the question wants interest or amount',
-      detail: 'Underline "interest" or "amount". For CI compute the amount with the factor table, then subtract P only if interest is asked.',
-      questionType: 'CI / SI computation',
+      step: 'Step 2: Decide interest or amount',
+      detail: 'Underline what is asked. SI first, then add P only for the amount.',
+      questionType: 'Computation',
     },
     {
       id: 'h-qa-int-3',
-      step: 'Step 3: For unknown P or R, use the difference formula or ratios',
-      detail: 'CI − SI differences give P or R directly. For SI, use proportion: interest scales linearly with both time and rate.',
-      questionType: 'Reverse questions',
+      step: 'Step 3: Reverse questions use the same formula',
+      detail: 'Any missing element is one rearrangement away — or use linear proportion on the interest.',
+      questionType: 'Find P / R / T',
     },
   ],
 })
@@ -1189,13 +1203,13 @@ The famous trap. Going at 60 km/h and returning at 40 km/h is **not** 50 km/h; i
 const qaMixtures = topic({
   id: 'qa-mixtures-alligation',
   subjectId: S,
-  title: 'Mixtures & Alligation',
+  title: 'Mixtures and Alligations',
   moduleNumber: 2,
   moduleName: M2,
-  order: 17,
+  order: 18,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-mix-01', 'q-qa-mix-02', 'q-qa-mixtures-alligation-apply'],
+  featuredQuestionIds: ['q-qa-mix-01', 'q-qa-mix-02', 'q-qa-mix-04'],
   subtopicDetails: subs('qa-mixtures-alligation', [
     [
       'The alligation cross',
@@ -1218,7 +1232,15 @@ const qaMixtures = topic({
       '"Mix rice at 24/kg and 30/kg to sell at 30/kg with 25% profit" → required cost price = 30/1.25 = 24/kg... then allegate at that CP. Always convert the selling price back to a cost price before using the cross.',
     ],
   ]),
-  explanationMd: `# Mixtures & Alligation
+  explanationMd: `# Mixtures and Alligations
+
+![Mixtures and Alligations Diagram](qa-mixtures-alligation.webp)
+
+### Reading the board
+- **Card 1 — Alligation cross**: mean sits between; the arms give the ratio (mean − low) : (high − mean)
+- **Card 2 — Replacement**: each replacement keeps P(1 − R/P) of the solute — raise it to the number of rounds
+- **Card 3 — Profit mix**: for a profit target, alligate cost prices against the target
+- **Exam trap (bottom strip)**: alligate the price or concentration being mixed — never the raw quantities.
 
 ### One picture solves the topic
 Alligation is weighted averages drawn as a cross. Put the cheaper value top-left, the dearer top-right, the mean in the middle; subtract along the diagonals. The two results, read horizontally, give the ratio of quantities:
@@ -1423,13 +1445,13 @@ const M3 = 'Module 3: Time, Speed & Work'
 const qaSpeedTimeDistance = topic({
   id: 'qa-speed-time-distance',
   subjectId: S,
-  title: 'Speed, Time & Distance (incl. Trains)',
+  title: 'Time Speed and Distance',
   moduleNumber: 3,
   moduleName: M3,
-  order: 21,
+  order: 22,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-std-01', 'q-qa-std-02', 'q-qa-speed-time-distance-apply'],
+  featuredQuestionIds: ['q-qa-std-01', 'q-qa-std-02', 'q-qa-std-04'],
   subtopicDetails: subs('qa-speed-time-distance', [
     [
       'The core relation and unit conversion',
@@ -1444,10 +1466,6 @@ const qaSpeedTimeDistance = topic({
       'Same direction: subtract speeds. Opposite direction: add speeds. Time to meet or overtake = gap / relative speed. Two people walking towards each other from 60 km apart at 4 and 6 km/h meet in 6 hours.',
     ],
     [
-      'Trains crossing objects',
-      'Crossing a pole or a person: distance = train length. Crossing a platform or bridge: distance = train length + platform length. Crossing another train: distance = sum of lengths, speed = relative speed.',
-    ],
-    [
       'Average speed and early/late problems',
       'Average speed = total distance / total time; equal distances → 2xy/(x + y). "At 10 km/h he is 6 min late; at 15 km/h he is 4 min early" → distance = (10 × 15)/(15 − 10) × (10/60) = 5 km.',
     ],
@@ -1455,57 +1473,72 @@ const qaSpeedTimeDistance = topic({
       'Circular tracks and meeting points',
       'Two runners on a circular track of length L: first meeting time = L / relative speed; meeting at the start again = LCM of individual lap times. Number of distinct meeting points = difference of speeds in lowest ratio (same direction) or sum (opposite).',
     ],
+    [
+      'Meeting problems and round trips',
+      'Two travellers starting together towards each other cover distances in the ratio of their speeds till they meet. Round trips over the same route average to the harmonic mean — never the plain mean of the two speeds.',
+    ],
   ]),
-  explanationMd: `# Speed, Time & Distance
+  explanationMd: `# Time Speed and Distance
 
-### The whole topic in one line
-Distance = Speed × Time. Every question either gives two of these and asks for the third, or compares two journeys where one quantity is fixed.
+![Time Speed and Distance Diagram](qa-speed-time-distance.webp)
 
-### Units first
-Placement papers mix km/h with metres and seconds on purpose. Convert before anything else: × 5/18 for km/h → m/s. The four anchors (36 → 10, 54 → 15, 72 → 20, 90 → 25) cover most train questions.
+The board below is the whole topic: **card 1 — the core relation** (D = S × T), **card 2 — relative speed** (add opposite, subtract same), **card 3 — average speed** (2xy/(x + y)). The **exam trap** strip warns: km/h → m/s is × 5/18 — convert before multiplying.
 
-### Fixed distance ⇒ inverse proportion
-If the distance is the same, a faster speed means proportionally less time. Speeds 4 : 5 mean times 5 : 4. This turns "late by 6 minutes vs early by 4 minutes" questions into a 10-minute time difference across a known speed ratio.
+### Reading the board
+- **Card 1 — Core relation**: D = S × T; every question gives two and asks for the third.
+- **Card 2 — Relative speed**: closing in opposite directions adds speeds; chasing subtracts them.
+- **Card 3 — Average speed**: equal-distance legs use 2xy/(x + y) — the plain mean is wrong.
+- **Exam trap (bottom strip)**: km/h → m/s: multiply by 5/18 before touching metres and seconds.
 
-### Relative speed
-Two objects moving towards each other close the gap at the **sum** of their speeds; in the same direction at the **difference**. Overtaking time = length to be covered / relative speed.
+### Why it matters
+This is the backbone of campus quantitative sections: journey, meeting and average-speed questions appear in nearly every paper, and the same engine powers trains, boats and races later in the syllabus.
 
-### Trains
-The distance a train must cover to "cross" something is:
-- a pole, a signal, a standing man → its own length
-- a platform, a bridge, a tunnel → its length + the object's length
-- another train → sum of both lengths, at relative speed
+### Core method
+1. Convert units to one system first (km/h with km and hours, or m/s with metres and seconds).
+2. Identify what is fixed — distance (inverse proportion), time (direct) or neither.
+3. Two movers → relative speed and the gap to close; then D = S × T.
 
-A 150 m train at 54 km/h (15 m/s) crossing a 250 m platform covers 400 m in 400/15 ≈ 26.7 s.
+### Worked solutions
+1. **60 km apart, walkers at 4 and 6 km/h towards each other.** Closing speed 10 km/h → 6 hours to meet.
+2. **At 10 km/h a student is 6 min late; at 15 km/h, 4 min early.** Time gap = 10 min = 1/6 h; d/10 − d/15 = 1/6 → d/30 = 1/6 → distance = 5 km.
 
-### Average speed
-Total distance over total time — never the mean of two speeds. For equal legs use 2xy/(x + y).
+### Shortcuts & error traps
+- Same distance: time ratio = reverse speed ratio — convert minutes saved into the actual distance.
+- Meeting-point split: distances to the meeting point run in the speed ratio.
+- Circular track: first meeting at gap/relative speed; reunite at the start on the LCM of lap times.
 
-### Traps
-- Time given in minutes with speed in km/h — convert minutes to hours.
-- "Crosses a man walking" — the man's speed matters (relative speed).
-- Circular-track meetings: the first meeting is at relative-speed time, but returning to the start together needs the LCM of lap times.`,
+### Exam-style descriptive questions (with model answers)
+**Q1 (4 marks): Walking at 4 km/h a student is 5 minutes late; cycling at 6 km/h he is 5 minutes early. Find the distance.**
+*Model answer:* Let the distance be d km. d/4 − d/6 = (5 + 5)/60 = 1/6 h → d/12 = 1/6 → d = 2 km. Marks for setting the time-gap equation and for converting 10 minutes to hours.
+
+**Q2 (2 marks): Two buses start 300 km apart and travel towards each other at 40 km/h and 60 km/h. When do they meet?**
+*Model answer:* Closing speed 100 km/h → 300/100 = 3 hours.
+
+### Past-paper note
+Questions here are practice-standard and exam-pattern based; no past-paper or university claims are made.
+
+`,
   formulas: [
     {
       id: 'f-qa-std-1',
       label: 'Basic relation and conversion',
       formula: 'D = S × T;   km/h × 5/18 = m/s',
-      exampleQ: 'How long does a 150 m train at 54 km/h take to cross a 250 m platform?',
-      exampleA: 'Speed = 54 × 5/18 = 15 m/s. Distance = 150 + 250 = 400 m. Time = 400/15 = 26.67 s.',
+      exampleQ: 'How long does a 150 m jogger at 54 km/h need to cover 400 m?',
+      exampleA: 'Speed = 54 × 5/18 = 15 m/s. Time = 400/15 = 26.67 s.',
     },
     {
       id: 'f-qa-std-2',
       label: 'Relative speed',
       formula: 'Opposite directions: S1 + S2;   Same direction: |S1 − S2|;   Time = gap / relative speed',
-      exampleQ: 'Two trains 100 m and 200 m long run towards each other at 36 km/h and 72 km/h. Time to cross?',
-      exampleA: 'Relative = 108 km/h = 30 m/s. Distance = 300 m. Time = 10 s.',
+      exampleQ: 'Two buses 300 km apart travel towards each other at 40 and 60 km/h. Time to meet?',
+      exampleA: 'Relative = 100 km/h. Time = 300/100 = 3 hours.',
     },
     {
       id: 'f-qa-std-3',
       label: 'Early / late distance',
       formula: 'Distance = (S1 × S2) / (S2 − S1) × (t_late + t_early)   [time in hours]',
       exampleQ: 'Walking at 4 km/h a student is 5 min late; at 6 km/h he is 5 min early. Distance to school?',
-      exampleA: '(4 × 6)/(6 − 4) × (10/60) = 12 × 1/6 = 2 km.',
+      exampleA: '(4 × 6)/(6 − 4) × (10/60) = 2 km.',
     },
   ],
   tricks: [
@@ -1526,7 +1559,7 @@ Total distance over total time — never the mean of two speeds. For equal legs 
     {
       id: 'h-qa-std-1',
       step: 'Step 1: Convert all units to one system',
-      detail: 'Pick m/s with metres and seconds for trains, km/h with km and hours for journeys. Do this before writing any equation.',
+      detail: 'Pick m/s with metres and seconds or km/h with km and hours. Do this before writing any equation.',
       questionType: 'All STD questions',
     },
     {
@@ -1538,7 +1571,7 @@ Total distance over total time — never the mean of two speeds. For equal legs 
     {
       id: 'h-qa-std-3',
       step: 'Step 3: Apply D = S × T and check the magnitude',
-      detail: 'A train crossing a platform in under 5 seconds or a walker covering 40 km in an hour signals a unit error. Re-check the conversion factor.',
+      detail: 'A walker covering 40 km in an hour or a meeting in under a minute signals a unit error. Re-check the conversion factor.',
       questionType: 'All',
     },
   ],
@@ -1547,13 +1580,13 @@ Total distance over total time — never the mean of two speeds. For equal legs 
 const qaTimeWork = topic({
   id: 'qa-time-work',
   subjectId: S,
-  title: 'Time & Work',
+  title: 'Time and Work',
   moduleNumber: 3,
   moduleName: M3,
-  order: 18,
+  order: 19,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-tw-01', 'q-qa-tw-02', 'q-qa-time-work-apply'],
+  featuredQuestionIds: ['q-qa-tw-01', 'q-qa-tw-02', 'q-qa-tw-04'],
   subtopicDetails: subs('qa-time-work', [
     [
       'Unitary method and the LCM method',
@@ -1572,88 +1605,104 @@ const qaTimeWork = topic({
       'M1 × D1 × H1 / W1 = M2 × D2 × H2 / W2. Work is proportional to men × days × hours. "12 men in 20 days" → 240 man-days; 8 men need 30 days.',
     ],
     [
-      'Wages and alternate-day work',
-      'Wages are split in the ratio of work done, i.e. in the ratio of efficiencies when working the same days. For alternate days, compute the work done per 2-day cycle, count full cycles, then handle the remainder day by day.',
+      'Work in stages — partial completion',
+      'Compute each phase separately: who works, at what rate, for how long; carry the completed units forward. The job often finishes mid-phase — answer with the exact hours or days, not the phase count.',
     ],
   ]),
-  explanationMd: `# Time & Work
+  explanationMd: `# Time and Work
 
-### Choose units that make the arithmetic vanish
-Instead of fractions like 1/12 + 1/18, set the **total work = LCM** of the individual times. With A in 12 days and B in 18 days, total work = 36 units, A does 3 per day, B does 2 per day, together 5 per day → 36/5 = 7.2 days. Every question in this topic becomes integer bookkeeping.
+![Time and Work Diagram](qa-time-work.webp)
 
-### Rates add, times do not
-Two people working together add their **daily outputs**. Never average their days. Together time for two people = ab/(a + b); for three, use the LCM method.
+The board below is the whole engine: **card 1 — the LCM method** (total work = LCM of the days), **card 2 — combined rate** (1/a + 1/b), **card 3 — efficiency** (work = efficiency × time). The **exam trap** strip warns: more men means FEWER days — inverse proportion.
 
-### Efficiency
-Efficiency is work per day. "A is 25% more efficient than B" → efficiencies 5 : 4 → times 4 : 5. Once you have the efficiency ratio, wages, shares and completion times all follow from it.
+### Reading the board
+- **Card 1 — LCM method**: set total work = LCM of the individual days so every rate is a whole number.
+- **Card 2 — Together rate**: daily outputs add; the together-time for two is ab/(a + b).
+- **Card 3 — Efficiency**: work = efficiency × time; efficiency ratios invert into time ratios.
+- **Exam trap (bottom strip)**: more men ⇒ fewer days (inverse); never multiply the days.
 
-### People leaving or joining
-Compute work done in each phase separately. "A and B start together; A leaves after 4 days" → phase 1: (A + B) × 4 units; phase 2: remaining units / B's rate.
+### Why it matters
+Time-and-work is the highest-frequency arithmetic topic after percentages: team composition, efficiency and chain-rule variants appear in nearly every placement paper, and the LCM method turns each one into integer bookkeeping.
 
-### Chain rule (men-days-hours)
-Total work in man-hours stays constant: M1 D1 H1 = M2 D2 H2 (scale by W if the work amount changes). More men → fewer days (inverse); more work → more days (direct).
+### Core method
+1. Set total work = LCM of the days; read off each rate per day.
+2. Add rates for workers together; process phases (joins/leaves) one at a time.
+3. Divide remaining units by the active rate for the final answer.
 
-### Alternate days
-If A and B work on alternate days starting with A, one cycle of 2 days produces (A + B) units. Count whole cycles, then finish the leftover with A first, then B if needed — watch for the work finishing in the middle of a day.
+### Worked solutions
+1. **A in 12 days, B in 18 days.** Work = 36 units; rates 3 and 2 → together 5/day → 36/5 = 7.2 days.
+2. **A and B together in 6 days; A alone in 10 days.** B's rate = 1/6 − 1/10 = 1/15 → B alone: 15 days.
 
-### Traps
-- "A can do the work in 10 days, B in 15 days; both work but A rests every third day" — build a 3-day cycle.
-- Negative work (a leak, a person destroying) is subtracted from the rate, exactly like an outlet pipe.
-- Wages are paid for work done, not for days present, when efficiencies differ.`,
+### Shortcuts & error traps
+- Two workers together: ab/(a + b) days — for three, use the LCM method.
+- Chain rule: M₁D₁H₁/W₁ = M₂D₂H₂/W₂ — more work means more man-days, directly.
+- Alternate-day schedules: compute the 2-day cycle output, count full cycles, finish the remainder.
+
+### Exam-style descriptive questions (with model answers)
+**Q1 (4 marks): A completes a job in 10 days and B in 15 days. They work together for 3 days, then A leaves. How long does B take to finish?**
+*Model answer:* Total work = 30 units; rates 3 and 2. In 3 days together: 15 units done → 15 remain. B finishes 15/2 = 7.5 days. Marks for the LCM setup, the phase split and the final division.
+
+**Q2 (2 marks): 12 men finish a job in 24 days. How long will 36 men take?**
+*Model answer:* Work = 288 man-days → 288/36 = 8 days (inverse proportion).
+
+### Past-paper note
+Questions here are practice-standard and exam-pattern based; no past-paper or university claims are made.
+
+`,
   formulas: [
     {
       id: 'f-qa-tw-1',
       label: 'Together time (two workers)',
       formula: 'T = ab / (a + b)',
       exampleQ: 'A does a job in 12 days, B in 18 days. Working together?',
-      exampleA: '12 × 18 / 30 = 216/30 = 7.2 days.',
+      exampleA: '12 × 18 / 30 = 7.2 days.',
     },
     {
       id: 'f-qa-tw-2',
       label: 'Chain rule',
       formula: 'M1 × D1 × H1 / W1 = M2 × D2 × H2 / W2',
-      exampleQ: '12 men working 8 hours a day finish in 20 days. How many days will 8 men working 10 hours a day take?',
-      exampleA: '12 × 8 × 20 = 8 × 10 × D → D = 1920/80 = 24 days.',
+      exampleQ: '12 men build a wall in 20 days. 8 men?',
+      exampleA: '12 × 20 = 8 × D2 → D2 = 30 days.',
     },
     {
       id: 'f-qa-tw-3',
-      label: 'Efficiency ↔ time',
-      formula: 'Efficiency ratio a : b  ⇔  Time ratio b : a;   Wages ∝ work done',
-      exampleQ: 'A is twice as efficient as B and together they finish in 10 days. How long does B alone take?',
-      exampleA: 'Efficiencies 2 : 1, together 3 units/day for 10 days = 30 units. B alone: 30/1 = 30 days.',
+      label: 'Efficiency ratio',
+      formula: 'Efficiency ratio a : b  ⇔  Time ratio b : a',
+      exampleQ: 'A is 50% more efficient than B. Ratio of times?',
+      exampleA: 'Efficiencies 3 : 2 → times 2 : 3.',
     },
   ],
   tricks: [
     {
       id: 't-qa-tw-1',
-      title: 'LCM as total work',
-      trick: 'Take total work = LCM of all times given. Daily outputs become integers and "how much is left" is a subtraction, not a fraction sum.',
-      whenToUse: 'Every time-and-work question with two or more people.',
+      title: 'LCM total work',
+      trick: 'Set total work = LCM of the given days; every rate becomes a whole number of units per day.',
+      whenToUse: 'Every "days alone" problem.',
     },
     {
       id: 't-qa-tw-2',
-      title: 'Third person from pair data',
-      trick: 'Given A+B, B+C and C+A times, add all three rates and halve to get A+B+C. Subtract a pair rate to get the third person alone.',
-      whenToUse: 'Pairwise "together" questions (Infosys favourite).',
+      title: 'Phase bookkeeping',
+      trick: 'For joins and exits, write each phase as (active rate × days) and carry the remaining units forward.',
+      whenToUse: 'Midway exits and staggered starts.',
     },
   ],
   howToSolve: [
     {
       id: 'h-qa-tw-1',
-      step: 'Step 1: Fix total work as the LCM and write each rate',
-      detail: 'List every worker with units per day. Treat destructive agents (leaks, eaters) as negative rates.',
-      questionType: 'All time-work questions',
+      step: 'Step 1: Convert days to rates (LCM method)',
+      detail: 'Total work = LCM of the days; each person = LCM/days units per day.',
+      questionType: 'All time-work MCQs',
     },
     {
       id: 'h-qa-tw-2',
-      step: 'Step 2: Split the timeline into phases',
-      detail: 'For every "leaves after", "joins after", "alternate days", create a phase with its own combined rate and duration. Subtract completed units from the total as you go.',
-      questionType: 'Leaving / joining / alternate',
+      step: 'Step 2: Process phases in order',
+      detail: 'Together for k days → k × combined rate; exits and joins change the active rate for the next phase.',
+      questionType: 'People leaving or joining',
     },
     {
       id: 'h-qa-tw-3',
-      step: 'Step 3: Divide remaining units by the active rate and add phase times',
-      detail: 'Watch for fractional final days; the answer might be "4 days and a half". Convert to the form the options use.',
+      step: 'Step 3: Divide the remainder',
+      detail: 'Remaining units ÷ active rate gives the finishing time; check it against the given options’ magnitude.',
       questionType: 'All',
     },
   ],
@@ -1662,13 +1711,13 @@ If A and B work on alternate days starting with A, one cycle of 2 days produces 
 const qaPipes = topic({
   id: 'qa-pipes-cisterns',
   subjectId: S,
-  title: 'Pipes & Cisterns',
+  title: 'Pipes and Cisterns',
   moduleNumber: 3,
   moduleName: M3,
-  order: 19,
+  order: 20,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-pc-01', 'q-qa-pc-02', 'q-qa-pipes-cisterns-apply'],
+  featuredQuestionIds: ['q-qa-pc-01', 'q-qa-pc-02', 'q-qa-pc-04'],
   subtopicDetails: subs('qa-pipes-cisterns', [
     [
       'Inlets as positive work, outlets as negative',
@@ -1691,7 +1740,15 @@ const qaPipes = topic({
       'Pipes opened alternately for one hour each form a cycle; count full cycles, then handle the remainder. A tank already 1/3 full needs only 2/3 of the total units.',
     ],
   ]),
-  explanationMd: `# Pipes & Cisterns
+  explanationMd: `# Pipes and Cisterns
+
+![Pipes and Cisterns Diagram](qa-pipes-cisterns.webp)
+
+### Reading the board
+- **Card 1 — Net rate**: inlets add; outlets subtract — net = Σinlets − Σoutlets
+- **Card 2 — Leak**: a leak is simply one more outlet: net = inlet − leak
+- **Card 3 — Stages**: when pipes open or close mid-problem, compute each phase and carry the filled part forward
+- **Exam trap (bottom strip)**: an outlet is NEGATIVE work — subtract its rate instead of adding it.
 
 ### It is Time & Work with a sign
 A pipe that fills the tank is a worker doing positive work; a pipe that drains it is a worker doing negative work. Everything else — LCM units, phases, rates — carries over unchanged.
@@ -1767,13 +1824,13 @@ When a rate in litres per minute is given for one pipe, first solve for that pip
 const qaBoats = topic({
   id: 'qa-boats-streams',
   subjectId: S,
-  title: 'Boats & Streams',
+  title: 'Boats and Streams',
   moduleNumber: 3,
   moduleName: M3,
-  order: 20,
+  order: 24,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-bs-01', 'q-qa-bs-02', 'q-qa-boats-streams-apply'],
+  featuredQuestionIds: ['q-qa-bs-01', 'q-qa-bs-02', 'q-qa-bs-04'],
   subtopicDetails: subs('qa-boats-streams', [
     [
       'Downstream and upstream speeds',
@@ -1796,7 +1853,15 @@ const qaBoats = topic({
       'Same algebra: a person walking on a moving escalator has speed (person ± escalator). "Takes 60 steps going up a moving escalator and 90 going down" type questions use the identical downstream/upstream model.',
     ],
   ]),
-  explanationMd: `# Boats & Streams
+  explanationMd: `# Boats and Streams
+
+![Boats and Streams Diagram](qa-boats-streams.webp)
+
+### Reading the board
+- **Card 1 — Downstream**: current helps: speed = boat + stream
+- **Card 2 — Upstream**: current resists: speed = boat − stream
+- **Card 3 — Recover both**: boat = (down + up)/2 and stream = (down − up)/2
+- **Exam trap (bottom strip)**: the round-trip average is always LESS than the still-water speed — use the harmonic form.
 
 ### Two speeds, two formulas
 The current either helps or hinders:

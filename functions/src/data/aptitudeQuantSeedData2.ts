@@ -19,7 +19,7 @@ const qaEquations = topic({
   title: 'Linear & Quadratic Equations',
   moduleNumber: 5,
   moduleName: 'Module 5: Algebra & Progressions',
-  order: 27,
+  order: 31,
   difficulty: 'core',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-eq-01', 'q-qa-eq-02', 'q-qa-linear-quadratic-equations-apply'],
@@ -139,7 +139,7 @@ const qaProgressions = topic({
   title: 'Progressions: AP, GP & HP',
   moduleNumber: 5,
   moduleName: 'Module 5: Algebra & Progressions',
-  order: 26,
+  order: 30,
   difficulty: 'core',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-prog-01', 'q-qa-prog-02', 'q-qa-progressions-apply'],
@@ -261,7 +261,7 @@ const qaPnC = topic({
   title: 'Permutations & Combinations',
   moduleNumber: 4,
   moduleName: 'Module 4: Clocks, Calendars & Counting',
-  order: 24,
+  order: 28,
   difficulty: 'advanced',
   examFrequency: 'high',
   audience: ['pg', 'tech'],
@@ -390,7 +390,7 @@ const qaProbability = topic({
   title: 'Probability',
   moduleNumber: 4,
   moduleName: 'Module 4: Clocks, Calendars & Counting',
-  order: 25,
+  order: 29,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-prob-01', 'q-qa-prob-02', 'q-qa-probability-apply'],
@@ -520,7 +520,7 @@ const qaMensuration = topic({
   title: 'Mensuration: Area, Perimeter & Volume',
   moduleNumber: 6,
   moduleName: 'Module 6: Geometry & Mensuration',
-  order: 29,
+  order: 33,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-men-01', 'q-qa-men-02', 'q-qa-mensuration-apply'],
@@ -644,7 +644,7 @@ const qaGeometry = topic({
   title: 'Geometry, Coordinate Geometry & Heights-Distances',
   moduleNumber: 6,
   moduleName: 'Module 6: Geometry & Mensuration',
-  order: 28,
+  order: 32,
   difficulty: 'advanced',
   examFrequency: 'moderate',
   audience: ['pg', 'tech'],
@@ -766,13 +766,13 @@ Two angles from two points on the same line: write h = d1 tan θ1 and h = d2 tan
 const qaClocks = topic({
   id: 'qa-clocks',
   subjectId: S,
-  title: 'Clocks',
+  title: 'Problems on Clocks',
   moduleNumber: 4,
   moduleName: 'Module 4: Clocks, Calendars & Counting',
-  order: 22,
+  order: 26,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-clk-01', 'q-qa-clk-02', 'q-qa-clocks-apply'],
+  featuredQuestionIds: ['q-qa-clk-01', 'q-qa-clk-02', 'q-qa-clk-04'],
   subtopicDetails: subs('qa-clocks', [
     [
       'Speeds of the hands',
@@ -799,7 +799,15 @@ const qaClocks = topic({
       'Mirror image time = 11:60 − given time (or 23:60). Actual 4:20 appears as 7:40 in a mirror. Water-image (upside down) is 18:30 − given time.',
     ],
   ]),
-  explanationMd: `# Clocks
+  explanationMd: `# Problems on Clocks
+
+![Problems on Clocks Diagram](qa-clocks.webp)
+
+### Reading the board
+- **Card 1 — Hand speeds**: hour hand 0.5°/min; minute hand 6°/min
+- **Card 2 — Angle formula**: θ = |30H − 5.5M| for H hours and M minutes
+- **Card 3 — Coincidence**: the minute hand gains 360° at 5.5°/min → they meet every 65 5/11 minutes
+- **Exam trap (bottom strip)**: the minute hand GAINS 5.5° per minute — think in gains, not raw speeds.
 
 ### It is relative speed on a circle
 The minute hand moves at 6°/min, the hour hand at 0.5°/min, so the minute hand gains **5.5° per minute**. Every clock puzzle is "how long until the gap between the hands equals some angle", which is gap ÷ 5.5.
@@ -890,13 +898,13 @@ Mirror: subtract from 11:60 (if the given time is under 11:00) or 23:60. Water i
 const qaCalendars = topic({
   id: 'qa-calendars',
   subjectId: S,
-  title: 'Calendars',
+  title: 'Problems on Calendars',
   moduleNumber: 4,
   moduleName: 'Module 4: Clocks, Calendars & Counting',
-  order: 23,
+  order: 27,
   difficulty: 'core',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-cal-01', 'q-qa-cal-02', 'q-qa-calendars-apply'],
+  featuredQuestionIds: ['q-qa-cal-01', 'q-qa-cal-02', 'q-qa-cal-04'],
   subtopicDetails: subs('qa-calendars', [
     [
       'Odd days',
@@ -923,7 +931,15 @@ const qaCalendars = topic({
       'A year repeats its calendar when the cumulative odd days since it return to 0. Ordinary years usually repeat after 6 or 11 years; leap years after 28. Dates that fall on the same weekday within a year: 1 Jan & 1 Oct (ordinary), 1 Feb & 1 Mar (ordinary), 4/4, 6/6, 8/8, 10/10, 12/12 always.',
     ],
   ]),
-  explanationMd: `# Calendars
+  explanationMd: `# Problems on Calendars
+
+![Problems on Calendars Diagram](qa-calendars.webp)
+
+### Reading the board
+- **Card 1 — Odd days**: days beyond complete weeks; the day shifts by the odd-day count
+- **Card 2 — Leap rule**: divisible by 4, except centuries, except 400-divisible centuries
+- **Card 3 — Month codes**: fixed month codes plus year code give any date’s weekday
+- **Exam trap (bottom strip)**: century years are leap ONLY when divisible by 400 (1900 no, 2000 yes).
 
 ### The idea: count leftover days
 Weekdays repeat every 7 days, so all that matters about a stretch of time is its remainder mod 7 — the **odd days**. An ordinary year has 1 odd day, a leap year 2. That single fact answers "if 15 August 2023 was a Tuesday, what day was 15 August 2024?" → 2024 is a leap year and 29 Feb lies between the dates, so +2 → Thursday.
@@ -1016,7 +1032,7 @@ const qaDI = topic({
   title: 'Data Interpretation: Tables, Bar, Line, Pie & Caselets',
   moduleNumber: 7,
   moduleName: 'Module 7: Data Interpretation',
-  order: 30,
+  order: 34,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply'],

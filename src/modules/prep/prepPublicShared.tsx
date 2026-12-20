@@ -71,19 +71,31 @@ import prepPromotionMix from '../../assets/prep-images/promotion-mix.webp';
 import prepQaAges from '../../assets/prep-images/qa-ages.webp';
 import prepQaApproximation from '../../assets/prep-images/qa-approximation.webp';
 import prepQaAverages from '../../assets/prep-images/qa-averages.webp';
+import prepQaBoatsStreams from '../../assets/prep-images/qa-boats-streams.webp';
+import prepQaCalendars from '../../assets/prep-images/qa-calendars.webp';
+import prepQaClocks from '../../assets/prep-images/qa-clocks.webp';
+import prepQaCompoundInterest from '../../assets/prep-images/qa-compound-interest.webp';
 import prepQaDiscount from '../../assets/prep-images/qa-discount.webp';
 import prepQaDivisibilityRules from '../../assets/prep-images/qa-divisibility-rules.webp';
 import prepQaFractionsDecimals from '../../assets/prep-images/qa-fractions-decimals.webp';
 import prepQaHcfLcm from '../../assets/prep-images/qa-hcf-lcm.webp';
 import prepQaLogarithms from '../../assets/prep-images/qa-logarithms.webp';
+import prepQaMixturesAlligation from '../../assets/prep-images/qa-mixtures-alligation.webp';
 import prepQaNumberSystem from '../../assets/prep-images/qa-number-system.webp';
 import prepQaPartnership from '../../assets/prep-images/qa-partnership.webp';
 import prepQaPercentages from '../../assets/prep-images/qa-percentages.webp';
+import prepQaPipesCisterns from '../../assets/prep-images/qa-pipes-cisterns.webp';
 import prepQaProfitLossDiscount from '../../assets/prep-images/qa-profit-loss-discount.webp';
+import prepQaRacesGames from '../../assets/prep-images/qa-races-games.webp';
 import prepQaRatioProportionPartnership from '../../assets/prep-images/qa-ratio-proportion-partnership.webp';
 import prepQaRoots from '../../assets/prep-images/qa-roots.webp';
+import prepQaSimpleCompoundInterest from '../../assets/prep-images/qa-simple-compound-interest.webp';
 import prepQaSimplification from '../../assets/prep-images/qa-simplification.webp';
+import prepQaSpeedTimeDistance from '../../assets/prep-images/qa-speed-time-distance.webp';
 import prepQaSurdsIndicesLogs from '../../assets/prep-images/qa-surds-indices-logs.webp';
+import prepQaTimeWork from '../../assets/prep-images/qa-time-work.webp';
+import prepQaTrains from '../../assets/prep-images/qa-trains.webp';
+import prepQaWorkWages from '../../assets/prep-images/qa-work-wages.webp';
 import prepQualityTqm from '../../assets/prep-images/quality-tqm.webp';
 import prepRatioAnalysis from '../../assets/prep-images/ratio-analysis.webp';
 import prepResidentialStatus from '../../assets/prep-images/residential-status.webp';
@@ -158,19 +170,31 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'qa-ages.webp': prepQaAges,
   'qa-approximation.webp': prepQaApproximation,
   'qa-averages.webp': prepQaAverages,
+  'qa-boats-streams.webp': prepQaBoatsStreams,
+  'qa-calendars.webp': prepQaCalendars,
+  'qa-clocks.webp': prepQaClocks,
+  'qa-compound-interest.webp': prepQaCompoundInterest,
   'qa-discount.webp': prepQaDiscount,
   'qa-divisibility-rules.webp': prepQaDivisibilityRules,
   'qa-fractions-decimals.webp': prepQaFractionsDecimals,
   'qa-hcf-lcm.webp': prepQaHcfLcm,
   'qa-logarithms.webp': prepQaLogarithms,
+  'qa-mixtures-alligation.webp': prepQaMixturesAlligation,
   'qa-number-system.webp': prepQaNumberSystem,
   'qa-partnership.webp': prepQaPartnership,
   'qa-percentages.webp': prepQaPercentages,
+  'qa-pipes-cisterns.webp': prepQaPipesCisterns,
   'qa-profit-loss-discount.webp': prepQaProfitLossDiscount,
+  'qa-races-games.webp': prepQaRacesGames,
   'qa-ratio-proportion-partnership.webp': prepQaRatioProportionPartnership,
   'qa-roots.webp': prepQaRoots,
+  'qa-simple-compound-interest.webp': prepQaSimpleCompoundInterest,
   'qa-simplification.webp': prepQaSimplification,
+  'qa-speed-time-distance.webp': prepQaSpeedTimeDistance,
   'qa-surds-indices-logs.webp': prepQaSurdsIndicesLogs,
+  'qa-time-work.webp': prepQaTimeWork,
+  'qa-trains.webp': prepQaTrains,
+  'qa-work-wages.webp': prepQaWorkWages,
   'quality-tqm.webp': prepQualityTqm,
   'ratio-analysis.webp': prepRatioAnalysis,
   'residential-status.webp': prepResidentialStatus,
