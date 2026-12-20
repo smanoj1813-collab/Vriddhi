@@ -12,15 +12,14 @@ import { QA_SUBJECT_ID as S, mcq, subs, topic } from './aptitudeShared'
 // MODULE 4 — ALGEBRA & PROGRESSIONS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M4 = 'Module 4: Algebra & Progressions'
 
 const qaEquations = topic({
   id: 'qa-linear-quadratic-equations',
   subjectId: S,
   title: 'Linear & Quadratic Equations',
-  moduleNumber: 4,
-  moduleName: M4,
-  order: 16,
+  moduleNumber: 5,
+  moduleName: 'Module 5: Algebra & Progressions',
+  order: 27,
   difficulty: 'core',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-eq-01', 'q-qa-eq-02', 'q-qa-linear-quadratic-equations-apply'],
@@ -138,9 +137,9 @@ const qaProgressions = topic({
   id: 'qa-progressions',
   subjectId: S,
   title: 'Progressions: AP, GP & HP',
-  moduleNumber: 4,
-  moduleName: M4,
-  order: 17,
+  moduleNumber: 5,
+  moduleName: 'Module 5: Algebra & Progressions',
+  order: 26,
   difficulty: 'core',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-prog-01', 'q-qa-prog-02', 'q-qa-progressions-apply'],
@@ -255,15 +254,14 @@ AM ≥ GM ≥ HM for positive numbers, with equality only when the numbers are e
 // MODULE 5 — COUNTING & PROBABILITY
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M5 = 'Module 5: Counting & Probability'
 
 const qaPnC = topic({
   id: 'qa-permutations-combinations',
   subjectId: S,
   title: 'Permutations & Combinations',
-  moduleNumber: 5,
-  moduleName: M5,
-  order: 18,
+  moduleNumber: 4,
+  moduleName: 'Module 4: Clocks, Calendars & Counting',
+  order: 24,
   difficulty: 'advanced',
   examFrequency: 'high',
   audience: ['pg', 'tech'],
@@ -390,9 +388,9 @@ const qaProbability = topic({
   id: 'qa-probability',
   subjectId: S,
   title: 'Probability',
-  moduleNumber: 5,
-  moduleName: M5,
-  order: 19,
+  moduleNumber: 4,
+  moduleName: 'Module 4: Clocks, Calendars & Counting',
+  order: 25,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-prob-01', 'q-qa-prob-02', 'q-qa-probability-apply'],
@@ -515,15 +513,14 @@ Drawing two balls *with* replacement keeps the denominator fixed; *without* repl
 // MODULE 6 — GEOMETRY, MENSURATION, CLOCKS & DATA
 // ─────────────────────────────────────────────────────────────────────────────
 
-const M6 = 'Module 6: Geometry, Mensuration & Data Interpretation'
 
 const qaMensuration = topic({
   id: 'qa-mensuration',
   subjectId: S,
   title: 'Mensuration: Area, Perimeter & Volume',
   moduleNumber: 6,
-  moduleName: M6,
-  order: 20,
+  moduleName: 'Module 6: Geometry & Mensuration',
+  order: 29,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-men-01', 'q-qa-men-02', 'q-qa-mensuration-apply'],
@@ -646,8 +643,8 @@ const qaGeometry = topic({
   subjectId: S,
   title: 'Geometry, Coordinate Geometry & Heights-Distances',
   moduleNumber: 6,
-  moduleName: M6,
-  order: 21,
+  moduleName: 'Module 6: Geometry & Mensuration',
+  order: 28,
   difficulty: 'advanced',
   examFrequency: 'moderate',
   audience: ['pg', 'tech'],
@@ -770,8 +767,8 @@ const qaClocks = topic({
   id: 'qa-clocks',
   subjectId: S,
   title: 'Clocks',
-  moduleNumber: 6,
-  moduleName: M6,
+  moduleNumber: 4,
+  moduleName: 'Module 4: Clocks, Calendars & Counting',
   order: 22,
   difficulty: 'core',
   examFrequency: 'high',
@@ -894,8 +891,8 @@ const qaCalendars = topic({
   id: 'qa-calendars',
   subjectId: S,
   title: 'Calendars',
-  moduleNumber: 6,
-  moduleName: M6,
+  moduleNumber: 4,
+  moduleName: 'Module 4: Clocks, Calendars & Counting',
   order: 23,
   difficulty: 'core',
   examFrequency: 'high',
@@ -1017,9 +1014,9 @@ const qaDI = topic({
   id: 'qa-data-interpretation',
   subjectId: S,
   title: 'Data Interpretation: Tables, Bar, Line, Pie & Caselets',
-  moduleNumber: 6,
-  moduleName: M6,
-  order: 24,
+  moduleNumber: 7,
+  moduleName: 'Module 7: Data Interpretation',
+  order: 30,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply'],

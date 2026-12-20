@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "blood-relations",
+    "title": "Blood relations",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-blood-relations",
+    "icons": [
+      "users",
+      "git-branch"
+    ],
+    "banner": [
+      "A says: “B is my mother’s only son.”",
+      "How is B related to A?",
+      "Draw a family tree — never solve from the sentence alone"
+    ],
+    "layout": "flow",
+    "nodes": [
+      [
+        "Spot the speaker",
+        "user",
+        "Mark who talks",
+        "Relations are from that person’s view"
+      ],
+      [
+        "Draw the tree",
+        "git-fork",
+        "Generations go down",
+        "One letter per person; only stated links"
+      ],
+      [
+        "Solve backwards",
+        "route",
+        "Begin at the asked pair",
+        "Walk the links; ignore other relatives"
+      ]
+    ],
+    "example": [
+      "“B is my mother’s only son” — who is B to A?",
+      "A’s mother’s son is A’s brother … but “only” is tricky.",
+      "B is A’s brother (or A himself)",
+      "If A is the only son, B and A are the same person."
+    ]
+  },
+  {
+    "slug": "syllogisms",
+    "title": "Syllogisms",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-syllogisms",
+    "icons": [
+      "shapes",
+      "check"
+    ],
+    "banner": [
+      "All cats are animals. Some animals are pets.",
+      "Must “some cats are pets” follow?",
+      "Draw the Venn — and test the worst case first"
+    ],
+    "layout": "flow",
+    "nodes": [
+      [
+        "Draw the Venn",
+        "shapes",
+        "One circle per term",
+        "“All A are B”: A sits fully inside B"
+      ],
+      [
+        "Test worst case",
+        "search",
+        "Slide circles apart",
+        "Keep only stated overlaps, nothing more"
+      ],
+      [
+        "Mark definite",
+        "check",
+        "Definite beats possible",
+        "One counter-example kills a conclusion"
+      ]
+    ],
+    "example": [
+      "Does “some cats are pets” follow?",
+      "The pet circle can sit entirely outside cats.",
+      "No — it is not definite",
+      "“Some A are B” never forces a cat–pet overlap."
+    ]
+  },
+  {
+    "slug": "para-jumbles",
+    "title": "Para jumbles",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-para-jumbles",
+    "icons": [
+      "shuffle",
+      "list-ordered"
+    ],
+    "banner": [
+      "Four sentences are shuffled. One order is correct.",
+      "How do you rebuild the paragraph?",
+      "Lock the pairs first — the order follows the links"
+    ],
+    "layout": "flow",
+    "nodes": [
+      [
+        "Find the opener",
+        "search",
+        "No naked pronouns",
+        "No “this”, “they”, “the” pointing back"
+      ],
+      [
+        "Lock the pairs",
+        "link",
+        "Pronoun → antecedent",
+        "Connectors fix which sentence follows"
+      ],
+      [
+        "Read the flow",
+        "book-open",
+        "The story must progress",
+        "Read the final order aloud"
+      ]
+    ],
+    "example": [
+      "A sentence begins with “This policy failed…”",
+      "“This policy” needs the policy named earlier.",
+      "It cannot be the opener",
+      "Eliminate every option that starts there."
+    ]
+  }
+]

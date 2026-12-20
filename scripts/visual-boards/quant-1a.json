@@ -1,0 +1,482 @@
+[
+  {
+    "slug": "number-system",
+    "title": "Number System",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-number-system",
+    "icons": ["hash", "binary"],
+    "banner": [
+      "N = 2³ × 3² × 5 and a towering power 3⁴⁷.",
+      "How many factors? What unit digit?",
+      "Three tools: factors, cycles, remainders"
+    ],
+    "cards": [
+      ["Factor count", "(p+1)(q+1)(r+1)", "One plus each prime power", "hash"],
+      ["Cyclicity", "3: 3,9,7,1", "2,3,7,8 cycle 4 · 4,9 cycle 2", "repeat"],
+      ["Division rule", "D = d×q + r", "Remainder 0 ≤ r < divisor", "divide"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "360 = 2³×3²×5 → 24 factors",
+      "3⁴⁷: 47 mod 4 = 3 → unit 7",
+      "96 = 13 × 7 + 5"
+    ],
+    "example": [
+      "Count the factors of 360.",
+      "360 = 2³ × 3² × 5 — one plus each exponent.",
+      "24 factors",
+      "3⁴⁷ unit digit: 47 mod 4 = 3 → 7 (0 remainder = last slot)"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "lcm-hcf",
+    "title": "LCM and HCF",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-hcf-lcm",
+    "icons": ["layers", "timer"],
+    "banner": [
+      "Two numbers 24 and 36; bells toll every 12 s and 18 s.",
+      "HCF? LCM? When do bells meet?",
+      "Factorise, or use the product rule"
+    ],
+    "cards": [
+      ["Prime powers", "2²×3 · 2²×3²", "Lowest powers give HCF", "layers"],
+      ["Product rule", "LCM×HCF = a×b", "Two numbers only", "x"],
+      ["Bells & tiles", "LCM(12,18)=36", "“Again” = LCM · “size” = HCF", "timer"]
+    ],
+    "operators": ["×", "="],
+    "definitions": [
+      "HCF 12 · LCM 72",
+      "24 × 36 = 864 = 72 × 12",
+      "Bells toll together after 36 s"
+    ],
+    "example": [
+      "One number is 24; LCM 48, HCF 8.",
+      "Other = LCM × HCF ÷ known = 48 × 8 ÷ 24.",
+      "The other number is 16",
+      "The product rule works for two numbers only — never three."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "divisibility-rules",
+    "title": "Divisibility Rules",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-divisibility-rules",
+    "icons": ["square-stack", "check"],
+    "banner": [
+      "Options first — no long division needed.",
+      "Is 295482 divisible by 11?",
+      "Last digit, digit sum, or the 11 rule"
+    ],
+    "cards": [
+      ["Last digits", "2/5/10 · 4 · 8", "Last 1, 2 or 3 digits", "square-stack"],
+      ["Digit sums", "3 & 9 & 6", "Digit sum ÷ 3 or 9", "sigma"],
+      ["Special rules", "7 · 11 · 13", "11: odd places − even", "crosshair"]
+    ],
+    "operators": ["vs", "→"],
+    "definitions": [
+      "Last 3 digits decide 8",
+      "4+7+4+2+1 = 18, and 18 ÷ 9 ✓",
+      "(2+4+9) − (8+5+2) = 0 ✓"
+    ],
+    "example": [
+      "Least to add to 8346 for ÷8.",
+      "346 = 8 × 43 + 2 → remainder 2.",
+      "Add 6 → 8352 = 8 × 1044",
+      "A two-part rule needs both parts: 6 = 2-rule AND 3-rule."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "simplification",
+    "title": "Simplification",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-simplification",
+    "icons": ["list-ordered", "check"],
+    "banner": [
+      "A tangle of brackets, powers and fractions.",
+      "8 + 6 ÷ 3 × 2 = ?",
+      "BODMAS ladder, then verify the digit sum"
+    ],
+    "cards": [
+      ["BODMAS", "÷× then +−", "Tiers in order, left to right", "list-ordered"],
+      ["Bracket signs", "−(a−b) = b−a", "Innermost bracket first", "crosshair"],
+      ["Digit-sum check", "288 → 18 ÷ 9", "Verify in five seconds", "check"]
+    ],
+    "operators": ["→", "="],
+    "definitions": [
+      "6÷3 = 2 · 2×2 = 4 · 8+4 = 12",
+      "Minus flips every sign inside",
+      "2+8+8 = 18, divisible by 9 ✓"
+    ],
+    "example": [
+      "Compute 8 + 6 ÷ 3 × 2.",
+      "Division first: 6 ÷ 3 = 2, then × 2 = 4.",
+      "8 + 4 = 12",
+      "× and ÷ share one tier — left to right, never × first."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "approximation",
+    "title": "Approximation",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-approximation",
+    "icons": ["gauge", "target"],
+    "banner": [
+      "Options wide apart, no calculator in sight.",
+      "49.8 × 5.03 / 2.51 ≈ ?",
+      "Round once, compensate, match the option"
+    ],
+    "cards": [
+      ["Round once", "50 × 5", "One rounding per quantity", "gauge"],
+      ["Compensate", "20 × 8", "One up, one down", "sliders"],
+      ["Match option", "nearest wins", "Refine only if clustered", "target"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "50 × 5 / 2.5 = 100",
+      "19.8×6.2 ≈ 20×6 + 2.8",
+      "Options >5% apart: mark it"
+    ],
+    "example": [
+      "Estimate 49.8 × 5.03 / 2.51.",
+      "50 × 5 / 2.5 = 100 with opposite rounding.",
+      "≈ 99.8 → 100",
+      "Never round twice, and never everything in one direction."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "surds-indices",
+    "title": "Surds and Indices",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-surds-indices-logs",
+    "icons": ["sigma", "square-radical"],
+    "banner": [
+      "Powers multiply, surds nest, options hide the answer.",
+      "2⁵ × 2³ ÷ 2⁶ = ?",
+      "Equalise bases, then let the exponents work"
+    ],
+    "cards": [
+      ["Index laws", "aᵐ×aⁿ=aᵐ⁺ⁿ", "Add, subtract, multiply", "sigma"],
+      ["Rationalise", "× conjugate", "(√a+√b)(√a−√b) = a−b", "square-radical"],
+      ["Compare surds", "equalise powers", "Raise both to the LCM power", "scale"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "2^(5+3−6) = 2² = 4",
+      "1/(√3+1) = (√3−1)/2",
+      "√18 × √50 = √900 = 30"
+    ],
+    "example": [
+      "Simplify 2⁵ × 2³ ÷ 2⁶.",
+      "Add exponents: 5 + 3 − 6 = 2.",
+      "2² = 4",
+      "(a+b)ⁿ ≠ aⁿ + bⁿ — never split the power."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "fractions-decimals",
+    "title": "Fractions and Decimals",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-fractions-decimals",
+    "icons": ["percent", "repeat"],
+    "banner": [
+      "Three numbers stare back: 5/8, 7/12 and 0.58.",
+      "Which one is the largest?",
+      "Cross-multiply, or convert to percentages"
+    ],
+    "cards": [
+      ["Cross-multiply", "5×12 > 7×8", "60 > 56 → 5/8 is bigger", "x"],
+      ["Recurring → fraction", "0.4166… = 5/12", "9s for repeats, 0s after", "repeat"],
+      ["Use percentages", "1/8 = 12.5%", "Compare in one glance", "percent"]
+    ],
+    "operators": ["vs", "="],
+    "definitions": [
+      "5/8 = 0.625 > 0.583",
+      "(416 − 41)/900 = 5/12",
+      "1/6 = 16.66% · 1/3 = 33.3%"
+    ],
+    "example": [
+      "Compare 5/8, 7/12 and 0.58.",
+      "5/8 = 0.625; 7/12 ≈ 0.583.",
+      "5/8 is the largest",
+      "“Half of the remainder” is not “half of the whole”."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "roots",
+    "title": "Square Roots and Cube Roots",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-roots",
+    "icons": ["square-radical", "boxes"],
+    "banner": [
+      "A perfect square, a perfect cube and a decimal root.",
+      "√1764 = ?   ∛39304 = ?",
+      "Factorise, halve exponents, read end digits"
+    ],
+    "cards": [
+      ["Factorise", "2²×3²×7²", "Halve each exponent", "square-radical"],
+      ["Long division", "digit pairs", "Bring down two at a time", "unfold-vertical"],
+      ["Cube by digits", "ends 3 → 7", "Then bound the magnitude", "boxes"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "√1764 = 2×3×7 = 42",
+      "44² = 1936 < 2000 < 2025",
+      "34³ = 39304 (root ends 4)"
+    ],
+    "example": [
+      "Find ∛39304.",
+      "Ends 4 → root ends 4; 30³…40³ brackets it.",
+      "34 (because 34³ = 39304)",
+      "√0.0009 = 0.03 — halve the decimal places."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "percentages",
+    "title": "Percentages",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-percentages",
+    "icons": ["percent", "trending-up"],
+    "banner": [
+      "Price up 20%, consumption down 20%.",
+      "What happens to the expenditure?",
+      "Multiply the factors — never add the percents"
+    ],
+    "cards": [
+      ["Fraction table", "1/8 = 12.5%", "Know 1/2 … 1/12 cold", "percent"],
+      ["Successive", "a+b+ab/100", "Signs included", "repeat"],
+      ["Base change", "125 vs 100", "25% more → 20% less", "scale"]
+    ],
+    "operators": ["+", "→"],
+    "definitions": [
+      "1/3 = 33.33% · 1/6 = 16.66%",
+      "+20 then −20 = −4%",
+      "A = 125, B = 100 → B is 20% less"
+    ],
+    "example": [
+      "Price +20%, use −20% — expenditure?",
+      "Multiplying factors 1.2 × 0.8 = 0.96.",
+      "Expenditure falls by 4%",
+      "Population 20000 grows 10%/yr → 24200 after two years."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "ratio-proportion",
+    "title": "Ratio and Proportion",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-ratio-proportion-partnership",
+    "icons": ["ratio", "scale"],
+    "banner": [
+      "Shares, mixtures and ages all speak in ratios.",
+      "A : B = 2 : 3 and B : C = 4 : 5.",
+      "Equalise the middle term first"
+    ],
+    "cards": [
+      ["k-method", "a:b = ak:bk", "Turn parts into numbers", "ratio"],
+      ["Mean proportional", "√(ab)", "b² = ac when continued", "square-radical"],
+      ["Componendo-dividendo", "a/b = c/d", "(a+b)/(a−b) = (c+d)/(c−d)", "scale"]
+    ],
+    "operators": ["×", "="],
+    "definitions": [
+      "1200 in 3 : 5 → 450 : 750",
+      "Mean of 4 and 9 is 6",
+      "2:3 & 4:5 → 8 : 12 : 15"
+    ],
+    "example": [
+      "Find A : C from 2 : 3 and 4 : 5.",
+      "Equalise B to 12: 8 : 12 : 15.",
+      "A : C = 8 : 15",
+      "Units must match before you compare any two ratios."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "partnership",
+    "title": "Partnership",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-partnership",
+    "icons": ["wallet", "calculator"],
+    "banner": [
+      "Two capitals, two durations, one profit to split.",
+      "A: ₹6000 × 9 months vs B: ₹9000 × 6.",
+      "Compare money-months, not raw capitals"
+    ],
+    "cards": [
+      ["Simple", "share = capital", "Same duration for all", "wallet"],
+      ["Money-months", "capital × months", "The compound-partner rule", "calculator"],
+      ["Changing capital", "Σ cap × months", "Split the year into blocks", "shuffle"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "₹50000 : ₹30000 = 5 : 3",
+      "54000 : 54000 = 1 : 1",
+      "10000×4 + 16000×8 = 168000"
+    ],
+    "example": [
+      "Profit ₹18000: 6000×9 vs 9000×6.",
+      "Money-months 54000 : 54000 = 1 : 1.",
+      "Each partner gets ₹9000",
+      "Never compare capitals when the durations differ."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "averages",
+    "title": "Averages",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-averages",
+    "icons": ["sigma", "scale"],
+    "banner": [
+      "Ten innings at 40, then a blazing score of 90.",
+      "What happens to the average?",
+      "Convert to sums first — always"
+    ],
+    "cards": [
+      ["Sum = avg × n", "S = A × n", "Every average is a sum", "sigma"],
+      ["Replacement", "(new−old)/n", "One line for add or remove", "shuffle"],
+      ["Weighted", "Σwx / Σw", "Group sizes included", "scale"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "40×10 = 400 · 400+90 = 490",
+      "490 / 11 = 44.55",
+      "(300+800)/30 = 36.67"
+    ],
+    "example": [
+      "Batsman: 40 average, then 90.",
+      "Total 400 + 90 = 490 runs over 11 innings.",
+      "New average = 44.55",
+      "Equal-distance speed = 2uv/(u+v), not (u+v)/2."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "problems-on-ages",
+    "title": "Problems on Ages",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-ages",
+    "icons": ["users", "clock"],
+    "banner": [
+      "Father and son; the ratio drifts as time passes.",
+      "Father is 3× the son; in 12 years 2×.",
+      "Difference constant — frame the timeline"
+    ],
+    "cards": [
+      ["Constant difference", "f − s fixed", "Time never changes it", "unfold-horizontal"],
+      ["Ratio shift", "(ak+t):(bk+t)", "t lands inside each part", "ratio"],
+      ["Timeline frame", "t years ago/after", "Move BOTH ages together", "clock"]
+    ],
+    "operators": ["vs", "→"],
+    "definitions": [
+      "36 and 12 → gap 24 forever",
+      "(3s+12) = 2(s+12) → s = 12",
+      "4 yrs ago: 14 = 7 × 2 ✓"
+    ],
+    "example": [
+      "Father 3× son; after 12 years 2×.",
+      "3s + 12 = 2(s + 12).",
+      "Son is 12 (father 36)",
+      "Time moves both ages — never only one."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "profit-and-loss",
+    "title": "Profit and Loss",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-profit-loss-discount",
+    "icons": ["trending-up", "alert-triangle"],
+    "banner": [
+      "CP ₹400, SP ₹460 — and a dealer with false weights.",
+      "What is the profit percent?",
+      "Anchor every percent on the cost price"
+    ],
+    "cards": [
+      ["Profit on CP", "(SP−CP)/CP", "Never on the selling price", "trending-up"],
+      ["Same-SP trap", "(x/10)² %", "Equal ±x% always loses", "alert-triangle"],
+      ["False weights", "err/(true−err)", "900 g “kg” → 11.11%", "scale"]
+    ],
+    "operators": ["vs", "="],
+    "definitions": [
+      "60 / 400 = 15% profit",
+      "+10 & −10 at same SP = −1%",
+      "100 / 900 = 11.11% gain"
+    ],
+    "example": [
+      "CP ₹400 sold at ₹460.",
+      "Profit 60 on a CP of 400.",
+      "15% profit",
+      "Discount is on MP; profit is on CP — never swap anchors."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "discount",
+    "title": "Discount",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-discount",
+    "icons": ["tag", "link"],
+    "banner": [
+      "A tag price, two discounts and a profit target.",
+      "MP ₹2500 at 20% then 10% off.",
+      "Combine the discounts first"
+    ],
+    "cards": [
+      ["The link", "SP = MP(1−d)", "Every question starts here", "link"],
+      ["Combine", "a+b−ab/100", "20 + 10 → 28, not 30", "repeat"],
+      ["The anchor", "CP→MP→SP", "Discount on MP, profit on CP", "crosshair"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": [
+      "2500 × 0.72 = 1800",
+      "20+10−2 = 28% single discount",
+      "CP 1200 → MP 1725 at 20% off"
+    ],
+    "example": [
+      "MP ₹2500 with 20% + 10% off.",
+      "Single discount 28% → 2500 × 0.72.",
+      "SP = ₹1800",
+      "Successive 10% + 10% = 19% off, never 20%."
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "logarithms",
+    "title": "Logarithms",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-logarithms",
+    "icons": ["sigma", "hash"],
+    "banner": [
+      "Two giants: 2⁵⁰ and 3³² — and a digit count.",
+      "How many digits are in 2⁵⁰?",
+      "Log laws, then floor(log N) + 1"
+    ],
+    "cards": [
+      ["Log laws", "log a + log b", "Products add; powers drop", "sigma"],
+      ["Digit count", "floor(log)+1", "Characteristic = digits − 1", "hash"],
+      ["Change of base", "log b / log a", "Rebuild from log 2, log 3", "shuffle"]
+    ],
+    "operators": ["+", "→"],
+    "definitions": [
+      "log 12 = 2 log2 + log3",
+      "50×0.301 = 15.05 → 16 digits",
+      "log₂8 = log8 / log2 = 3"
+    ],
+    "example": [
+      "Count the digits in 2⁵⁰.",
+      "50 × log 2 = 50 × 0.301 = 15.05.",
+      "16 digits",
+      "Log arguments must be positive — reject x ≤ 0 roots."
+    ],
+    "layout": "cards"
+  }
+]

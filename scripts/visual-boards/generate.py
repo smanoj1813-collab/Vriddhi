@@ -64,7 +64,7 @@ for idx, board in enumerate(boards, 1):
         limit = (
             limit
             or {
-                94: 976,
+                94: 830,
                 78: 350,
                 195: 1010,
                 260: 1020,
@@ -110,17 +110,18 @@ for idx, board in enumerate(boards, 1):
     txt(800, 94, board["title"], 68)
     txt(1400, 78, board.get("subject", "FINANCIAL ACCOUNTING"), 21, g)
     path("M535 115 Q805 105 1060 115", g, w=5)
-    path(
-        "M72 149 H1528 Q1550 149 1550 175 V329 Q1550 352 1528 352 H814 L780 385 L781 352 H72 Q49 352 49 329 V175 Q49 149 72 149Z",
-        n,
-        n,
-    )
-    icon(197, 244, board["icons"][0], 135, m)
-    icon(1400, 243, board["icons"][1], 135, gold)
-    txt(800, 195, banner[0], 26, m, w=400)
-    txt(800, 260, banner[1], 48, white)
-    txt(800, 322, banner[2], 42, gold)
     layout = board["layout"]
+    if layout != "sketch":
+        path(
+            "M72 149 H1528 Q1550 149 1550 175 V329 Q1550 352 1528 352 H814 L780 385 L781 352 H72 Q49 352 49 329 V175 Q49 149 72 149Z",
+            n,
+            n,
+        )
+        icon(197, 244, board["icons"][0], 135, m)
+        icon(1400, 243, board["icons"][1], 135, gold)
+        txt(800, 195, banner[0], 26, m, w=400)
+        txt(800, 260, banner[1], 48, white)
+        txt(800, 322, banner[2], 42, gold)
     if layout == "cards":
         for i, (h, v, d, p) in enumerate(board["cards"]):
             x = 60 + 520 * i
@@ -202,15 +203,95 @@ for idx, board in enumerate(boards, 1):
             else:
                 icon(x - 143, y - 25, "arrow-down-right", 53, g)
         path("M90 633 H1510", n, w=3)
+    elif layout == "flow":
+        # Concept pattern VR-VL-001C: clean rounded flow nodes with connectors
+        # instead of taped formula cards — for explanation topics without
+        # number-heavy formulas (reasoning, language, strategy).
+        for i, (h, p, v, d) in enumerate(board["nodes"]):
+            x = 55 + 512 * i
+            box(x, 402, 452, 272, white, 22, n)
+            box(x + 2, 404, 448, 62, [m, gold, "#ffdfd4"][i], 20)
+            box(x + 18, 424, 46, 46, g, 23)
+            txt(x + 41, 457, str(i + 1), 25, white, limit=44)
+            txt(x + 248, 447, h, 31, n, "Kalam", limit=352)
+            icon(x + 226, 533, p, 74)
+            txt(x + 226, 612, v, 27, g, limit=420)
+            txt(x + 226, 650, d, 19, n, w=400, limit=430)
+            if i < 2:
+                icon(x + 482, 538, "arrow-right", 56, g)
+    elif layout == "sketch":
+        # Concept pattern VR-VL-002: hand-drawn whiteboard study board —
+        # central question speech bubble, wobbly marker panels with pinned
+        # sticky notes, dashed arrows and doodles (idea-board aesthetic).
+        def sketch_box(x, y, w, h, fill=white, col=n, stroke=3.5):
+            global s
+            d = (
+                f"M{x-2} {y+3} Q{x+w*0.5} {y-6} {x+w+3} {y+2} "
+                f"Q{x+w+7} {y+h*0.5} {x+w-1} {y+h+3} "
+                f"Q{x+w*0.5} {y+h+8} {x-3} {y+h-2} "
+                f"Q{x-7} {y+h*0.5} {x-2} {y+3}Z"
+            )
+            s += f'<path d="{d}" fill="{fill}" stroke="{col}" stroke-width="{stroke}" stroke-linejoin="round"/>'
+
+        def dashed(d, col=g):
+            global s
+            s += f'<path d="{d}" stroke="{col}" stroke-width="3.5" stroke-dasharray="11 9" stroke-linecap="round" fill="none"/>'
+
+        # central speech bubble with the question
+        sketch_box(360, 158, 880, 162, n, n)
+        path("M762 316 L802 362 L840 316 Z", n, n)
+        txt(800, 196, banner[0], 21, m, w=400, limit=820)
+        txt(800, 246, banner[1], 33, white, limit=820)
+        txt(800, 297, banner[2], 25, gold, limit=820)
+        # pinned rule sticky, top right
+        s += '<g transform="rotate(2 1415 235)">'
+        sketch_box(1258, 168, 300, 138, gold, n)
+        s += '<circle cx="1408" cy="168" r="9" fill="#08766d"/><circle cx="1405" cy="165" r="3" fill="#ffffff"/>'
+        txt(1408, 218, "Golden rule", 26, n, "Kalam", limit=260)
+        txt(1408, 256, board["rule"], 19, n, w=400, limit=268)
+        s += "</g>"
+        # dashed arrows bubble → panels
+        dashed("M700 340 Q480 330 300 372")
+        dashed("M802 364 L802 376")
+        dashed("M905 340 Q1130 330 1310 372")
+        # three wobbly panels
+        for i, (h, p, v, d) in enumerate(board["nodes"]):
+            x = 55 + 505 * i
+            sketch_box(x, 380, 485, 272, white)
+            s += f'<circle cx="{x+42}" cy="422" r="25" fill="none" stroke="{n}" stroke-width="3.5"/>'
+            txt(x + 42, 431, str(i + 1), 26, n, "Kalam", limit=30)
+            txt(x + 272, 432, h, 29, n, "Kalam", limit=360)
+            path(f"M{x+120} 447 Q{x+272} 458 {x+424} 447", g, w=3)
+            icon(x + 272, 508, p, 60)
+            s += f'<g transform="rotate({[-1.5, 1.5, -1][i]} {x+272} 588)">'
+            sketch_box(x + 82, 552, 380, 64, [m, gold, "#ffdfd4"][i], n, 2.5)
+            s += f'<circle cx="{x+272}" cy="552" r="7" fill="{g}"/>'
+            txt(x + 272, 594, v, 22, n, "Kalam", limit=352)
+            s += "</g>"
+            txt(x + 272, 638, d, 18, n, w=400, limit=430)
+        # doodles
+        icon(120, 205, "sparkles", 58, gold)
+        icon(1508, 660, "pencil", 52, g)
+        # exam strip
+        sketch_box(55, 676, 1495, 184, "#eefaf6", n)
+        icon(140, 768, "lightbulb", 84, g)
+        txt(255, 712, "Exam trap", 28, n, "Kalam", limit=200)
+        txt(620, 742, ex[0], 27, n, "Kalam", limit=560)
+        txt(620, 790, ex[1], 21, n, w=400, limit=560)
+        dashed("M960 768 H1030")
+        path("M1022 760 L1034 768 L1022 776", g, w=3.5)
+        txt(1300, 745, ex[2], 29, g, limit=470)
+        txt(1300, 792, ex[3], 20, n, w=400, limit=470)
     else:
         raise ValueError(layout)
-    box(50, 712, 1500, 145, white, 26, g)
-    icon(115, 784, "lightbulb", 68, g)
-    txt(436, 767, ex[0], 30, n, "Kalam")
-    txt(436, 815, ex[1], 25, n, w=400)
-    path("M743 784 H822 l-18 -15 M822 784 l-18 15", g)
-    txt(1182, 774, ex[2], 36, g)
-    txt(1182, 817, ex[3], 24, n, w=400)
+    if layout != "sketch":
+        box(50, 712, 1500, 145, white, 26, g)
+        icon(115, 784, "lightbulb", 68, g)
+        txt(436, 767, ex[0], 30, n, "Kalam")
+        txt(436, 815, ex[1], 25, n, w=400)
+        path("M743 784 H822 l-18 -15 M822 784 l-18 15", g)
+        txt(1182, 774, ex[2], 36, g)
+        txt(1182, 817, ex[3], 24, n, w=400)
     svg = s + "</svg>"
     (tmp / f"{key}.svg").write_text(svg, encoding="utf8")
     (tmp / f"{key}-art.svg").write_text(

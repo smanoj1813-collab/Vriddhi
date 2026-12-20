@@ -26,7 +26,7 @@ export const QUANT_SUBJECT: PrepSubject = {
   syllabusRef: 'Placement Aptitude — TCS NQT / Infosys / Wipro / Accenture / Capgemini pattern',
   icon: 'Calculator',
   order: 101,
-  topicCount: 24,
+  topicCount: 31,
   status: 'published',
   description:
     'Numbers, percentages and commercial arithmetic, time-speed-work, algebra and progressions, counting and probability, geometry, clocks-calendars and data interpretation — every quant area that appears in campus placement papers, with formulas, shortcuts and step-by-step methods.',
@@ -41,36 +41,51 @@ const M1 = 'Module 1: Number Systems'
 const qaNumberSystem = topic({
   id: 'qa-number-system',
   subjectId: S,
-  title: 'Number System, Divisibility & Remainders',
+  title: 'Number System',
   moduleNumber: 1,
   moduleName: M1,
   order: 1,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-ns-01', 'q-qa-ns-02', 'q-qa-number-system-apply'],
+  featuredQuestionIds: ['q-qa-ns-01', 'q-qa-ns-02', 'q-qa-ns-04'],
   subtopicDetails: subs('qa-number-system', [
     [
-      'Classification of numbers',
-      'Natural (1, 2, 3, ...), whole (0 onwards), integers (negatives included), rational (p/q form, terminating or recurring decimals) and irrational (√2, π). Primes have exactly two factors; 1 is neither prime nor composite and 2 is the only even prime. Placement papers test these definitions through "which of the following is..." MCQs.',
+      'Types of numbers — natural, whole, integers, rational & irrational',
+      'Natural (1, 2, 3 ...), whole (adds 0), integers (add negatives), rational (p/q form) and irrational (root 2, pi). Primes have exactly two factors; 1 is neither prime nor composite and 2 is the only even prime.',
     ],
     [
-      'Divisibility rules 2 to 11',
-      'By 2/5/10: look at the last digit. By 4/25: last two digits. By 8/125: last three digits. By 3/9: digit sum divisible by 3/9. By 6: divisible by both 2 and 3. By 11: (sum of digits at odd places) minus (sum at even places) is 0 or a multiple of 11. By 7: double the last digit and subtract from the rest, repeat.',
+      'Place value and digit problems',
+      'Face value vs place value, digit-swap problems ("a two-digit number with digits reversed...") and the standard 10a + b algebra setup. Almost every digit problem collapses into one linear equation.',
     ],
     [
-      'Unit digit of large powers (cyclicity)',
-      'Unit digits repeat in cycles. 0, 1, 5, 6 never change. 4 and 9 have cycle 2 (4,6 / 9,1). 2, 3, 7, 8 have cycle 4. Divide the power by the cycle length; the remainder tells which position in the cycle to pick (remainder 0 means the last position).',
+      'Unit digit and cyclicity',
+      'Unit digits repeat in cycles: 0, 1, 5, 6 never change; 4 and 9 cycle 2; 2, 3, 7, 8 cycle 4. Divide the power by the cycle length; a remainder of 0 means the LAST position in the cycle.',
     ],
     [
-      'Remainders and the remainder theorem',
-      'Dividend = Divisor × Quotient + Remainder. Remainders can be multiplied and added: rem(a × b) = rem(rem a × rem b). For large powers write the base as (multiple of divisor ± 1) so that the power collapses, e.g. 7^100 mod 8: 7 = 8 − 1, so remainder = (−1)^100 = 1.',
+      'Remainders — core ideas',
+      'Dividend = Divisor x Quotient + Remainder. Remainders multiply and add: rem(a x b) = rem(rem a x rem b). When the base is (multiple +/- 1) of the divisor, big powers collapse to 1 or +/-1.',
     ],
     [
-      'Number of factors and sum of factors',
-      'Prime-factorise N = a^p × b^q × c^r. Number of factors = (p+1)(q+1)(r+1). Sum of factors = (a^(p+1) − 1)/(a − 1) × (b^(q+1) − 1)/(b − 1) × ... Perfect squares always have an odd number of factors — a favourite trick question.',
+      'Number line and operations rules',
+      'Signed-number rules: adding a negative moves left, subtracting a negative moves right, and (-) x (-) = +. Odd/even and sign checks catch most arithmetic slips before they cost marks.',
+    ],
+    [
+      'Factors and sum of factors',
+      'For N = a^p x b^q x c^r: number of factors = (p+1)(q+1)(r+1); sum of factors = product of (a^(k+1)-1)/(a-1) terms. Perfect squares have an odd number of factors — a favourite trick question.',
     ],
   ]),
-  explanationMd: `# Number System, Divisibility & Remainders
+  explanationMd: `# Number System
+
+![Number System Diagram](qa-number-system.webp)
+
+The board below packs the three power tools of the topic: **card 1 — factor count** ((p+1)(q+1)(r+1) on prime powers), **card 2 — cyclicity** (unit-digit cycles of length 2 and 4), **card 3 — the division algorithm** (Dividend = Divisor × Quotient + Remainder). The **exam trap** strip warns: 1 is neither prime nor composite, and in cyclicity a remainder of 0 means the LAST position of the cycle.
+
+### Reading the board
+- **Card 1 — Factor count**: write N in prime powers, add one to each exponent and multiply.
+- **Card 2 — Cyclicity**: divide the power by the cycle length (4 for 2, 3, 7, 8) and read the position.
+- **Card 3 — Division algorithm**: every remainder question starts from D = d × q + r.
+- **Exam trap (bottom strip)**: 1 is not prime; 2 is the only even prime; remainder 0 ≠ "first in cycle".
+
 
 ### Why it matters
 Roughly one in five quant questions in TCS NQT, Infosys and Wipro papers is a pure number-system question, and many other topics (HCF-LCM, simplification, P&C) quietly depend on it. The good news: almost every question reduces to a handful of rules you can apply in under 30 seconds.
@@ -154,36 +169,51 @@ Write the number in prime-power form and add one to each exponent. 72 = 2³ × 3
 const qaHcfLcm = topic({
   id: 'qa-hcf-lcm',
   subjectId: S,
-  title: 'HCF and LCM',
+  title: 'LCM and HCF',
   moduleNumber: 1,
   moduleName: M1,
   order: 2,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-hl-01', 'q-qa-hl-02', 'q-qa-hcf-lcm-apply'],
+  featuredQuestionIds: ['q-qa-hl-01', 'q-qa-hl-02', 'q-qa-hl-04'],
   subtopicDetails: subs('qa-hcf-lcm', [
     [
-      'HCF and LCM by prime factorisation',
-      'HCF = product of the lowest powers of common primes; LCM = product of the highest powers of all primes present. For 12 = 2² × 3 and 18 = 2 × 3²: HCF = 2 × 3 = 6, LCM = 2² × 3² = 36.',
+      'Prime factorisation method',
+      'Write each number as prime powers. HCF = product of the lowest powers; LCM = product of the highest powers. The method never fails and also exposes the product rule.',
     ],
     [
-      'Division (Euclidean) method',
-      'Divide the larger by the smaller, then the divisor by the remainder, until the remainder is 0; the last divisor is the HCF. Fast for large or awkward numbers where factorising is slow.',
+      'Division (Euclid) method',
+      'Repeated division: divide larger by smaller, then the divisor by the remainder, until zero — the last divisor is the HCF. Fastest route for two large numbers.',
+    ],
+    [
+      'LCM x HCF = product of numbers',
+      'For TWO numbers a and b: LCM x HCF = a x b. Use it to find a missing number or to verify a factorisation. It does NOT extend to three numbers.',
     ],
     [
       'HCF and LCM of fractions and decimals',
-      'HCF of fractions = HCF of numerators / LCM of denominators. LCM of fractions = LCM of numerators / HCF of denominators. For decimals, equalise decimal places, work with integers, then restore the decimal point.',
+      'HCF of fractions = HCF of numerators / LCM of denominators; LCM of fractions = LCM of numerators / HCF of denominators. Clear decimals first by scaling up.',
     ],
     [
-      'Word problems: bells, lights, tiles and ropes',
-      '"Together again" / "same time" / "smallest number divisible by" → LCM. "Largest tile / longest rope / maximum equal groups" → HCF. Spotting the keyword decides 90% of the question.',
+      'Word problems — bells, tiling, meeting again',
+      '"Toll together again" and "meet again" = LCM of the periods. "Largest tile/size that measures exactly" = HCF of the dimensions. Read the keyword before computing.',
     ],
     [
       'Remainder-type HCF/LCM problems',
-      'Largest number dividing a, b, c leaving remainders r1, r2, r3 = HCF(a − r1, b − r2, c − r3). Smallest number leaving remainder r with each of a, b, c = LCM(a, b, c) + r. If remainders differ by the same gap (a − r constant), use LCM − gap.',
+      'Same remainder on several divisions: the answer is the HCF of the differences. Different fixed remainders: adjust the numbers first, then take the HCF.',
     ],
   ]),
-  explanationMd: `# HCF and LCM
+  explanationMd: `# LCM and HCF
+
+![LCM and HCF Diagram](qa-hcf-lcm.webp)
+
+The board below shows the three routes to every HCF/LCM answer: **card 1 — prime factorisation** (lowest powers for HCF, highest for LCM), **card 2 — the product rule** (LCM × HCF = product, for TWO numbers), **card 3 — the fraction rule** (HCF of numerators over LCM of denominators). The **exam trap** strip warns that the product rule does NOT extend to three numbers.
+
+### Reading the board
+- **Card 1 — Prime factorisation**: HCF takes lowest powers, LCM takes highest.
+- **Card 2 — Product rule**: LCM × HCF = a × b — find the missing number or verify your factorisation.
+- **Card 3 — Fraction rule**: HCF of fractions = HCF(num)/LCM(den); LCM of fractions = LCM(num)/HCF(den).
+- **Exam trap (bottom strip)**: product rule = two numbers only; "again after" = LCM; "largest size that measures" = HCF.
+
 
 ### The two ideas
 - **HCF (GCD)** is the largest number that divides every number in the set — think "biggest common measuring stick".
@@ -269,36 +299,47 @@ Placement papers love this one because students invert it: HCF of fractions uses
 const qaSimplification = topic({
   id: 'qa-simplification',
   subjectId: S,
-  title: 'Simplification, Decimals & Fractions',
+  title: 'Simplification',
   moduleNumber: 1,
   moduleName: M1,
-  order: 3,
+  order: 4,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-sim-01', 'q-qa-sim-02', 'q-qa-simplification-apply'],
+  featuredQuestionIds: ['q-qa-sim-01', 'q-qa-sim-02', 'q-qa-sim-04'],
   subtopicDetails: subs('qa-simplification', [
     [
-      'BODMAS / order of operations',
-      'Brackets → Orders (powers, roots) → Division and Multiplication (left to right) → Addition and Subtraction (left to right). Division and multiplication have equal priority, so 8 ÷ 2 × 4 = 16, not 1. Work brackets from the innermost outwards.',
+      'BODMAS — order of operations',
+      'Brackets, Orders (powers/roots), Division and Multiplication left to right, Addition and Subtraction left to right. Nearly every simplification error is a broken order.',
     ],
     [
-      'Fraction arithmetic and comparison',
-      'Add or subtract with the LCM of denominators; multiply straight across; divide by inverting the second fraction. To compare two fractions cross-multiply: a/b > c/d if ad > bc. For several fractions convert to decimals or percentages.',
+      'Brackets and sign conventions',
+      'Remove brackets innermost first. A minus before a bracket flips every sign inside: -(a - b) = b - a. Sign slips are the single most common error in the topic.',
     ],
     [
-      'Recurring decimals to fractions',
-      'Pure recurring: write the repeating block over as many 9s as it has digits (0.272727... = 27/99 = 3/11). Mixed recurring: (whole number formed by all digits − non-repeating digits) over 9s for repeating digits followed by 0s for non-repeating ones (0.2333... = (23 − 2)/90 = 21/90 = 7/30).',
+      'Continued fractions',
+      'Simplify from the bottom up, one layer at a time, writing each intermediate value. Each level is one small division — never jump steps.',
     ],
     [
-      'Percentage-fraction equivalents and approximation',
-      'Memorise 1/2 = 50%, 1/3 = 33.3%, 1/4 = 25%, 1/5 = 20%, 1/6 = 16.7%, 1/7 = 14.3%, 1/8 = 12.5%, 1/9 = 11.1%, 1/11 = 9.09%, 1/12 = 8.33%. Approximation questions ("?" ≈) are solved by rounding each term to a friendly number and choosing the nearest option.',
+      'Digit-sum and unit-digit checks',
+      'The digit sum tracks remainders on division by 3 and 9; the unit digit tracks the result mod 10. A five-second verification of any computed option.',
     ],
     [
-      'Squares, cubes and roots',
-      'Know squares to 30 and cubes to 15. Square roots of 5-6 digit perfect squares: the last digit fixes the unit digit of the root (1↔1/9, 4↔2/8, 5↔5, 6↔4/6, 9↔3/7, 0↔0), and the leading digits fix the tens digit.',
+      'Common simplification patterns',
+      'Difference of squares (a^2 - b^2), (a+b)^2 and (a-b)^2 expansions, and cross-multiplication for fraction comparison — the recurring skeletons of campus simplification items.',
     ],
   ]),
-  explanationMd: `# Simplification, Decimals & Fractions
+  explanationMd: `# Simplification
+
+![Simplification Diagram](qa-simplification.webp)
+
+The board below fixes the three pillars of simplification: **card 1 — the BODMAS ladder** (brackets → orders → ÷× left-to-right → +− left-to-right), **card 2 — bracket sign rules** (minus before a bracket flips every sign), **card 3 — the digit-sum check** (verify the option in 5 seconds). The **exam trap** strip shows the classic failure: evaluating × before ÷ when ÷ stands first.
+
+### Reading the board
+- **Card 1 — BODMAS ladder**: one operation class at a time; ÷ and × strictly left to right.
+- **Card 2 — Bracket signs**: −(a − b) = b − a; remove innermost brackets first.
+- **Card 3 — Digit-sum check**: the digit sum tracks mod 3/9, the unit digit tracks mod 10.
+- **Exam trap (bottom strip)**: ÷ and × are one tier — sequence is left to right, never "× first".
+
 
 ### What examiners are really testing
 Speed and discipline. Simplification questions are rarely hard; they are there to see whether you can do 30 seconds of arithmetic without slipping. Most mistakes come from (a) breaking the order of operations and (b) careless decimal placement.
@@ -381,37 +422,48 @@ Bank and IT papers give expressions like 24.98% of 1199 + √627 ≈ ? Round: 25
 const qaSurdsIndicesLogs = topic({
   id: 'qa-surds-indices-logs',
   subjectId: S,
-  title: 'Surds, Indices & Logarithms',
+  title: 'Surds and Indices',
   moduleNumber: 1,
   moduleName: M1,
-  order: 4,
+  order: 6,
   difficulty: 'core',
   examFrequency: 'high',
   audience: ['ug', 'pg', 'tech'],
-  featuredQuestionIds: ['q-qa-sil-01', 'q-qa-sil-02', 'q-qa-surds-indices-logs-apply'],
+  featuredQuestionIds: ['q-qa-sil-01', 'q-qa-sil-02', 'q-qa-sil-04'],
   subtopicDetails: subs('qa-surds-indices-logs', [
     [
       'Laws of indices',
-      'a^m × a^n = a^(m+n); a^m ÷ a^n = a^(m−n); (a^m)^n = a^(mn); (ab)^n = a^n b^n; a^0 = 1; a^(−n) = 1/a^n; a^(p/q) = q-th root of a^p. Questions give an equation like 4^(x+1) = 64 and expect you to equalise bases.',
+      'a^m x a^n = a^(m+n); a^m / a^n = a^(m-n); (a^m)^n = a^(mn); a^0 = 1; a^(-n) = 1/a^n. Equalise the bases first — almost every index question collapses after that.',
     ],
     [
-      'Surds: simplifying and rationalising',
-      'A surd is an irrational root such as √12 = 2√3. Rationalise a denominator by multiplying by its conjugate: 1/(√5 − 2) × (√5 + 2)/(√5 + 2) = √5 + 2. Conjugate pairs multiply to a rational number via a² − b².',
+      'Simplifying surds',
+      'Break the surd into square factors: sqrt(72) = 6 sqrt(2). Keep answers in simplest surd form unless the options are decimals.',
+    ],
+    [
+      'Rationalisation',
+      'Multiply by the conjugate: 1/(sqrt a + sqrt b) x (sqrt a - sqrt b)/(sqrt a - sqrt b). The denominator becomes a rational difference of squares.',
     ],
     [
       'Comparing surds',
-      'To compare ∛2 and √3, raise both to the LCM of the root orders (6): 2² = 4 versus 3³ = 27, so √3 is larger. Alternatively square both when both are square roots.',
+      'Compare a^(1/m) and b^(1/n) by raising both to the LCM power, or compare their log values. Never compare raw radicals by eye.',
     ],
     [
-      'Laws of logarithms',
-      'log(mn) = log m + log n; log(m/n) = log m − log n; log m^n = n log m; log_b a = log a / log b (base change); log_a a = 1; log 1 = 0; a^(log_a x) = x. Default base in placement papers is 10 unless written "ln".',
-    ],
-    [
-      'Characteristic, mantissa and number of digits',
-      'For N > 1, the number of digits in N = floor(log10 N) + 1. Given log 2 = 0.3010 and log 3 = 0.4771, you can compute the logs of 4, 5 (= 1 − log 2), 6, 8, 9, 12 and so on. "How many digits are in 2^50?" → 50 × 0.3010 = 15.05 → 16 digits.',
+      'Equations with powers and roots',
+      'If a^f(x) = a^g(x) then f(x) = g(x). For root equations square both sides and RECHECK for extraneous roots introduced by squaring.',
     ],
   ]),
-  explanationMd: `# Surds, Indices & Logarithms
+  explanationMd: `# Surds and Indices
+
+![Surds and Indices Diagram](qa-surds-indices-logs.webp)
+
+The board below compresses the toolkit: **card 1 — index laws** (add exponents for ×, subtract for ÷, multiply for a power), **card 2 — rationalise with the conjugate**, **card 3 — compare surds by equalising the powers**. The **exam trap** strip warns: (a + b)ⁿ ≠ aⁿ + bⁿ — the expansion is the whole of binomial territory.
+
+### Reading the board
+- **Card 1 — Index laws**: equalise bases first; then the exponents obey simple arithmetic.
+- **Card 2 — Conjugate**: multiply 1/(√a + √b) by (√a − √b)/(√a − √b) to clear the surd.
+- **Card 3 — Equalise the powers**: raise both surds to the LCM of the root orders before comparing.
+- **Exam trap (bottom strip)**: (a+b)ⁿ never splits; √(a²+b²) ≠ a+b; check for extraneous roots after squaring.
+
 
 ### Indices
 Every index question is solved by **making the bases equal**. 8^x = 32 becomes 2^(3x) = 2^5, so x = 5/3. When bases cannot be equalised, take logs. Watch the difference between (a^m)^n = a^(mn) and a^(m^n), which is a tower.
@@ -503,37 +555,48 @@ const qaPercentages = topic({
   title: 'Percentages',
   moduleNumber: 2,
   moduleName: M2,
-  order: 5,
+  order: 9,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-pct-01', 'q-qa-pct-02', 'q-qa-percentages-apply'],
+  featuredQuestionIds: ['q-qa-pct-01', 'q-qa-pct-02', 'q-qa-pct-04'],
   subtopicDetails: subs('qa-percentages', [
     [
-      'Fraction ↔ percentage conversions',
-      'Percent means "per hundred". x% of N = (x/100) × N. Memorise the reciprocal table (1/6 = 16.67%, 1/7 = 14.28%, 1/8 = 12.5%, 1/9 = 11.11%, 1/11 = 9.09%, 1/12 = 8.33%, 1/16 = 6.25%) so that 37.5% of 640 becomes 3/8 × 640 = 240 mentally.',
+      'Percentage <-> fraction table',
+      'Know 1/2 = 50%, 1/3 = 33.33%, 1/8 = 12.5%, 1/6 = 16.66%, 1/12 = 8.33% cold. The table turns comparison questions into one glance.',
     ],
     [
-      'Percentage change and successive change',
-      '% change = (new − old)/old × 100 — always divide by the original. Two successive changes of a% and b% combine to a + b + ab/100 (use negative signs for decreases). A 20% rise followed by a 20% fall is a net 4% fall, never zero.',
+      'Successive percentage change',
+      'Two changes a% and b% combine to (a + b + ab/100)%. Signs matter: +20% then -20% gives -4%.',
     ],
     [
-      'Growth, depreciation and population',
-      'Value after n periods at r% per period = P × (1 + r/100)^n for growth and P × (1 − r/100)^n for depreciation. Two years back from the present: divide by (1 + r/100)² rather than subtracting twice.',
+      'Percentage increase and decrease',
+      'An increase by x% followed by a decrease by x% does NOT return to the start. Work with multiplying factors (1 + x/100) and multiply them.',
     ],
     [
-      'Comparing two quantities (A vs B)',
-      'If A is x% more than B, then B is x/(100 + x) × 100 % less than A. If A is x% less than B, then B is x/(100 − x) × 100 % more than A. Example: A is 25% more than B → B is 20% less than A.',
+      'Population, production and depreciation problems',
+      'Growth: P(1 + r/100)^n. Depreciation: P(1 - r/100)^n. The exponent counts periods — that is where mistakes concentrate.',
     ],
     [
-      'Price–consumption–expenditure',
-      'Expenditure = price × consumption. If price rises x% and expenditure must stay constant, cut consumption by x/(100 + x) × 100 %. If price falls x%, consumption can rise by x/(100 − x) × 100 %.',
+      'Base-change problems',
+      'A is 25% more than B implies B is 20% less than A: the base changes. Fix the base in writing before computing any percent.',
     ],
     [
       'Exam and election questions',
-      '"A candidate got 40% votes and lost by 3000" → margin = 20% of total. "Student scored 30%, failed by 15; another scored 45%, passed by 30" → 15% of total = 45, total = 300, pass mark = 105. Set up the difference equation directly.',
+      'Turnout, valid votes and two-candidate shares: multiply successive percentages and keep the base chain intact ("of the valid votes", not "of the total").',
     ],
   ]),
   explanationMd: `# Percentages
+
+![Percentages Diagram](qa-percentages.webp)
+
+The board below wires the three core reflexes: **card 1 — the fraction↔percent table** (1/8 = 12.5% etc.), **card 2 — successive change** (a + b + ab/100), **card 3 — base change** (25% more ⇒ 20% less on the other base). The **exam trap** strip shows the famous failure: +20% then −20% is −4%, not 0.
+
+### Reading the board
+- **Card 1 — Fraction table**: convert to percentages and compare in one glance.
+- **Card 2 — Successive change**: combine with a + b + ab/100 — signs included.
+- **Card 3 — Base change**: write which quantity is 100 before computing.
+- **Exam trap (bottom strip)**: 20% up then 20% down = ×1.2×0.8 = ×0.96 = −4%.
+
 
 ### The single most reusable topic
 Percentages feed profit & loss, interest, data interpretation, mixtures and growth problems. Master this and a third of quant becomes arithmetic you already know.
@@ -619,40 +682,55 @@ Write "increase by 15%" as × 1.15 and "decrease by 30%" as × 0.70. Chains of c
 const qaProfitLoss = topic({
   id: 'qa-profit-loss-discount',
   subjectId: S,
-  title: 'Profit, Loss & Discount',
+  title: 'Profit and Loss',
   moduleNumber: 2,
   moduleName: M2,
-  order: 6,
+  order: 14,
   difficulty: 'core',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-pl-01', 'q-qa-pl-02', 'q-qa-profit-loss-discount-apply'],
+  featuredQuestionIds: ['q-qa-pl-01', 'q-qa-pl-02', 'q-qa-pl-04'],
   subtopicDetails: subs('qa-profit-loss-discount', [
     [
-      'Cost price, selling price and profit percent',
-      'Profit = SP − CP; Profit % = Profit/CP × 100 — always on cost price unless the question says otherwise. SP = CP × (100 + P%)/100 for profit and CP × (100 − L%)/100 for loss. To find CP from SP, divide by the same factor.',
+      'Cost price, selling price and basic formulas',
+      'Profit = SP - CP; profit% = profit/CP x 100. Every percent in this topic sits on CP unless the question explicitly says otherwise.',
     ],
     [
-      'Marked price and discount',
-      'Discount is always on the marked (list) price: SP = MP × (100 − D%)/100. Shopkeepers mark up above CP and then discount, so combine: SP = CP × (1 + markup) × (1 − discount). "Marks 40% above cost and gives 20% discount" → 1.4 × 0.8 = 1.12 → 12% profit.',
+      'Profit/loss percentages and marked price',
+      'MP is the labelled price and discount acts on MP. Chain CP -> (profit%) -> MP -> (discount%) -> SP and never mix the anchors.',
     ],
     [
-      'Successive discounts',
-      'Two discounts of a% and b% equal a single discount of a + b − ab/100. Three discounts: apply twice. A "buy 3 get 1 free" offer is a 25% discount (1 free out of 4), not 33%.',
-    ],
-    [
-      'Same SP, equal % gain and loss',
-      'Selling two items at the same price, one at x% profit and the other at x% loss, always gives an overall loss of (x/10)² %. With 20% each way the net loss is 4%. This is a guaranteed placement question.',
+      'Successive transactions',
+      'Two deals on one article: multiply the net factors. The classic "one at +10%, one at -10% at the same SP" always nets a 1% loss.',
     ],
     [
       'Dishonest dealer and false weights',
-      'A trader who claims to sell at cost but uses a 900 g weight for 1 kg gains error/(true − error) × 100 = 100/900 × 100 = 11.11%. If he also marks up, multiply the factors.',
+      'Gain% = error/(true weight - error) x 100. A dealer using a 900 g "kg" gains 100/900 = 11.11%.',
+    ],
+    [
+      'Profit combined with discount',
+      'When both appear, anchor on CP = 100 and push through MP and SP. The discount reduces SP; the profit% is read off CP at the end.',
     ],
     [
       'Selling to gain a target percent',
-      '"By selling 20 pens a trader gains the SP of 5 pens" → profit = 5 SP, cost = 15 SP, profit % = 5/15 = 33.33%. "CP of 12 articles = SP of 10" → profit % = (12 − 10)/10 = 20%. Work with the counts, not with rupees.',
+      'Required SP = CP x (1 + target/100). With a discount running: required MP = CP x (1 + target/100)/(1 - d/100).',
+    ],
+    [
+      'Same SP, equal % gain and loss',
+      'If two items sell at the same SP with equal +x% and -x%, the net is always a loss of (x/10)^2 %. For 10% that is exactly 1%.',
     ],
   ]),
-  explanationMd: `# Profit, Loss & Discount
+  explanationMd: `# Profit and Loss
+
+![Profit and Loss Diagram](qa-profit-loss-discount.webp)
+
+The board below anchors the topic: **card 1 — profit% on CP** (never on SP), **card 2 — the same-SP trap** (equal +x% and −x% at the same selling price always nets a loss), **card 3 — false weights** (gain% = error/(true − error)). The **exam trap** strip repeats the anchor rule: discount works on MP, profit works on CP.
+
+### Reading the board
+- **Card 1 — Anchor CP**: profit = SP − CP; percents divide by CP.
+- **Card 2 — Same-SP trap**: two items at equal SP with ±x% → net loss of (x/10)²%.
+- **Card 3 — False weights**: 900 g "kg" → gain = 100/900 = 11.11%.
+- **Exam trap (bottom strip)**: discount on MP, profit on CP — mix the anchors and the answer is gone.
+
 
 ### Three prices to keep separate
 - **Cost price (CP)** — what the seller paid.
@@ -741,7 +819,7 @@ const qaInterest = topic({
   title: 'Simple & Compound Interest',
   moduleNumber: 2,
   moduleName: M2,
-  order: 7,
+  order: 16,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-int-01', 'q-qa-int-02', 'q-qa-simple-compound-interest-apply'],
@@ -855,40 +933,47 @@ CI is just successive percentage increase. Two years at 10% = 10 + 10 + 1 = 21% 
 const qaRatio = topic({
   id: 'qa-ratio-proportion-partnership',
   subjectId: S,
-  title: 'Ratio, Proportion & Partnership',
+  title: 'Ratio and Proportion',
   moduleNumber: 2,
   moduleName: M2,
-  order: 8,
+  order: 10,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-rp-01', 'q-qa-rp-02', 'q-qa-ratio-proportion-partnership-apply'],
+  featuredQuestionIds: ['q-qa-rp-01', 'q-qa-rp-02', 'q-qa-rp-04'],
   subtopicDetails: subs('qa-ratio-proportion-partnership', [
     [
-      'Ratio basics and the k-method',
-      'A ratio a : b compares two quantities of the same unit. Write actual values as ak and bk, then solve for k from any absolute information. Ratios can be scaled but never added across different totals without a common base.',
+      'Ratio basics and simplification',
+      'A ratio a : b is a pair; multiply or divide both sides by the same k (the k-method) to combine or scale ratios. Units must match before comparing.',
     ],
     [
-      'Combining ratios',
-      'If A : B = 2 : 3 and B : C = 4 : 5, make B equal (12) → A : B : C = 8 : 12 : 15. Compound ratio of a : b and c : d is ac : bd. Duplicate ratio is a² : b²; sub-duplicate is √a : √b.',
+      'Mean and continued proportion',
+      'a, b, c in continued proportion means b^2 = ac; the mean proportional of a and b is sqrt(ab). Fourth proportional of a : b = c : x gives x = bc/a.',
     ],
     [
-      'Proportion: mean, third and fourth proportional',
-      'a : b :: c : d means ad = bc. Mean proportional between a and b is √(ab). Third proportional to a, b is b²/a. Fourth proportional to a, b, c is bc/a. Componendo-dividendo: if a/b = c/d then (a + b)/(a − b) = (c + d)/(c − d).',
+      'Compound ratio',
+      'Compound of a : b and c : d is ac : bd. To chain A : B with B : C, equalise the middle term first, then read across.',
     ],
     [
-      'Direct and inverse variation',
-      'Direct: y = kx (more workers, more output). Inverse: xy = k (more speed, less time). Joint variation questions (men-days-hours) reduce to the chain rule M1 D1 H1 / W1 = M2 D2 H2 / W2.',
+      'Direct and inverse proportion',
+      'Direct: y = kx (more gives more). Inverse: xy = k (more gives less). Decide which one a word problem is before writing k.',
     ],
     [
-      'Partnership: capital × time',
-      'Profit is shared in the ratio of (capital × months invested). If capitals change midway, split each partner into segments and add. A working partner may take a salary or commission first; share the remainder.',
-    ],
-    [
-      'Coins and mixtures by ratio',
-      '"A bag has 1-rupee, 50-paise and 25-paise coins in ratio 3 : 4 : 5 totalling Rs 150" → value ratio = 3 : 2 : 1.25 → multiply by 4 → 12 : 8 : 5 (units of 25 paise) and solve for k. Convert coin counts to value before equating to the total.',
+      'Ratio word problems — ages, mixtures, distribution',
+      'Convert every share to "parts": total / sum of parts = one part. Age ratios shift with time, but the age difference stays fixed.',
     ],
   ]),
-  explanationMd: `# Ratio, Proportion & Partnership
+  explanationMd: `# Ratio and Proportion
+
+![Ratio and Proportion Diagram](qa-ratio-proportion-partnership.webp)
+
+The board below shows the three moves that solve nearly every ratio problem: **card 1 — the k-method** (a : b = ak : bk), **card 2 — the mean proportional** (√(ab)), **card 3 — componendo-dividendo** for equations in ratio form. The **exam trap** strip warns: equalise the middle term before chaining ratios.
+
+### Reading the board
+- **Card 1 — k-method**: multiply through by k so shares become real numbers.
+- **Card 2 — Mean proportional**: b² = ac for continued proportion; mean = √(ab).
+- **Card 3 — Componendo-dividendo**: a/b = c/d ⇒ (a+b)/(a−b) = (c+d)/(c−d).
+- **Exam trap (bottom strip)**: to chain A:B with B:C, equalise B first; units must match.
+
 
 ### Ratio is a comparison, not a quantity
 "Boys : girls = 3 : 5" tells you the shape of the split, not the numbers. The moment you write boys = 3k and girls = 5k, every sentence in the question becomes an equation in k. This **k-method** is the single technique that solves most ratio questions.
@@ -976,37 +1061,48 @@ const qaAverages = topic({
   title: 'Averages',
   moduleNumber: 2,
   moduleName: M2,
-  order: 9,
+  order: 12,
   difficulty: 'basic',
   examFrequency: 'very_high',
-  featuredQuestionIds: ['q-qa-avg-01', 'q-qa-avg-02', 'q-qa-averages-apply'],
+  featuredQuestionIds: ['q-qa-avg-01', 'q-qa-avg-02', 'q-qa-avg-04'],
   subtopicDetails: subs('qa-averages', [
     [
-      'Average as an equaliser',
-      'Average = sum / count, and therefore sum = average × count. Most questions are really about the sum: find the total, adjust it, divide again. Averages of averages are only valid when group sizes are equal.',
-    ],
-    [
-      'Averages of sequences',
-      'For an AP (consecutive numbers, evens, odds) the average equals the middle term, or the mean of first and last. Average of first n natural numbers = (n + 1)/2; of first n even numbers = n + 1; of first n odd numbers = n.',
-    ],
-    [
-      'Adding, removing or replacing a member',
-      'If a new person raises the average of n people by d, the newcomer weighs (old average + (n + 1) × d). If a replacement changes the average of n by d, new person = old person ± n × d. Work with the change in total, not the whole sum.',
+      'Average of natural numbers and series',
+      'Average of the first n naturals = (n+1)/2; of any consecutive run = (first + last)/2. The sum behind every average question is average x count.',
     ],
     [
       'Weighted average',
-      'When groups of different sizes are combined, weight each average by its size: (n1 a1 + n2 a2)/(n1 + n2). The combined average always lies between the two and closer to the larger group — the alligation cross gives the ratio.',
+      'Combine groups as sum(w x)/sum(w). A class average is never the plain mean of group averages unless the group sizes match.',
     ],
     [
-      'Average speed',
-      'Average speed = total distance / total time — never the mean of speeds. For equal distances at speeds x and y it is 2xy/(x + y); for equal times it is (x + y)/2.',
+      'Assumed-mean method',
+      'Pick a convenient middle value A; average = A + (sum of deviations)/n. It turns ugly numbers into small integers.',
     ],
     [
-      'Cricket, age and misread-value problems',
-      '"Batsman scores 87 in the 17th innings and raises average by 3" → new average = 87 − 16 × 3 = 39. "A number was misread as 28 instead of 82" → correct sum = wrong sum + 54. Both are total-adjustment questions.',
+      'Effect of new entry or replacement',
+      'Adding a value shifts the average by (value - old avg)/(n+1); a replacement moves it by (new - old)/n. These two formulas answer most average MCQs.',
+    ],
+    [
+      'Combined average of groups',
+      'Average of two groups = (n1 a1 + n2 a2)/(n1 + n2). Never average the averages directly.',
+    ],
+    [
+      'Average speed and special cases',
+      'Equal distances at speeds u and v give average speed 2uv/(u+v) — not (u+v)/2. Cricket run-rate and misread-value problems use the same sum-repair idea.',
     ],
   ]),
   explanationMd: `# Averages
+
+![Averages Diagram](qa-averages.webp)
+
+The board below captures the average toolkit: **card 1 — sum = average × count** (every average is a sum in disguise), **card 2 — replacement change** ((new − old)/n), **card 3 — weighted average** (Σwx/Σw). The **exam trap** strip warns: averaging two group averages directly is wrong unless the groups are equal-sized.
+
+### Reading the board
+- **Card 1 — Sum = avg × n**: convert to sums and the problem becomes arithmetic.
+- **Card 2 — Replacement**: the average moves by (new − old)/n — one line.
+- **Card 3 — Weighted**: combine groups as Σ(wx)/Σ(w), sizes included.
+- **Exam trap (bottom strip)**: average of averages ≠ overall average; equal-distance speed = 2uv/(u+v).
+
 
 ### Think in totals
 The average is just the total shared out equally. Every average question is faster when you switch to the **total**: find it, adjust it for whatever changed, and divide again. Writing "sum = n × average" as the first line solves half the topic.
@@ -1096,7 +1192,7 @@ const qaMixtures = topic({
   title: 'Mixtures & Alligation',
   moduleNumber: 2,
   moduleName: M2,
-  order: 10,
+  order: 17,
   difficulty: 'core',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-mix-01', 'q-qa-mix-02', 'q-qa-mixtures-alligation-apply'],
@@ -1204,33 +1300,48 @@ const qaAges = topic({
   title: 'Problems on Ages',
   moduleNumber: 2,
   moduleName: M2,
-  order: 11,
+  order: 13,
   difficulty: 'basic',
   examFrequency: 'high',
-  featuredQuestionIds: ['q-qa-age-01', 'q-qa-age-02', 'q-qa-ages-apply'],
+  featuredQuestionIds: ['q-qa-age-01', 'q-qa-age-02', 'q-qa-age-04'],
   subtopicDetails: subs('qa-ages', [
     [
-      'Translating sentences into equations',
-      'Let the present age be x. "5 years ago" → x − 5; "after 8 years" → x + 8; "twice as old" → 2x; "half the age" → x/2. Write one equation per sentence; two unknowns need two sentences.',
+      'Present-age equations',
+      'Translate sentences one clause at a time into linear equations in present ages ("father is 3 times the son" -> f = 3s) and solve the pair.',
     ],
     [
       'The age difference is constant',
-      'The gap between two people never changes. If the father is 30 years older today, he was 30 years older ten years ago and will be 30 years older in twenty years. This converts many two-variable problems into one-variable problems.',
+      'The difference between two ages NEVER changes with time. Before/after ratio problems always sit on the same difference — anchor there.',
     ],
     [
-      'Ratio at two points in time',
-      '"Ages are in ratio 4 : 5; six years hence 5 : 6" → (4k + 6)/(5k + 6) = 5/6. Cross-multiply and solve for k. Always add or subtract the same number of years to both ages.',
+      'Past and future framing',
+      'Mark a timeline: t years ago both ages shrink by t; t years later both grow by t. Writing the frame first prevents the classic one-age slip.',
+    ],
+    [
+      'Ages in ratio form',
+      'Present ratio a : b means ages ak, bk. After t years the ratio becomes (ak + t) : (bk + t) — the shift happens inside each part.',
+    ],
+    [
+      'Family-chain problems',
+      'Mother/father/child chains: express every member through one variable and use the chain of "twice/three times" statements; a sum-of-ages statement closes the system.',
     ],
     [
       'Sum of ages of a group',
-      'Every member ages one year per year, so the total of n ages rises by n each year. "Average age of a family of 5 was 25 five years ago" → present total = 125 + 25 = 150. Births or deaths change n; handle them separately.',
-    ],
-    [
-      'Classic patterns',
-      'Father–son ("I was as old as you are now when you were born" → father = 2 × son), grandfather–grandson ratios, and "years ago vs years hence" symmetry. Recognising the pattern lets you plug in options rather than solve.',
+      'For a group, sum = average x n, and all pairwise age differences have fixed totals. Group questions mix the average rule with the constant-difference rule.',
     ],
   ]),
   explanationMd: `# Problems on Ages
+
+![Problems on Ages Diagram](qa-ages.webp)
+
+The board below is the complete method: **card 1 — the difference is constant** (age gaps never change), **card 2 — the ratio shift** (present ratio ak : bk becomes (ak+t) : (bk+t)), **card 3 — the timeline frame** (mark "t years ago/after" before writing equations). The **exam trap** strip warns: time moves BOTH ages — the classic error changes only one.
+
+### Reading the board
+- **Card 1 — Constant difference**: use it to anchor before/after ratio pairs.
+- **Card 2 — Ratio shift**: the +t lands inside each part of the ratio.
+- **Card 3 — Timeline**: draw the two time points and write both ages at each.
+- **Exam trap (bottom strip)**: t years later both ages grow by t — never just one.
+
 
 ### Simple algebra, dressed up
 Age problems are linear equations disguised as stories. The only skill is careful translation: choose a variable for the **present** age and shift it for the past or future.
@@ -1315,7 +1426,7 @@ const qaSpeedTimeDistance = topic({
   title: 'Speed, Time & Distance (incl. Trains)',
   moduleNumber: 3,
   moduleName: M3,
-  order: 12,
+  order: 21,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-std-01', 'q-qa-std-02', 'q-qa-speed-time-distance-apply'],
@@ -1439,7 +1550,7 @@ const qaTimeWork = topic({
   title: 'Time & Work',
   moduleNumber: 3,
   moduleName: M3,
-  order: 13,
+  order: 18,
   difficulty: 'core',
   examFrequency: 'very_high',
   featuredQuestionIds: ['q-qa-tw-01', 'q-qa-tw-02', 'q-qa-time-work-apply'],
@@ -1554,7 +1665,7 @@ const qaPipes = topic({
   title: 'Pipes & Cisterns',
   moduleNumber: 3,
   moduleName: M3,
-  order: 14,
+  order: 19,
   difficulty: 'basic',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-pc-01', 'q-qa-pc-02', 'q-qa-pipes-cisterns-apply'],
@@ -1659,7 +1770,7 @@ const qaBoats = topic({
   title: 'Boats & Streams',
   moduleNumber: 3,
   moduleName: M3,
-  order: 15,
+  order: 20,
   difficulty: 'basic',
   examFrequency: 'high',
   featuredQuestionIds: ['q-qa-bs-01', 'q-qa-bs-02', 'q-qa-boats-streams-apply'],
