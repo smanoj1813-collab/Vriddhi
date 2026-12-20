@@ -9,13 +9,58 @@
 import { careerSubjects, careerTopics, careerQuestions } from './careerSkills'
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { QUANT_SUBJECT, QUANT_TOPICS, QUANT_QUESTIONS } from './aptitudeQuantSeedData'
+import { QUANT_PHASE1A_TOPICS } from './aptitudeQuantPhase1A'
+import { QUANT_PHASE1A_QUESTIONS } from './aptitudeQuantPhase1AQuestions'
 import { REASONING_SUBJECT, REASONING_TOPICS, REASONING_QUESTIONS } from './aptitudeReasoningSeedData'
 import { VERBAL_SUBJECT, VERBAL_TOPICS, VERBAL_QUESTIONS } from './aptitudeVerbalSeedData'
 
 export const APTITUDE_SUBJECTS: PrepSubject[] = [QUANT_SUBJECT, REASONING_SUBJECT, VERBAL_SUBJECT, ...careerSubjects]
 
+// Master-syllabus display order for the Quant catalogue (topics 1–15 of the
+// 147-topic master list, then the remaining bundled topics in master order,
+// with Logarithms created early at its master position 31). `order` fields in
+// the seed match these positions 1:1 — later phases renumber as topics split.
+const QUANT_TOPIC_SEQUENCE = [
+  'qa-number-system',
+  'qa-hcf-lcm',
+  'qa-divisibility-rules',
+  'qa-simplification',
+  'qa-approximation',
+  'qa-surds-indices-logs',
+  'qa-fractions-decimals',
+  'qa-roots',
+  'qa-percentages',
+  'qa-ratio-proportion-partnership',
+  'qa-partnership',
+  'qa-averages',
+  'qa-ages',
+  'qa-profit-loss-discount',
+  'qa-discount',
+  'qa-simple-compound-interest',
+  'qa-mixtures-alligation',
+  'qa-time-work',
+  'qa-pipes-cisterns',
+  'qa-boats-streams',
+  'qa-speed-time-distance',
+  'qa-clocks',
+  'qa-calendars',
+  'qa-permutations-combinations',
+  'qa-probability',
+  'qa-progressions',
+  'qa-linear-quadratic-equations',
+  'qa-geometry-trigonometry',
+  'qa-mensuration',
+  'qa-data-interpretation',
+  'qa-logarithms',
+]
+
+const quantTopics: PrepTopic[] = [...QUANT_TOPICS, ...QUANT_PHASE1A_TOPICS]
+  .map((topic) => ({ topic, rank: QUANT_TOPIC_SEQUENCE.indexOf(topic.id) }))
+  .sort((a, b) => a.rank - b.rank)
+  .map(({ topic }) => topic)
+
 export const SEEDED_APTITUDE_TOPICS: Record<string, PrepTopic[]> = {
-  [QUANT_SUBJECT.id]: QUANT_TOPICS,
+  [QUANT_SUBJECT.id]: quantTopics,
   [REASONING_SUBJECT.id]: REASONING_TOPICS,
   [VERBAL_SUBJECT.id]: VERBAL_TOPICS,
   ...careerTopics,
@@ -23,6 +68,7 @@ export const SEEDED_APTITUDE_TOPICS: Record<string, PrepTopic[]> = {
 
 export const SEEDED_APTITUDE_QUESTIONS: UniversalQuestion[] = [
   ...QUANT_QUESTIONS,
+  ...QUANT_PHASE1A_QUESTIONS,
   ...REASONING_QUESTIONS,
   ...VERBAL_QUESTIONS,
   ...careerQuestions,

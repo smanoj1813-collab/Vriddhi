@@ -68,6 +68,22 @@ import prepPerceptionLearning from '../../assets/prep-images/perception-learning
 import prepPomIntro from '../../assets/prep-images/pom-intro.webp';
 import prepProfitLossPartnership from '../../assets/prep-images/profit-loss-partnership.webp';
 import prepPromotionMix from '../../assets/prep-images/promotion-mix.webp';
+import prepQaAges from '../../assets/prep-images/qa-ages.webp';
+import prepQaApproximation from '../../assets/prep-images/qa-approximation.webp';
+import prepQaAverages from '../../assets/prep-images/qa-averages.webp';
+import prepQaDiscount from '../../assets/prep-images/qa-discount.webp';
+import prepQaDivisibilityRules from '../../assets/prep-images/qa-divisibility-rules.webp';
+import prepQaFractionsDecimals from '../../assets/prep-images/qa-fractions-decimals.webp';
+import prepQaHcfLcm from '../../assets/prep-images/qa-hcf-lcm.webp';
+import prepQaLogarithms from '../../assets/prep-images/qa-logarithms.webp';
+import prepQaNumberSystem from '../../assets/prep-images/qa-number-system.webp';
+import prepQaPartnership from '../../assets/prep-images/qa-partnership.webp';
+import prepQaPercentages from '../../assets/prep-images/qa-percentages.webp';
+import prepQaProfitLossDiscount from '../../assets/prep-images/qa-profit-loss-discount.webp';
+import prepQaRatioProportionPartnership from '../../assets/prep-images/qa-ratio-proportion-partnership.webp';
+import prepQaRoots from '../../assets/prep-images/qa-roots.webp';
+import prepQaSimplification from '../../assets/prep-images/qa-simplification.webp';
+import prepQaSurdsIndicesLogs from '../../assets/prep-images/qa-surds-indices-logs.webp';
 import prepQualityTqm from '../../assets/prep-images/quality-tqm.webp';
 import prepRatioAnalysis from '../../assets/prep-images/ratio-analysis.webp';
 import prepResidentialStatus from '../../assets/prep-images/residential-status.webp';
@@ -139,6 +155,22 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'pom-intro.webp': prepPomIntro,
   'profit-loss-partnership.webp': prepProfitLossPartnership,
   'promotion-mix.webp': prepPromotionMix,
+  'qa-ages.webp': prepQaAges,
+  'qa-approximation.webp': prepQaApproximation,
+  'qa-averages.webp': prepQaAverages,
+  'qa-discount.webp': prepQaDiscount,
+  'qa-divisibility-rules.webp': prepQaDivisibilityRules,
+  'qa-fractions-decimals.webp': prepQaFractionsDecimals,
+  'qa-hcf-lcm.webp': prepQaHcfLcm,
+  'qa-logarithms.webp': prepQaLogarithms,
+  'qa-number-system.webp': prepQaNumberSystem,
+  'qa-partnership.webp': prepQaPartnership,
+  'qa-percentages.webp': prepQaPercentages,
+  'qa-profit-loss-discount.webp': prepQaProfitLossDiscount,
+  'qa-ratio-proportion-partnership.webp': prepQaRatioProportionPartnership,
+  'qa-roots.webp': prepQaRoots,
+  'qa-simplification.webp': prepQaSimplification,
+  'qa-surds-indices-logs.webp': prepQaSurdsIndicesLogs,
   'quality-tqm.webp': prepQualityTqm,
   'ratio-analysis.webp': prepRatioAnalysis,
   'residential-status.webp': prepResidentialStatus,
