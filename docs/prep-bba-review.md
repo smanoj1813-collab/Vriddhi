@@ -612,7 +612,7 @@ Briefs: 0/5 · verify fit
 
 `bba-karnataka-accounting/acc-mod1-concepts-rules`
 
-Briefs: 5/5 · visual candidate
+Briefs: 5/5 · verify fit
 
 - Meaning, Scope and Users of Accounting Information
 - GAAP, Indian Accounting Standards (AS) vs. Ind AS Overview
@@ -624,7 +624,7 @@ Briefs: 5/5 · visual candidate
 
 `bba-karnataka-accounting/acc-mod2-journal-ledger-trial-balance`
 
-Briefs: 5/5 · replace or omit
+Briefs: 5/5 · verify fit
 
 - Journal: Meaning, Format & Rules of Debit/Credit
 - Ledger: Posting from Journal, Balancing Accounts
@@ -636,7 +636,7 @@ Briefs: 5/5 · replace or omit
 
 `bba-karnataka-accounting/acc-mod3-consignment`
 
-Briefs: 5/5 · assess need
+Briefs: 5/5 · verify fit
 
 - Consignment vs. Sale Differences (Ownership, Risk & Pro-Forma Invoice)
 - Ordinary, Del Credere, and Over-Riding Commission
@@ -648,7 +648,7 @@ Briefs: 5/5 · assess need
 
 `bba-karnataka-accounting/acc-mod4-depreciation-slm-wdv`
 
-Briefs: 5/5 · visual candidate
+Briefs: 5/5 · verify fit
 
 - Causes and Necessity of Providing Depreciation under AS-10
 - Straight Line Method (Fixed Installment Method) Computation & Ledger Accounts

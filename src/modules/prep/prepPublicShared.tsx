@@ -20,6 +20,11 @@ import { formatDifficultyBadge } from '@/shared/utils/prepHelpers';
 // Bundled prep illustrations. Seed markdown references these by bare filename
 // (e.g. `![SWOT Diagram](swot-analysis.png)`), so the renderer resolves them
 // through this map at display time — no re-seeding needed when assets change.
+import prepAccMod1ConceptsRules from '../../assets/prep-images/acc-mod1-concepts-rules.webp';
+import prepAccMod2JournalLedgerTrialBalance from '../../assets/prep-images/acc-mod2-journal-ledger-trial-balance.webp';
+import prepAccMod3Consignment from '../../assets/prep-images/acc-mod3-consignment.webp';
+import prepAccMod4DepreciationSlmWdv from '../../assets/prep-images/acc-mod4-depreciation-slm-wdv.webp';
+import prepAccMod5FinalAccountsAdjustments from '../../assets/prep-images/acc-mod5-final-accounts-adjustments.webp';
 import prepBcgMatrix from '../../assets/prep-images/bcg-matrix.webp';
 import prepBigFivePersonality from '../../assets/prep-images/big-five-personality.webp';
 import prepBreakEvenAnalysis from '../../assets/prep-images/break-even-analysis.webp';
@@ -86,6 +91,11 @@ import prepVarianceAnalysis from '../../assets/prep-images/variance-analysis.web
 import prepWindingUp from '../../assets/prep-images/winding-up.webp';
 
 export const PREP_IMAGE_URLS: Record<string, string> = {
+  'acc-mod1-concepts-rules.webp': prepAccMod1ConceptsRules,
+  'acc-mod2-journal-ledger-trial-balance.webp': prepAccMod2JournalLedgerTrialBalance,
+  'acc-mod3-consignment.webp': prepAccMod3Consignment,
+  'acc-mod4-depreciation-slm-wdv.webp': prepAccMod4DepreciationSlmWdv,
+  'acc-mod5-final-accounts-adjustments.webp': prepAccMod5FinalAccountsAdjustments,
   'bcg-matrix.webp': prepBcgMatrix,
   'big-five-personality.webp': prepBigFivePersonality,
   'break-even-analysis.webp': prepBreakEvenAnalysis,
