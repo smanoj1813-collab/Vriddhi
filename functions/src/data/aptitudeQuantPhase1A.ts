@@ -813,7 +813,7 @@ const qaLogarithms = topic({
   title: 'Logarithms',
   moduleNumber: 8,
   moduleName: 'Module 8: Advanced Quantitative Tools',
-  order: 31,
+  order: 35,
   difficulty: 'core',
   examFrequency: 'moderate',
   featuredQuestionIds: ['q-qa-lg-01', 'q-qa-lg-02', 'q-qa-lg-03'],

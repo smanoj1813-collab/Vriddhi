@@ -1,0 +1,314 @@
+[
+  {
+    "slug": "qa-simple-compound-interest",
+    "title": "Simple Interest",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-simple-compound-interest",
+    "icons": ["calculator", "wallet"],
+    "banner": [
+      "₹6000 at 8% for 2.5 years, or a sum that amounts",
+      "to ₹11,200 in 3 years at 8%.",
+      "Interest: principal × rate × time"
+    ],
+    "cards": [
+      ["Simple interest", "SI = P×R×T/100", "Linear in time", "calculator"],
+      ["Amount", "A = P + SI", "What you repay", "wallet"],
+      ["Time in days", "T = days/365", "Months → T/12", "clock"]
+    ],
+    "operators": ["×", "+"],
+    "definitions": ["P×R×T ÷ 100", "Principal plus interest", "366 in a leap year"],
+    "example": [
+      "₹6000 at 8% for 2.5 years",
+      "6000 × 8 × 2.5 ÷ 100",
+      "₹1200",
+      "Trap: rate is per annum — match the time unit"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-compound-interest",
+    "title": "Compound Interest",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-compound-interest",
+    "icons": ["trending-up", "link"],
+    "banner": [
+      "₹8000 at 10% for two years — interest earns interest,",
+      "and half-yearly changes both numbers.",
+      "Three cards: amount, CI−SI gap, effective rate"
+    ],
+    "cards": [
+      ["Compound amount", "A = P(1+R/100)ⁿ", "Interest on interest", "trending-up"],
+      ["CI − SI shortcut", "P × (R/100)²", "SI on year-1 interest", "link"],
+      ["Effective rate", "(1+R/200)² − 1", "Half-yearly reality", "percent"]
+    ],
+    "operators": ["^", "−"],
+    "definitions": ["n = compounding periods", "Two-year gap, one line", "Always above nominal"],
+    "example": [
+      "₹8000 at 10% for 2 years, CI",
+      "8000 × 1.21 − 8000",
+      "₹1680",
+      "Trap: half-yearly — halve the rate AND double periods"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-mixtures-alligation",
+    "title": "Mixtures and Alligations",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-mixtures-alligation",
+    "icons": ["scale", "repeat"],
+    "banner": [
+      "30 L at ₹20/L mixed with 20 L at ₹25/L;",
+      "30% wine diluted down to 12%.",
+      "Ratio first, weighted average second"
+    ],
+    "cards": [
+      ["Alligation cross", "(m−l) : (h−m)", "Mean sits between", "scale"],
+      ["Replacement", "P(1 − R/P)ⁿ", "Each round keeps", "repeat"],
+      ["Profit mix", "alligate the CPs", "Against the target", "wallet"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": ["Arms give the ratio", "n = replacement rounds", "Profit target in the cross"],
+    "example": [
+      "30 L at ₹20 + 20 L at ₹25 per litre",
+      "(600 + 500) ÷ 50",
+      "₹22 per litre",
+      "Trap: alligate price/concentration — not quantities"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-time-work",
+    "title": "Time and Work",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-time-work",
+    "icons": ["list-ordered", "sigma"],
+    "banner": [
+      "A in 12 days, B in 18 — or 12 men for 24 days",
+      "shrinking to 8 men.",
+      "Units of work make it integer arithmetic"
+    ],
+    "cards": [
+      ["LCM method", "work = LCM(days)", "Whole-number rates", "list-ordered"],
+      ["Together rate", "1/a + 1/b", "Outputs add up", "sigma"],
+      ["Efficiency", "work = eff × time", "Time ratio flips", "gauge"]
+    ],
+    "operators": ["+", "→"],
+    "definitions": ["36 units for 12 & 18 days", "ab/(a+b) for two workers", "Efficiency a:b → time b:a"],
+    "example": [
+      "A in 12 days, B in 18 — together?",
+      "36 units ÷ 5 per day",
+      "7.2 days",
+      "Trap: more men ⇒ fewer days — inverse proportion"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-pipes-cisterns",
+    "title": "Pipes and Cisterns",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-pipes-cisterns",
+    "icons": ["sliders", "alert-triangle"],
+    "banner": [
+      "An inlet fills in 12 h; an outlet empties in 18 h;",
+      "a leak hides in the pipes.",
+      "Rates add and subtract — like work"
+    ],
+    "cards": [
+      ["Net rate", "Σinlets − Σoutlets", "Signed hourly rates", "sliders"],
+      ["Leak", "inlet − leak", "A hidden outlet", "alert-triangle"],
+      ["Stages", "carry filled part", "Phase by phase", "layers"]
+    ],
+    "operators": ["−", "="],
+    "definitions": ["Outlets are negative work", "Same engine as work", "Joins and exits mid-problem"],
+    "example": [
+      "Inlet 12 h, outlet 18 h — both open",
+      "1/12 − 1/18 = 1/36",
+      "36 hours",
+      "Trap: an outlet is negative work — subtract its rate"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-work-wages",
+    "title": "Work and Wages",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-work-wages",
+    "icons": ["ratio", "wallet"],
+    "banner": [
+      "A in 12 days and B in 18 finish together for ₹1400 —",
+      "who takes how much?",
+      "Wages split by work done, never by days"
+    ],
+    "cards": [
+      ["Work ratio", "share = work ratio", "Efficiency × days", "ratio"],
+      ["Wage unit", "wage ÷ total work", "One multiply each", "calculator"],
+      ["Midway exit", "days worked only", "Then split the rest", "timer"]
+    ],
+    "operators": ["→", "÷"],
+    "definitions": ["Rates 3:2 → shares 3:2", "₹280 per work-unit here", "Permission clause pays"],
+    "example": [
+      "₹1400 over 36 work-units (3+2 per day)",
+      "3/5 × 1400 and 2/5 × 1400",
+      "₹840 and ₹560",
+      "Trap: wages follow WORK done — not attendance"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-speed-time-distance",
+    "title": "Time Speed and Distance",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-speed-time-distance",
+    "icons": ["target", "gauge"],
+    "banner": [
+      "60 km apart, walkers at 4 and 6 km/h;",
+      "late at 10 km/h, early at 15.",
+      "Distance = speed × time, units first"
+    ],
+    "cards": [
+      ["Core relation", "D = S × T", "Two given, one asked", "target"],
+      ["Relative speed", "S₁+S₂ / S₁−S₂", "Opposite / same", "unfold-horizontal"],
+      ["Average speed", "2xy/(x + y)", "Equal-distance legs", "trending-up"]
+    ],
+    "operators": ["×", "→"],
+    "definitions": ["km/h × 5/18 = m/s", "Gap ÷ closing speed", "Never the plain mean"],
+    "example": [
+      "60 km apart at 4 and 6 km/h, towards",
+      "60 ÷ (4 + 6)",
+      "6 hours",
+      "Trap: km/h → m/s — multiply by 5/18 first"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-trains",
+    "title": "Problems on Trains",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-trains",
+    "icons": ["timer", "layers"],
+    "banner": [
+      "A 180 m train at 54 km/h meets a pole, a platform,",
+      "or another train.",
+      "Lengths add — speeds add or subtract"
+    ],
+    "cards": [
+      ["Pole / man", "t = L / v", "Own length only", "timer"],
+      ["Platform", "t = (L+P)/v", "Lengths add", "layers"],
+      ["Two trains", "(L₁+L₂)/(v₁±v₂)", "Relative speed", "unfold-vertical"]
+    ],
+    "operators": ["+", "→"],
+    "definitions": ["180 ÷ 15 = 12 s", "Platform length counts", "Opposite adds, same subtracts"],
+    "example": [
+      "180 m at 54 km/h crosses a pole",
+      "54 × 5/18 = 15 m/s",
+      "12 seconds",
+      "Trap: same direction — subtract the speeds"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-boats-streams",
+    "title": "Boats and Streams",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-boats-streams",
+    "icons": ["unfold-horizontal", "unfold-vertical"],
+    "banner": [
+      "A boat at 8 km/h in a 2 km/h current;",
+      "30 km down in 3 h, back in 5.",
+      "Add the stream, subtract the stream"
+    ],
+    "cards": [
+      ["Downstream", "b + s", "Current helps", "unfold-horizontal"],
+      ["Upstream", "b − s", "Current resists", "unfold-vertical"],
+      ["Recover both", "b = (d+u)/2", "s = (d−u)/2", "sigma"]
+    ],
+    "operators": ["+", "−"],
+    "definitions": ["8 + 2 = 10 km/h", "8 − 2 = 6 km/h", "Stream = (d − u)/2"],
+    "example": [
+      "Downstream 10, upstream 6 km/h",
+      "(10 + 6)/2 and (10 − 6)/2",
+      "Boat 8, stream 2",
+      "Trap: round-trip average < still-water speed"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-races-games",
+    "title": "Races and Games",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-races-games",
+    "icons": ["target", "shuffle"],
+    "banner": [
+      "A beats B by 10 m in a 100 m race;",
+      "one lap ahead on a 500 m track.",
+      "Margins convert to time before ratios"
+    ],
+    "cards": [
+      ["Margin", "100 : 90", "Equal-time frame", "target"],
+      ["Convert first", "margin ÷ speed", "Metres to seconds", "shuffle"],
+      ["Circular", "L / (v₁ − v₂)", "One lap of gain", "repeat"]
+    ],
+    "operators": [":", "→"],
+    "definitions": ["Speeds = distances run", "Then compare seconds", "LCM for start-line meets"],
+    "example": [
+      "A beats B by 10 m in 100 m",
+      "100 : 90",
+      "A : B = 10 : 9",
+      "Trap: metres ≠ seconds — convert margins first"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-clocks",
+    "title": "Problems on Clocks",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-clocks",
+    "icons": ["clock", "crosshair"],
+    "banner": [
+      "3:30 — what angle? Or: when do the hands",
+      "coincide after 3 o'clock?",
+      "Think in gains: 5.5° per minute"
+    ],
+    "cards": [
+      ["Hand speeds", "0.5°/min · 6°/min", "Hour vs minute", "clock"],
+      ["Angle formula", "|30H − 5.5M|", "H hours, M minutes", "crosshair"],
+      ["Coincidence", "360 ÷ 5.5", "= 65 5/11 min", "repeat"]
+    ],
+    "operators": ["−", "="],
+    "definitions": ["The gain is 5.5°/min", "θ = |30H − 5.5M|", "Gaps close at the gain"],
+    "example": [
+      "Angle between hands at 3:30",
+      "|30×3 − 5.5×30| = |90 − 165|",
+      "75°",
+      "Trap: the minute hand GAINS 5.5°/min"
+    ],
+    "layout": "cards"
+  },
+  {
+    "slug": "qa-calendars",
+    "title": "Problems on Calendars",
+    "subject": "QUANTITATIVE APTITUDE",
+    "topicId": "qa-calendars",
+    "icons": ["list-ordered", "check"],
+    "banner": [
+      "15 August 1947 — which weekday? Or 100 days",
+      "after a Monday.",
+      "Odd days turn dates into weekdays"
+    ],
+    "cards": [
+      ["Odd days", "days mod 7", "Beyond full weeks", "list-ordered"],
+      ["Leap rule", "4 / 100 / 400", "Century exception", "check"],
+      ["Month codes", "code + year", "Shift by odd days", "hash"]
+    ],
+    "operators": ["+", "→"],
+    "definitions": ["365 → 1 odd day", "1900 no, 2000 yes", "Weekday = f(odd days)"],
+    "example": [
+      "Monday + 100 days",
+      "100 mod 7 = 2 odd days",
+      "Wednesday",
+      "Trap: century leap only if divisible by 400"
+    ],
+    "layout": "cards"
+  }
+]

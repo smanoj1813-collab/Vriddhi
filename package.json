@@ -52,7 +52,8 @@
     "test:render:academic": "node --import ./scripts/render-check/domsetup.mjs scripts/render-check/academic.mjs",
     "test:render:role-risk": "node --import ./scripts/render-check/domsetup.mjs scripts/render-check/role-risk.mjs",
     "test:render:faculty": "node --import ./scripts/render-check/domsetup.mjs scripts/render-check/faculty.mjs",
-    "test:render:cost": "node --import ./scripts/render-check/domsetup.mjs scripts/render-check/cost-controls.mjs"
+    "test:render:cost": "node --import ./scripts/render-check/domsetup.mjs scripts/render-check/cost-controls.mjs",
+    "prep:publish-aptitude-1b": "node --import tsx scripts/publish-aptitude-phase1b.mjs"
   },
   "dependencies": {
     "@e965/xlsx": "0.20.3",

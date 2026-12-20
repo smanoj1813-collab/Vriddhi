@@ -11,15 +11,18 @@ import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { QUANT_SUBJECT, QUANT_TOPICS, QUANT_QUESTIONS } from './aptitudeQuantSeedData'
 import { QUANT_PHASE1A_TOPICS } from './aptitudeQuantPhase1A'
 import { QUANT_PHASE1A_QUESTIONS } from './aptitudeQuantPhase1AQuestions'
+import { QUANT_PHASE1B_TOPICS } from './aptitudeQuantPhase1B'
+import { QUANT_PHASE1B_QUESTIONS } from './aptitudeQuantPhase1BQuestions'
 import { REASONING_SUBJECT, REASONING_TOPICS, REASONING_QUESTIONS } from './aptitudeReasoningSeedData'
 import { VERBAL_SUBJECT, VERBAL_TOPICS, VERBAL_QUESTIONS } from './aptitudeVerbalSeedData'
 
 export const APTITUDE_SUBJECTS: PrepSubject[] = [QUANT_SUBJECT, REASONING_SUBJECT, VERBAL_SUBJECT, ...careerSubjects]
 
 // Master-syllabus display order for the Quant catalogue (topics 1–15 of the
-// 147-topic master list, then the remaining bundled topics in master order,
-// with Logarithms created early at its master position 31). `order` fields in
-// the seed match these positions 1:1 — later phases renumber as topics split.
+// 147-topic master list, then the remaining topics in master order through
+// topic 35 — Logarithms keeps its early-created id at master position 35).
+// `order` fields in the seed match these positions 1:1 — later phases
+// renumber as topics split.
 const QUANT_TOPIC_SEQUENCE = [
   'qa-number-system',
   'qa-hcf-lcm',
@@ -37,11 +40,15 @@ const QUANT_TOPIC_SEQUENCE = [
   'qa-profit-loss-discount',
   'qa-discount',
   'qa-simple-compound-interest',
+  'qa-compound-interest',
   'qa-mixtures-alligation',
   'qa-time-work',
   'qa-pipes-cisterns',
-  'qa-boats-streams',
+  'qa-work-wages',
   'qa-speed-time-distance',
+  'qa-trains',
+  'qa-boats-streams',
+  'qa-races-games',
   'qa-clocks',
   'qa-calendars',
   'qa-permutations-combinations',
@@ -54,7 +61,7 @@ const QUANT_TOPIC_SEQUENCE = [
   'qa-logarithms',
 ]
 
-const quantTopics: PrepTopic[] = [...QUANT_TOPICS, ...QUANT_PHASE1A_TOPICS]
+const quantTopics: PrepTopic[] = [...QUANT_TOPICS, ...QUANT_PHASE1A_TOPICS, ...QUANT_PHASE1B_TOPICS]
   .map((topic) => ({ topic, rank: QUANT_TOPIC_SEQUENCE.indexOf(topic.id) }))
   .sort((a, b) => a.rank - b.rank)
   .map(({ topic }) => topic)
@@ -69,6 +76,7 @@ export const SEEDED_APTITUDE_TOPICS: Record<string, PrepTopic[]> = {
 export const SEEDED_APTITUDE_QUESTIONS: UniversalQuestion[] = [
   ...QUANT_QUESTIONS,
   ...QUANT_PHASE1A_QUESTIONS,
+  ...QUANT_PHASE1B_QUESTIONS,
   ...REASONING_QUESTIONS,
   ...VERBAL_QUESTIONS,
   ...careerQuestions,
