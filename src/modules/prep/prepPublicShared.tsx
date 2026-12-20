@@ -69,6 +69,7 @@ import prepPomIntro from '../../assets/prep-images/pom-intro.webp';
 import prepProfitLossPartnership from '../../assets/prep-images/profit-loss-partnership.webp';
 import prepPromotionMix from '../../assets/prep-images/promotion-mix.webp';
 import prepQaAges from '../../assets/prep-images/qa-ages.webp';
+import prepQaAlgebra from '../../assets/prep-images/qa-algebra.webp';
 import prepQaApproximation from '../../assets/prep-images/qa-approximation.webp';
 import prepQaAverages from '../../assets/prep-images/qa-averages.webp';
 import prepQaBoatsStreams from '../../assets/prep-images/qa-boats-streams.webp';
@@ -79,16 +80,23 @@ import prepQaDiscount from '../../assets/prep-images/qa-discount.webp';
 import prepQaDivisibilityRules from '../../assets/prep-images/qa-divisibility-rules.webp';
 import prepQaFractionsDecimals from '../../assets/prep-images/qa-fractions-decimals.webp';
 import prepQaHcfLcm from '../../assets/prep-images/qa-hcf-lcm.webp';
+import prepQaInequalities from '../../assets/prep-images/qa-inequalities.webp';
+import prepQaLinearQuadraticEquations from '../../assets/prep-images/qa-linear-quadratic-equations.webp';
 import prepQaLogarithms from '../../assets/prep-images/qa-logarithms.webp';
 import prepQaMixturesAlligation from '../../assets/prep-images/qa-mixtures-alligation.webp';
 import prepQaNumberSystem from '../../assets/prep-images/qa-number-system.webp';
 import prepQaPartnership from '../../assets/prep-images/qa-partnership.webp';
 import prepQaPercentages from '../../assets/prep-images/qa-percentages.webp';
+import prepQaPermutationsCombinations from '../../assets/prep-images/qa-permutations-combinations.webp';
 import prepQaPipesCisterns from '../../assets/prep-images/qa-pipes-cisterns.webp';
+import prepQaProbability from '../../assets/prep-images/qa-probability.webp';
 import prepQaProfitLossDiscount from '../../assets/prep-images/qa-profit-loss-discount.webp';
+import prepQaProgressions from '../../assets/prep-images/qa-progressions.webp';
+import prepQaQuadraticEquations from '../../assets/prep-images/qa-quadratic-equations.webp';
 import prepQaRacesGames from '../../assets/prep-images/qa-races-games.webp';
 import prepQaRatioProportionPartnership from '../../assets/prep-images/qa-ratio-proportion-partnership.webp';
 import prepQaRoots from '../../assets/prep-images/qa-roots.webp';
+import prepQaSetTheory from '../../assets/prep-images/qa-set-theory.webp';
 import prepQaSimpleCompoundInterest from '../../assets/prep-images/qa-simple-compound-interest.webp';
 import prepQaSimplification from '../../assets/prep-images/qa-simplification.webp';
 import prepQaSpeedTimeDistance from '../../assets/prep-images/qa-speed-time-distance.webp';
@@ -168,6 +176,7 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'profit-loss-partnership.webp': prepProfitLossPartnership,
   'promotion-mix.webp': prepPromotionMix,
   'qa-ages.webp': prepQaAges,
+  'qa-algebra.webp': prepQaAlgebra,
   'qa-approximation.webp': prepQaApproximation,
   'qa-averages.webp': prepQaAverages,
   'qa-boats-streams.webp': prepQaBoatsStreams,
@@ -178,16 +187,23 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'qa-divisibility-rules.webp': prepQaDivisibilityRules,
   'qa-fractions-decimals.webp': prepQaFractionsDecimals,
   'qa-hcf-lcm.webp': prepQaHcfLcm,
+  'qa-inequalities.webp': prepQaInequalities,
+  'qa-linear-quadratic-equations.webp': prepQaLinearQuadraticEquations,
   'qa-logarithms.webp': prepQaLogarithms,
   'qa-mixtures-alligation.webp': prepQaMixturesAlligation,
   'qa-number-system.webp': prepQaNumberSystem,
   'qa-partnership.webp': prepQaPartnership,
   'qa-percentages.webp': prepQaPercentages,
+  'qa-permutations-combinations.webp': prepQaPermutationsCombinations,
   'qa-pipes-cisterns.webp': prepQaPipesCisterns,
+  'qa-probability.webp': prepQaProbability,
   'qa-profit-loss-discount.webp': prepQaProfitLossDiscount,
+  'qa-progressions.webp': prepQaProgressions,
+  'qa-quadratic-equations.webp': prepQaQuadraticEquations,
   'qa-races-games.webp': prepQaRacesGames,
   'qa-ratio-proportion-partnership.webp': prepQaRatioProportionPartnership,
   'qa-roots.webp': prepQaRoots,
+  'qa-set-theory.webp': prepQaSetTheory,
   'qa-simple-compound-interest.webp': prepQaSimpleCompoundInterest,
   'qa-simplification.webp': prepQaSimplification,
   'qa-speed-time-distance.webp': prepQaSpeedTimeDistance,
