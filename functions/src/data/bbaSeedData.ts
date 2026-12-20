@@ -688,7 +688,9 @@ Every commercial transaction alters at least two accounts such that this balance
 - **Going Concern Concept**: Financial statements assume the business will continue for the foreseeable future.
 - **Accrual Concept**: Revenue and expenses are recognized when earned or incurred, not when cash changes hands.
 - **Matching Principle**: Period expenses must match against period revenues.
-- **Prudence (Conservatism)**: Exercise caution under uncertainty without deliberately biasing estimates.`,
+- **Prudence (Conservatism)**: Exercise caution under uncertainty without deliberately biasing estimates.
+
+![Accounting Equation Diagram](acc-mod1-concepts-rules.webp)`,
       formulas: [
         {
           id: 'formula-acc-k1',
@@ -786,7 +788,9 @@ $$\\text{Value of Consignment Stock} = \\text{Proportionate Cost of Unsold Units
    $$\\text{Cost Per Good Unit} = \\frac{\\text{Total Cost} + \\text{Non-Recurring Expenses}}{\\text{Total Units} - \\text{Normal Loss Units}}$$
 2. **Abnormal Loss (Accident/Fire/Theft)**:
    - Treated as an independent business loss credited to Consignment A/c and debited to Abnormal Loss A/c.
-   $$\\text{Net Abnormal Loss to P\\&L} = \\text{Total Cost of Lost Units} - \\text{Insurance Claim Received}$$`,
+   $$\\text{Net Abnormal Loss to P\\&L} = \\text{Total Cost of Lost Units} - \\text{Insurance Claim Received}$$
+
+![Consignment Stock and Abnormal Loss Diagram](acc-mod3-consignment.webp)`,
       formulas: [
         {
           id: 'formula-cons-1',
@@ -885,7 +889,9 @@ A machine costs ₹1,00,000 and has a residual value of ₹10,000. Over five ful
 
 If sold then for ₹70,000, the gain is ₹6,000. Debit Bank ₹70,000 and Accumulated Depreciation ₹36,000; credit Machinery ₹1,00,000 and Gain on Disposal ₹6,000.
 
-If the expected consumption pattern changes, revise the method prospectively. Apply the revised estimate to the remaining depreciable amount without rewriting prior charges.`,
+If the expected consumption pattern changes, revise the method prospectively. Apply the revised estimate to the remaining depreciable amount without rewriting prior charges.
+
+![Depreciation SLM vs WDV Diagram](acc-mod4-depreciation-slm-wdv.webp)`,
       formulas: [
         {
           id: 'formula-dep-1',
@@ -963,7 +969,7 @@ Accounting records flow **Journal (book of original entry) to Ledger (classified
 ### Exam Focus
 **Error of principle vs commission**: principle: wrong account head (capital treated as revenue); commission: right head, wrong person/amount.
 
-![Journal Ledger Trial Balance Diagram](financial-statements.png)`,
+![Journal Ledger Trial Balance Diagram](acc-mod2-journal-ledger-trial-balance.webp)`,
             formulas: [
               { id: 'formula-acc-mod2-journal-ledger-trial-balance-1', label: 'Journal entry', formula: 'Debit the receiver and credit the giver for personal accounts', exampleQ: 'Purchased goods Rs 10,000 from Ram on credit.', exampleA: 'Debit Purchases A/c Rs 10,000; Credit Ram A/c Rs 10,000.' },
               { id: 'formula-acc-mod2-journal-ledger-trial-balance-2', label: 'Trial balance check', formula: 'Sum of debit balances must equal Sum of credit balances', exampleQ: 'Debit total Rs 5,20,000; credit total Rs 5,15,000.', exampleA: 'Difference Rs 5,000 goes to Suspense A/c until located.' },
@@ -1030,7 +1036,7 @@ Final accounts of a trading concern: **Trading Account** (gross profit), **Profi
 ### Exam Focus
 **Every adjustment passes two effects**: one in the nominal account (trading/P&L) and one in the balance sheet. Forgetting the second loses marks.
 
-![Final Accounts Diagram](financial-statements.png)`,
+![Final Accounts Diagram](acc-mod5-final-accounts-adjustments.webp)`,
             formulas: [
               { id: 'formula-acc-mod5-final-accounts-adjustments-1', label: 'Gross profit', formula: 'GP = Net sales minus (Opening stock + Purchases + Direct expenses minus Closing stock)', exampleQ: 'Opening stock Rs 20k, purchases Rs 80k, direct expenses Rs 5k, closing stock Rs 15k.', exampleA: 'COGS = 90k; GP = Sales minus Rs 90k.' },
               { id: 'formula-acc-mod5-final-accounts-adjustments-2', label: 'Net profit', formula: 'NP = Gross profit plus other incomes minus indirect expenses', exampleQ: 'GP Rs 1,20,000; indirect Rs 70,000; other income Rs 10,000.', exampleA: 'NP = Rs 60,000.' },
