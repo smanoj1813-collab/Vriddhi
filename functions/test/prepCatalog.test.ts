@@ -41,6 +41,13 @@ import { MBA_SUBJECTS, SEEDED_MBA_TOPICS, SEEDED_MBA_QUESTIONS } from '../src/da
 import { BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS } from '../src/data/bcaSeedData.ts'
 import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src/data/bcomSeedData.ts'
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
+import { VERBAL_SUBJECT, VERBAL_TOPICS } from '../src/data/aptitudeVerbalSeedData.ts'
+import {
+  DATA_INTERPRETATION_SUBJECT,
+  DATA_INTERPRETATION_TOPIC,
+  DATA_INTERPRETATION_TOPICS,
+  DATA_INTERPRETATION_QUESTIONS,
+} from '../src/data/aptitudeDataInterpretationSeedData.ts'
 import {
   UNIVERSAL_ACADEMIC_BUNDLE,
   universalAcademicSupplementFor,
@@ -48,6 +55,12 @@ import {
 
 const quantPhase1dBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/quant-1d.json', import.meta.url), 'utf8')) as Array<{
   topicId: string; cards: [string, string, string][]; example: [string, string, string, string]
+}>
+const phase2LrBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase2-lr.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
+}>
+const phase3VerbalBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase3-verbal.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
 }>
 
 interface ProgramFixture {
@@ -450,10 +463,10 @@ describe('shared placement catalogue', () => {
     assert.equal(report.valid, true)
   })
 
-  it('ships five placement subjects on the aptitude track for every program', () => {
+  it('ships six placement subjects on the aptitude track for every program', () => {
     assert.deepEqual(
       APTITUDE_SUBJECTS.map((s) => s.id),
-      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep'],
+      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep', 'apt-data-interpretation'],
     )
     for (const subject of APTITUDE_SUBJECTS) {
       assert.equal(subject.track, 'aptitude', `${subject.id} is not on the aptitude track`)
@@ -466,7 +479,8 @@ describe('shared placement catalogue', () => {
   it('every topic is grouped into a named module and ordered sequentially per subject', () => {
     for (const subject of APTITUDE_SUBJECTS) {
       const list = SEEDED_APTITUDE_TOPICS[subject.id] ?? []
-      assert.ok(list.length >= 12, `${subject.id} has only ${list.length} topics`)
+      const minimumTopics = subject.id === 'apt-data-interpretation' ? 1 : 12
+      assert.ok(list.length >= minimumTopics, `${subject.id} has only ${list.length} topics`)
       assert.deepEqual(list.map((t) => t.order), list.map((_, i) => i + 1), `${subject.id} order out of sequence`)
       for (const t of list) {
         assert.ok(t.moduleNumber >= 1, `${t.id} missing moduleNumber`)
@@ -870,7 +884,8 @@ it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => 
     'qa-coordinate-geometry', 'qa-trigonometry',
   ]
   assert.deepEqual(quantTopics.filter(t => topicIds.includes(t.id)).map(t => t.order), [37, 38, 39, 40, 41])
-  assert.equal(quantTopics.find(t => t.id === 'qa-data-interpretation')?.order, 42)
+  assert.equal(quantTopics.length, 41)
+  assert.equal(quantTopics.find(t => t.id === 'qa-data-interpretation'), undefined)
   assert.equal(quantPhase1dBoards.length, topicIds.length)
   const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
   const questions = new Map(SEEDED_APTITUDE_QUESTIONS.map(q => [q.id, q]))
@@ -887,6 +902,74 @@ it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => 
   assert.equal(questions.get('q-qa-geo-01')?.prepTags.topicIds.includes('qa-trigonometry'), true)
   assert.equal(questions.get('q-qa-men-02')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
   assert.equal(questions.get('q-qa-mensuration-apply')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
+})
+
+it('migrates Data Interpretation into its own subject without changing stable topic or question IDs', () => {
+  const quantTopics = SEEDED_APTITUDE_TOPICS['apt-quantitative-aptitude']
+  const quantSubject = APTITUDE_SUBJECTS.find(subject => subject.id === 'apt-quantitative-aptitude')
+  assert.equal(quantSubject?.topicCount, 41)
+  assert.equal(quantTopics.length, 41)
+  assert.deepEqual(quantTopics.map(topic => topic.order), Array.from({ length: 41 }, (_, index) => index + 1))
+  assert.equal(quantTopics.some(topic => topic.id === 'qa-data-interpretation'), false)
+
+  assert.equal(DATA_INTERPRETATION_SUBJECT.id, 'apt-data-interpretation')
+  assert.equal(DATA_INTERPRETATION_SUBJECT.topicCount, 1)
+  assert.equal(DATA_INTERPRETATION_TOPICS.length, 1)
+  assert.equal(DATA_INTERPRETATION_TOPIC.id, 'qa-data-interpretation')
+  assert.equal(DATA_INTERPRETATION_TOPIC.subjectId, DATA_INTERPRETATION_SUBJECT.id)
+  assert.equal(DATA_INTERPRETATION_TOPIC.order, 1)
+  assert.deepEqual(DATA_INTERPRETATION_TOPIC.featuredQuestionIds, [
+    'q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply',
+  ])
+  assert.deepEqual(DATA_INTERPRETATION_QUESTIONS.map(question => question.id), DATA_INTERPRETATION_TOPIC.featuredQuestionIds)
+  for (const question of DATA_INTERPRETATION_QUESTIONS) {
+    assert.equal(question.prepTags.subjectId, DATA_INTERPRETATION_SUBJECT.id)
+    assert.deepEqual(question.prepTags.topicIds, [DATA_INTERPRETATION_TOPIC.id])
+    assert.equal(SEEDED_APTITUDE_QUESTIONS.filter(item => item.id === question.id).length, 1)
+  }
+})
+
+it('keeps Phase 2 Logical Reasoning boards aligned to all 18 existing topics', () => {
+  const lrTopics = SEEDED_APTITUDE_TOPICS['apt-logical-reasoning']
+  const lrSubject = APTITUDE_SUBJECTS.find(s => s.id === 'apt-logical-reasoning')
+  assert.equal(lrSubject?.topicCount, 18)
+  assert.deepEqual(lrTopics.map(t => t.order), Array.from({ length: 18 }, (_, i) => i + 1))
+  assert.equal(phase2LrBoards.length, 18)
+  assert.equal(new Set(phase2LrBoards.map(b => b.topicId)).size, 18)
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  for (const board of phase2LrBoards) {
+    assert.equal(board.layout, 'sketch', `${board.topicId}: Phase 2 must use the approved sketch pattern`)
+    const topic = lrTopics.find(t => t.id === board.topicId)
+    assert.ok(topic, `missing topic ${board.topicId}`)
+    assert.equal(topic!.title, board.title, `${board.topicId}: title drift`)
+    assert.ok(topic!.explanationMd.includes(`![${board.title} Diagram](${board.topicId}.webp)`), `${board.topicId}: missing image`)
+    for (const [index, [label]] of board.nodes.entries()) {
+      assert.ok(topic!.explanationMd.includes(`**Panel ${index + 1} — ${label}**`), `${board.topicId}: panel ${index + 1} label drift`)
+    }
+    assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
+    assert.match(renderer, new RegExp(`['\"]${board.topicId}\\.webp['\"]\\s*:`), `${board.topicId}: image missing from registry`)
+  }
+})
+
+it('keeps Phase 3 Verbal boards aligned to all 14 existing topics', () => {
+  assert.equal(VERBAL_SUBJECT.id, 'apt-verbal-ability')
+  assert.equal(VERBAL_SUBJECT.topicCount, 14)
+  assert.equal(VERBAL_TOPICS.length, 14)
+  assert.equal(phase3VerbalBoards.length, 14)
+  assert.equal(new Set(phase3VerbalBoards.map(board => board.topicId)).size, 14)
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  for (const board of phase3VerbalBoards) {
+    assert.equal(board.layout, 'sketch', `${board.topicId}: Phase 3 must use the approved sketch pattern`)
+    const topic = VERBAL_TOPICS.find(item => item.id === board.topicId)
+    assert.ok(topic, `missing topic ${board.topicId}`)
+    assert.equal(topic!.title, board.title, `${board.topicId}: title drift`)
+    assert.ok(topic!.explanationMd.includes(`![${board.title} Diagram](${board.topicId}.webp)`), `${board.topicId}: missing image`)
+    for (const [index, [label]] of board.nodes.entries()) {
+      assert.ok(topic!.explanationMd.includes(`**Panel ${index + 1} — ${label}**`), `${board.topicId}: panel ${index + 1} label drift`)
+    }
+    assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
+    assert.ok(renderer.includes(`'${board.topicId}.webp':`), `${board.topicId}: image missing from registry`)
+  }
 })
 
 it('requires scoped university evidence, not just a plausible course title', () => {

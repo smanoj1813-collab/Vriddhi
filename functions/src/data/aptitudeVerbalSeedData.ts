@@ -11,6 +11,7 @@
 
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { ALL_PROGRAMS, VA_SUBJECT_ID, mcq, subs, topic } from './aptitudeShared'
+import { VERBAL_PHASE3_BOARD_COPY } from './aptitudeVerbalPhase3Boards'
 
 const S = VA_SUBJECT_ID
 
@@ -1779,7 +1780,7 @@ Connectors to show coherence: *firstly, secondly, moreover, however, for instanc
   ],
 })
 
-export const VERBAL_TOPICS: PrepTopic[] = [
+const VERBAL_BASE_TOPICS: PrepTopic[] = [
   vaPartsOfSpeech,
   vaTenses,
   vaAgreement,
@@ -1795,6 +1796,25 @@ export const VERBAL_TOPICS: PrepTopic[] = [
   vaReadingComprehension,
   vaWrittenCommunication,
 ]
+
+// Phase 3 pairs every stable Verbal topic with its approved whiteboard-sketch
+// illustration; the authored explanation and questions remain intact.
+export const VERBAL_TOPICS: PrepTopic[] = VERBAL_BASE_TOPICS.map((topic) => {
+  const board = VERBAL_PHASE3_BOARD_COPY[topic.id as keyof typeof VERBAL_PHASE3_BOARD_COPY]
+  if (!board) return topic
+  const [heading, ...body] = topic.explanationMd.split('\n')
+  const readingBoard = [
+    '### Reading the board',
+    `- **Panel 1 — ${board.labels[0]}**: identify the sentence feature or reading task first.`,
+    `- **Panel 2 — ${board.labels[1]}**: apply the relevant grammar, meaning or structure rule.`,
+    `- **Panel 3 — ${board.labels[2]}**: check that the completed language is clear and faithful to context.`,
+    `- **Exam trap (bottom strip)**: ${board.examTrap}`,
+  ].join('\n')
+  return {
+    ...topic,
+    explanationMd: `${heading}\n\n![${topic.title} Diagram](${topic.id}.webp)\n\n${body.join('\n').trim()}\n\n${readingBoard}\n`,
+  }
+})
 
 export const VERBAL_QUESTIONS: UniversalQuestion[] = [
   mcq({ id: 'q-va-pos-01', subjectId: S, topicId: 'va-parts-of-speech-articles-prepositions', difficulty: 'basic',

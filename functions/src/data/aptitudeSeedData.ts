@@ -19,8 +19,19 @@ import { QUANT_PHASE1D_TOPICS } from './aptitudeQuantPhase1D'
 import { QUANT_PHASE1D_QUESTIONS } from './aptitudeQuantPhase1DQuestions'
 import { REASONING_SUBJECT, REASONING_TOPICS, REASONING_QUESTIONS } from './aptitudeReasoningSeedData'
 import { VERBAL_SUBJECT, VERBAL_TOPICS, VERBAL_QUESTIONS } from './aptitudeVerbalSeedData'
+import {
+  DATA_INTERPRETATION_SUBJECT,
+  DATA_INTERPRETATION_TOPICS,
+  DATA_INTERPRETATION_QUESTIONS,
+} from './aptitudeDataInterpretationSeedData'
 
-export const APTITUDE_SUBJECTS: PrepSubject[] = [QUANT_SUBJECT, REASONING_SUBJECT, VERBAL_SUBJECT, ...careerSubjects]
+export const APTITUDE_SUBJECTS: PrepSubject[] = [
+  QUANT_SUBJECT,
+  REASONING_SUBJECT,
+  VERBAL_SUBJECT,
+  ...careerSubjects,
+  DATA_INTERPRETATION_SUBJECT,
+]
 
 // Master-syllabus display order for the Quant catalogue (topics 1–15 of the
 // 147-topic master list, then the remaining topics in master order through
@@ -69,7 +80,6 @@ const QUANT_TOPIC_SEQUENCE = [
   'qa-mensuration-3d',
   'qa-coordinate-geometry',
   'qa-trigonometry',
-  'qa-data-interpretation',
 ]
 
 // New Phase 1C records intentionally override the matching legacy IDs while
@@ -80,6 +90,7 @@ const quantTopicById = new Map(
     .map((topic) => [topic.id, topic] as const),
 )
 const quantTopics: PrepTopic[] = [...quantTopicById.values()]
+  .filter((topic) => topic.id !== 'qa-data-interpretation')
   .map((topic) => ({ topic, rank: QUANT_TOPIC_SEQUENCE.indexOf(topic.id) }))
   .sort((a, b) => a.rank - b.rank)
   .map(({ topic }) => topic)
@@ -88,15 +99,21 @@ export const SEEDED_APTITUDE_TOPICS: Record<string, PrepTopic[]> = {
   [QUANT_SUBJECT.id]: quantTopics,
   [REASONING_SUBJECT.id]: REASONING_TOPICS,
   [VERBAL_SUBJECT.id]: VERBAL_TOPICS,
+  [DATA_INTERPRETATION_SUBJECT.id]: DATA_INTERPRETATION_TOPICS,
   ...careerTopics,
 }
 
-export const SEEDED_APTITUDE_QUESTIONS: UniversalQuestion[] = [
+const quantQuestionSources = [
   ...QUANT_QUESTIONS,
   ...QUANT_PHASE1A_QUESTIONS,
   ...QUANT_PHASE1B_QUESTIONS,
   ...QUANT_PHASE1C_QUESTIONS,
   ...QUANT_PHASE1D_QUESTIONS,
+]
+
+export const SEEDED_APTITUDE_QUESTIONS: UniversalQuestion[] = [
+  ...quantQuestionSources.filter((question) => !question.prepTags.topicIds.includes('qa-data-interpretation')),
+  ...DATA_INTERPRETATION_QUESTIONS,
   ...REASONING_QUESTIONS,
   ...VERBAL_QUESTIONS,
   ...careerQuestions,

@@ -1,0 +1,776 @@
+[
+  {
+    "slug": "lr-number-series",
+    "title": "Number Series",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-number-series",
+    "icons": [
+      "chart-no-axes-combined",
+      "scan-search"
+    ],
+    "banner": [
+      "Sequence: 2, 5, 10, 17, 26, ?",
+      "Which rule fits every step?",
+      "Check gaps before special numbers"
+    ],
+    "rule": "One rule fits all terms",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Scan differences",
+        "chart-no-axes-combined",
+        "3, 5, 7, 9",
+        "Take first differences"
+      ],
+      [
+        "Test the rule",
+        "calculator",
+        "Odd gaps rise by 2",
+        "Check a second pattern if needed"
+      ],
+      [
+        "Verify next term",
+        "check",
+        "Next gap is 11",
+        "Confirm against every term"
+      ]
+    ],
+    "example": [
+      "2, 5, 10, 17, 26, ?",
+      "Gaps: 3, 5, 7, 9; next is 11.",
+      "37",
+      "Check alternating terms before one rule."
+    ]
+  },
+  {
+    "slug": "lr-letter-alphanumeric-series",
+    "title": "Letter, Alphanumeric & Word Series",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-letter-alphanumeric-series",
+    "icons": [
+      "alphabet",
+      "list-ordered"
+    ],
+    "banner": [
+      "Series: A2, C4, F6, J8, ?",
+      "Letters and numbers may follow separate rules.",
+      "Split the sequence into independent tracks"
+    ],
+    "rule": "Separate each position",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Map letters",
+        "binary",
+        "A=1, C=3, F=6, J=10",
+        "Use alphabet positions"
+      ],
+      [
+        "Split tracks",
+        "list-ordered",
+        "+2, +3, +4",
+        "Read letters apart from digits"
+      ],
+      [
+        "Check wraparound",
+        "rotate-cw",
+        "Next letter: O",
+        "Confirm direction and endpoint"
+      ]
+    ],
+    "example": [
+      "A2, C4, F6, J8, ?",
+      "Letter jumps +2, +3, +4; digit +2.",
+      "O10",
+      "Use A=1 only when alphabet positions fit."
+    ]
+  },
+  {
+    "slug": "lr-analogy-classification",
+    "title": "Analogy & Odd One Out (Classification)",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-analogy-classification",
+    "icons": [
+      "link",
+      "scan-search"
+    ],
+    "banner": [
+      "Bird : Nest :: Bee : ?",
+      "Find the relation before choosing.",
+      "Apply the same link to both pairs"
+    ],
+    "rule": "Name the exact relation",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Name the link",
+        "tag",
+        "Animal : home",
+        "State what connects the pair"
+      ],
+      [
+        "Compare both pairs",
+        "arrow-left-right",
+        "Bird builds/uses a nest",
+        "Match direction and category"
+      ],
+      [
+        "Exclude mismatch",
+        "list-filter",
+        "Bee uses a hive",
+        "Reject choices with another link"
+      ]
+    ],
+    "example": [
+      "Bird : Nest :: Bee : ?",
+      "Both are animal-to-dwelling pairs.",
+      "Hive",
+      "Match the relation, not a shared word."
+    ]
+  },
+  {
+    "slug": "lr-coding-decoding",
+    "title": "Coding-Decoding",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-coding-decoding",
+    "icons": [
+      "binary",
+      "arrow-right-left"
+    ],
+    "banner": [
+      "COMPUTER → DPNQVUFS",
+      "Infer the position-wise transformation.",
+      "Test the rule on every letter"
+    ],
+    "rule": "Decode before encoding",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Anchor the rule",
+        "scan",
+        "C→D is +1",
+        "Compare known pairs"
+      ],
+      [
+        "Track positions",
+        "list-ordered",
+        "Each letter shifts +1",
+        "Check wraparound and order"
+      ],
+      [
+        "Test one example",
+        "check",
+        "Rule fits all letters",
+        "Apply only after validation"
+      ]
+    ],
+    "example": [
+      "Encode SCIENCE using +1 per letter.",
+      "S→T, C→D, I→J, E→F, N→O.",
+      "TDJFODF",
+      "Check every letter before reusing a shift."
+    ]
+  },
+  {
+    "slug": "lr-blood-relations",
+    "title": "Blood Relations",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-blood-relations",
+    "icons": [
+      "users",
+      "git-branch"
+    ],
+    "banner": [
+      "A says: B is my mother's only son.",
+      "Who is B to A?",
+      "Draw the family links from the speaker"
+    ],
+    "rule": "Use the speaker's view",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Fix the speaker",
+        "user-round",
+        "All links are from A",
+        "Mark who is speaking"
+      ],
+      [
+        "Draw generations",
+        "git-branch",
+        "Parents above; children below",
+        "Use only stated relationships"
+      ],
+      [
+        "Trace the pair",
+        "route",
+        "Mother's son → A or brother",
+        "Walk links to the asked person"
+      ]
+    ],
+    "example": [
+      "A says: B is my mother’s only son.",
+      "A's mother has one son; A's gender is unstated.",
+      "B may be A or A’s brother.",
+      "Resolve 'only son' from the speaker's view."
+    ]
+  },
+  {
+    "slug": "lr-direction-sense",
+    "title": "Direction Sense & Distance",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-direction-sense",
+    "icons": [
+      "navigation",
+      "move-up-right"
+    ],
+    "banner": [
+      "Walk 3 km east, then 4 km north.",
+      "How far from the start?",
+      "Plot turns; then reduce net movement"
+    ],
+    "rule": "Route versus displacement",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Mark north",
+        "compass",
+        "Fix the starting direction",
+        "Set a consistent map"
+      ],
+      [
+        "Plot each move",
+        "route",
+        "East 3; north 4",
+        "Turn from current heading"
+      ],
+      [
+        "Reduce displacement",
+        "move-up-right",
+        "√(3²+4²)=5",
+        "Use net horizontal and vertical change"
+      ]
+    ],
+    "example": [
+      "3 km east, then 4 km north.",
+      "Net legs are perpendicular: √(9+16).",
+      "5 km from start",
+      "Displacement is not route length."
+    ]
+  },
+  {
+    "slug": "lr-order-ranking",
+    "title": "Order & Ranking",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-order-ranking",
+    "icons": [
+      "list-ordered",
+      "arrow-down-up"
+    ],
+    "banner": [
+      "Riya is 8th from the top and 13th from the bottom.",
+      "How many people are ranked?",
+      "Use both ends without double-counting"
+    ],
+    "rule": "Subtract one overlap",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Write relations",
+        "list-ordered",
+        "Use < and > consistently",
+        "Translate comparisons"
+      ],
+      [
+        "Anchor both ends",
+        "arrow-down-up",
+        "Top 8; bottom 13",
+        "Mark the same person's rank"
+      ],
+      [
+        "Check the total",
+        "calculator",
+        "8+13−1=20",
+        "Subtract the overlap once"
+      ]
+    ],
+    "example": [
+      "8th from top; 13th from bottom.",
+      "Total = top rank + bottom rank − 1.",
+      "20 people",
+      "Opposite-end ranks overlap by one person."
+    ]
+  },
+  {
+    "slug": "lr-seating-arrangement",
+    "title": "Seating Arrangement: Linear & Circular",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-seating-arrangement",
+    "icons": [
+      "circle-dashed",
+      "armchair"
+    ],
+    "banner": [
+      "Six people face the centre of a circle.",
+      "Place everyone from the clues.",
+      "Fix orientation before interpreting left and right"
+    ],
+    "rule": "Facing flips left/right",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Set orientation",
+        "compass",
+        "Centre-facing seats",
+        "Choose a consistent viewpoint"
+      ],
+      [
+        "Place fixed clues",
+        "pin",
+        "Anchor a direct relation",
+        "Start with certain positions"
+      ],
+      [
+        "Check each clue",
+        "list-checks",
+        "Verify around the circle",
+        "Test all relations before answering"
+      ]
+    ],
+    "example": [
+      "P is left of Q; both face the centre.",
+      "For centre-facing, left is clockwise.",
+      "Place P clockwise from Q",
+      "Facing flips left/right"
+    ]
+  },
+  {
+    "slug": "lr-puzzles",
+    "title": "Puzzles: Floors, Scheduling, Boxes & Tabular",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-puzzles",
+    "icons": [
+      "grid-3x3",
+      "layers-2"
+    ],
+    "banner": [
+      "Assign people to floors using several clues.",
+      "What is certain, and what is only possible?",
+      "Build a table and track constraints"
+    ],
+    "rule": "Fix clues before cases",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "List slots",
+        "table-properties",
+        "One row per person",
+        "Set the entities and positions"
+      ],
+      [
+        "Place fixed clues",
+        "pin",
+        "Use absolute statements first",
+        "Record direct placements"
+      ],
+      [
+        "Split cases",
+        "git-branch",
+        "Branch only when needed",
+        "Reject contradictions early"
+      ]
+    ],
+    "example": [
+      "A above B; C floor 1; D not on 3.",
+      "Fix C; test A/B placements against D.",
+      "Keep consistent cases",
+      "Negative clues eliminate; they don't place."
+    ]
+  },
+  {
+    "slug": "lr-syllogism",
+    "title": "Syllogisms",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-syllogism",
+    "icons": [
+      "shapes",
+      "check"
+    ],
+    "banner": [
+      "All cats are animals; some animals are pets.",
+      "Must some cats be pets?",
+      "Draw the smallest diagram allowed"
+    ],
+    "rule": "Possible is not certain",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Translate terms",
+        "shapes",
+        "All A are inside B",
+        "Represent only the given claim"
+      ],
+      [
+        "Test a case",
+        "scan-search",
+        "Pets may lie outside cats",
+        "Try a valid counterexample"
+      ],
+      [
+        "Mark certainty",
+        "badge-check",
+        "No forced cat–pet overlap",
+        "Keep only what must follow"
+      ]
+    ],
+    "example": [
+      "All cats are animals; some animals are pets.",
+      "Pets could lie outside the cat set.",
+      "No definite overlap",
+      "Possible overlap is not certain."
+    ]
+  },
+  {
+    "slug": "lr-statement-reasoning",
+    "title": "Statements: Assumptions, Conclusions, Arguments & Courses of Action",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-statement-reasoning",
+    "icons": [
+      "message-square-text",
+      "scale"
+    ],
+    "banner": [
+      "A claim is followed by an inference or action.",
+      "What follows from the stated facts alone?",
+      "Separate evidence from added assumptions"
+    ],
+    "rule": "Stay within the statement",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Scope the claim",
+        "scan-text",
+        "Identify exact subject and claim",
+        "Do not widen its meaning"
+      ],
+      [
+        "Check support",
+        "scale",
+        "Link evidence to conclusion",
+        "Test whether it must follow"
+      ],
+      [
+        "Assess action",
+        "circle-check",
+        "Feasible and relevant",
+        "Match action to the stated issue"
+      ]
+    ],
+    "example": [
+      "Roads flood after heavy rain because drains are blocked.",
+      "Drain repair targets the stated cause.",
+      "Drain maintenance is relevant",
+      "Do not add facts beyond the statement."
+    ]
+  },
+  {
+    "slug": "lr-data-sufficiency",
+    "title": "Data Sufficiency",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-data-sufficiency",
+    "icons": [
+      "database",
+      "list-checks"
+    ],
+    "banner": [
+      "Is x determined by the given statements?",
+      "Decide if enough information is available.",
+      "Test each statement alone before combining"
+    ],
+    "rule": "Decide, don't over-solve",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Name the unknown",
+        "circle-help",
+        "What exact value is asked?",
+        "Write the target first"
+      ],
+      [
+        "Test separately",
+        "list-checks",
+        "Can statement 1 decide it?",
+        "Do not combine too soon"
+      ],
+      [
+        "Combine if needed",
+        "combine",
+        "Check uniqueness",
+        "More than one value means insufficient"
+      ]
+    ],
+    "example": [
+      "Is x determined? (1) x+y=10; (2) y=4.",
+      "Each alone is insufficient; together x=6.",
+      "Both statements together suffice",
+      "Decide, don't over-solve"
+    ]
+  },
+  {
+    "slug": "lr-coded-inequalities",
+    "title": "Coded Inequalities & Mathematical Operations",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-coded-inequalities",
+    "icons": [
+      "git-merge",
+      "binary"
+    ],
+    "banner": [
+      "Decode symbols before comparing A, B and C.",
+      "Which relation is forced?",
+      "Join only compatible inequalities"
+    ],
+    "rule": "Equality may remain",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Decode symbols",
+        "binary",
+        "Map each sign to its meaning",
+        "Rewrite in ordinary notation"
+      ],
+      [
+        "Join the chain",
+        "git-merge",
+        "Use a shared middle term",
+        "Combine only compatible links"
+      ],
+      [
+        "Test equality",
+        "equal",
+        "Check strict versus inclusive",
+        "Try boundary cases"
+      ]
+    ],
+    "example": [
+      "A ≤ B and B ≤ C.",
+      "Then A≤C, but equality can hold.",
+      "A ≤ C, not always A < C",
+      "Inclusive inequalities can allow equality."
+    ]
+  },
+  {
+    "slug": "lr-cubes-dice",
+    "title": "Cubes & Dice",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-cubes-dice",
+    "icons": [
+      "box",
+      "rotate-3d"
+    ],
+    "banner": [
+      "Two views show a die in different positions.",
+      "Which faces can be opposite?",
+      "Track neighbours through rotations"
+    ],
+    "rule": "Rotation keeps neighbours",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Record a view",
+        "box",
+        "Note top and visible sides",
+        "Keep each orientation explicit"
+      ],
+      [
+        "Compare neighbours",
+        "scan",
+        "Shared face fixes a pivot",
+        "Use common adjacent faces"
+      ],
+      [
+        "Rotate the die",
+        "rotate-3d",
+        "Turn, do not mirror",
+        "Preserve clockwise order"
+      ]
+    ],
+    "example": [
+      "Rotate the die with its top fixed.",
+      "Side faces cycle; opposite pairs stay.",
+      "Opposite sides stay opposite",
+      "Rotation keeps neighbours"
+    ]
+  },
+  {
+    "slug": "lr-non-verbal-reasoning",
+    "title": "Non-Verbal Reasoning: Figure Series, Mirror & Water Images, Paper Folding",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-non-verbal-reasoning",
+    "icons": [
+      "shapes",
+      "flip-horizontal"
+    ],
+    "banner": [
+      "A figure changes across a sequence or reflection.",
+      "Which option preserves the rule?",
+      "Compare one visual feature at a time"
+    ],
+    "rule": "Reflection is not rotation",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Find the changing feature",
+        "scan",
+        "Count, angle, fill or position",
+        "Compare consecutive figures"
+      ],
+      [
+        "Track orientation",
+        "rotate-cw",
+        "Turn or reflect deliberately",
+        "Use a fixed reference point"
+      ],
+      [
+        "Check candidates",
+        "list-checks",
+        "Reject one-rule violations",
+        "Verify all features together"
+      ]
+    ],
+    "example": [
+      "Reflect an east-pointing arrow vertically.",
+      "Horizontal direction reverses; vertical stays.",
+      "It points west",
+      "Reflection is not rotation"
+    ]
+  },
+  {
+    "slug": "lr-logical-venn-diagrams",
+    "title": "Logical Venn Diagrams & Set-Based Reasoning",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-logical-venn-diagrams",
+    "icons": [
+      "shapes",
+      "circle-dot"
+    ],
+    "banner": [
+      "Some artists are readers; no reader is idle.",
+      "What does the diagram force?",
+      "Separate definite regions from possible ones"
+    ],
+    "rule": "Use stated relations only",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Name each set",
+        "tags",
+        "One region per category",
+        "Translate the terms"
+      ],
+      [
+        "Place certainty",
+        "shapes",
+        "Subset and exclusion first",
+        "Mark forced overlaps"
+      ],
+      [
+        "Check regions",
+        "circle-dot",
+        "Do not invent exhaustiveness",
+        "Test every claimed conclusion"
+      ]
+    ],
+    "example": [
+      "Some artists read; no reader is idle.",
+      "The artist-reader overlap is outside idle.",
+      "Some artists are not idle",
+      "Use stated relations only"
+    ]
+  },
+  {
+    "slug": "lr-input-output",
+    "title": "Input-Output (Machine) Reasoning",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-input-output",
+    "icons": [
+      "workflow",
+      "list-ordered"
+    ],
+    "banner": [
+      "Compare each machine step with the last.",
+      "What operation happens in each stage?",
+      "Track the item that changes position"
+    ],
+    "rule": "Infer one step at a time",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Compare steps",
+        "scan-search",
+        "Input → step 1",
+        "Locate the first change"
+      ],
+      [
+        "Track one item",
+        "move-right",
+        "Follow its path",
+        "Distinguish fixed and moving values"
+      ],
+      [
+        "Predict cautiously",
+        "circle-check",
+        "Validate with all stages",
+        "Use only a repeated rule"
+      ]
+    ],
+    "example": [
+      "Input: 41 23 15; step 1: 15 41 23.",
+      "The minimum moves to the front; test repeats.",
+      "Do not infer unseen steps yet",
+      "One move may not reveal the full cycle."
+    ]
+  },
+  {
+    "slug": "lr-cryptarithmetic-decision-tables",
+    "title": "Cryptarithmetic & Decision Tables",
+    "subject": "LOGICAL REASONING",
+    "topicId": "lr-cryptarithmetic-decision-tables",
+    "icons": [
+      "calculator",
+      "table-properties"
+    ],
+    "banner": [
+      "SEND + MORE = MONEY",
+      "Each letter hides a digit; carries matter.",
+      "Work column by column, then verify"
+    ],
+    "rule": "Carries constrain digits",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Assign constraints",
+        "list-checks",
+        "Different letters, different digits",
+        "Use only puzzle-stated rules"
+      ],
+      [
+        "Track carries",
+        "calculator",
+        "Align units and columns",
+        "Propagate each forced value"
+      ],
+      [
+        "Verify all columns",
+        "check",
+        "Recheck the full sum",
+        "For tables, apply rules in order"
+      ]
+    ],
+    "example": [
+      "SEND + MORE = MONEY",
+      "Carries constrain the columns.",
+      "Solve with carries, then check the sum",
+      "Carries constrain digits"
+    ]
+  }
+]

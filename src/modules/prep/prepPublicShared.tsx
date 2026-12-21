@@ -58,6 +58,24 @@ import prepHrmFunctions from '../../assets/prep-images/hrm-functions.webp';
 import prepIndexNumbers from '../../assets/prep-images/index-numbers.webp';
 import prepInterestAnnuities from '../../assets/prep-images/interest-annuities.webp';
 import prepLeadershipMotivation from '../../assets/prep-images/leadership-motivation.webp';
+import prepLrAnalogyClassification from '../../assets/prep-images/lr-analogy-classification.webp';
+import prepLrBloodRelations from '../../assets/prep-images/lr-blood-relations.webp';
+import prepLrCodingDecoding from '../../assets/prep-images/lr-coding-decoding.webp';
+import prepLrCodedInequalities from '../../assets/prep-images/lr-coded-inequalities.webp';
+import prepLrCryptarithmeticDecisionTables from '../../assets/prep-images/lr-cryptarithmetic-decision-tables.webp';
+import prepLrCubesDice from '../../assets/prep-images/lr-cubes-dice.webp';
+import prepLrDataSufficiency from '../../assets/prep-images/lr-data-sufficiency.webp';
+import prepLrDirectionSense from '../../assets/prep-images/lr-direction-sense.webp';
+import prepLrInputOutput from '../../assets/prep-images/lr-input-output.webp';
+import prepLrLetterAlphanumericSeries from '../../assets/prep-images/lr-letter-alphanumeric-series.webp';
+import prepLrLogicalVennDiagrams from '../../assets/prep-images/lr-logical-venn-diagrams.webp';
+import prepLrNonVerbalReasoning from '../../assets/prep-images/lr-non-verbal-reasoning.webp';
+import prepLrNumberSeries from '../../assets/prep-images/lr-number-series.webp';
+import prepLrOrderRanking from '../../assets/prep-images/lr-order-ranking.webp';
+import prepLrPuzzles from '../../assets/prep-images/lr-puzzles.webp';
+import prepLrSeatingArrangement from '../../assets/prep-images/lr-seating-arrangement.webp';
+import prepLrStatementReasoning from '../../assets/prep-images/lr-statement-reasoning.webp';
+import prepLrSyllogism from '../../assets/prep-images/lr-syllogism.webp';
 import prepMarketingMix4ps from '../../assets/prep-images/marketing-mix-4ps.webp';
 import prepMarketStructures from '../../assets/prep-images/market-structures.webp';
 import prepMaterialLabourOverheads from '../../assets/prep-images/material-labour-overheads.webp';
@@ -121,6 +139,20 @@ import prepStartupFinance from '../../assets/prep-images/startup-finance.webp';
 import prepStrategicProcess from '../../assets/prep-images/strategic-process.webp';
 import prepStrategyImplementation from '../../assets/prep-images/strategy-implementation.webp';
 import prepSupplyChain from '../../assets/prep-images/supply-chain.webp';
+import prepVaEmailEssayWriting from '../../assets/prep-images/va-email-essay-writing.webp';
+import prepVaErrorSpotting from '../../assets/prep-images/va-error-spotting.webp';
+import prepVaFillInTheBlanksCloze from '../../assets/prep-images/va-fill-in-the-blanks-cloze.webp';
+import prepVaIdiomsPhrasesOneWord from '../../assets/prep-images/va-idioms-phrases-one-word.webp';
+import prepVaParaJumbles from '../../assets/prep-images/va-para-jumbles.webp';
+import prepVaPartsOfSpeechArticlesPrepositions from '../../assets/prep-images/va-parts-of-speech-articles-prepositions.webp';
+import prepVaReadingComprehension from '../../assets/prep-images/va-reading-comprehension.webp';
+import prepVaSentenceCompletionParaCompletion from '../../assets/prep-images/va-sentence-completion-para-completion.webp';
+import prepVaSentenceCorrectionImprovement from '../../assets/prep-images/va-sentence-correction-improvement.webp';
+import prepVaSentenceStructureVoiceSpeech from '../../assets/prep-images/va-sentence-structure-voice-speech.webp';
+import prepVaSpellingConfusablesCollocations from '../../assets/prep-images/va-spelling-confusables-collocations.webp';
+import prepVaSubjectVerbAgreementPronouns from '../../assets/prep-images/va-subject-verb-agreement-pronouns.webp';
+import prepVaSynonymsAntonyms from '../../assets/prep-images/va-synonyms-antonyms.webp';
+import prepVaTensesVerbs from '../../assets/prep-images/va-tenses-verbs.webp';
 import prepSupplyDemandCurve from '../../assets/prep-images/supply-demand-curve.webp';
 import prepSwotAnalysis from '../../assets/prep-images/swot-analysis.webp';
 import prepTaxPlanning from '../../assets/prep-images/tax-planning.webp';
@@ -170,6 +202,24 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'index-numbers.webp': prepIndexNumbers,
   'interest-annuities.webp': prepInterestAnnuities,
   'leadership-motivation.webp': prepLeadershipMotivation,
+  'lr-analogy-classification.webp': prepLrAnalogyClassification,
+  'lr-blood-relations.webp': prepLrBloodRelations,
+  'lr-coding-decoding.webp': prepLrCodingDecoding,
+  'lr-coded-inequalities.webp': prepLrCodedInequalities,
+  'lr-cryptarithmetic-decision-tables.webp': prepLrCryptarithmeticDecisionTables,
+  'lr-cubes-dice.webp': prepLrCubesDice,
+  'lr-data-sufficiency.webp': prepLrDataSufficiency,
+  'lr-direction-sense.webp': prepLrDirectionSense,
+  'lr-input-output.webp': prepLrInputOutput,
+  'lr-letter-alphanumeric-series.webp': prepLrLetterAlphanumericSeries,
+  'lr-logical-venn-diagrams.webp': prepLrLogicalVennDiagrams,
+  'lr-non-verbal-reasoning.webp': prepLrNonVerbalReasoning,
+  'lr-number-series.webp': prepLrNumberSeries,
+  'lr-order-ranking.webp': prepLrOrderRanking,
+  'lr-puzzles.webp': prepLrPuzzles,
+  'lr-seating-arrangement.webp': prepLrSeatingArrangement,
+  'lr-statement-reasoning.webp': prepLrStatementReasoning,
+  'lr-syllogism.webp': prepLrSyllogism,
   'market-structures.webp': prepMarketStructures,
   'marketing-mix-4ps.webp': prepMarketingMix4ps,
   'material-labour-overheads.webp': prepMaterialLabourOverheads,
@@ -233,6 +283,20 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'strategic-process.webp': prepStrategicProcess,
   'strategy-implementation.webp': prepStrategyImplementation,
   'supply-chain.webp': prepSupplyChain,
+  'va-email-essay-writing.webp': prepVaEmailEssayWriting,
+  'va-error-spotting.webp': prepVaErrorSpotting,
+  'va-fill-in-the-blanks-cloze.webp': prepVaFillInTheBlanksCloze,
+  'va-idioms-phrases-one-word.webp': prepVaIdiomsPhrasesOneWord,
+  'va-para-jumbles.webp': prepVaParaJumbles,
+  'va-parts-of-speech-articles-prepositions.webp': prepVaPartsOfSpeechArticlesPrepositions,
+  'va-reading-comprehension.webp': prepVaReadingComprehension,
+  'va-sentence-completion-para-completion.webp': prepVaSentenceCompletionParaCompletion,
+  'va-sentence-correction-improvement.webp': prepVaSentenceCorrectionImprovement,
+  'va-sentence-structure-voice-speech.webp': prepVaSentenceStructureVoiceSpeech,
+  'va-spelling-confusables-collocations.webp': prepVaSpellingConfusablesCollocations,
+  'va-subject-verb-agreement-pronouns.webp': prepVaSubjectVerbAgreementPronouns,
+  'va-synonyms-antonyms.webp': prepVaSynonymsAntonyms,
+  'va-tenses-verbs.webp': prepVaTensesVerbs,
   'supply-demand-curve.webp': prepSupplyDemandCurve,
   'swot-analysis.webp': prepSwotAnalysis,
   'tax-planning.webp': prepTaxPlanning,

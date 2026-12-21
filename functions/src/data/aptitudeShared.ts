@@ -10,8 +10,9 @@ import type { PrepSubtopic, PrepTopic, UniversalQuestion, PrepAudience, PrepDiff
 
 export const APTITUDE_PUBLISHED_AT = '2026-09-18T09:00:00.000Z'
 
-/** Subject ids for the three shared aptitude catalogues. */
+/** Subject ids for the shared placement-prep catalogues. */
 export const QA_SUBJECT_ID = 'apt-quantitative-aptitude'
+export const DI_SUBJECT_ID = 'apt-data-interpretation'
 export const LR_SUBJECT_ID = 'apt-logical-reasoning'
 export const VA_SUBJECT_ID = 'apt-verbal-ability'
 

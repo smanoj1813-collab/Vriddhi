@@ -1,0 +1,21 @@
+// Board-reading copy paired with scripts/visual-boards/phase2-lr.json.
+export const REASONING_PHASE2_BOARD_COPY = {
+  "lr-number-series": { labels: ["Scan differences", "Test the rule", "Verify next term"], examTrap: "Check alternating terms before one rule." },
+  "lr-letter-alphanumeric-series": { labels: ["Map letters", "Split tracks", "Check wraparound"], examTrap: "Use A=1 only when alphabet positions fit." },
+  "lr-analogy-classification": { labels: ["Name the link", "Compare both pairs", "Exclude mismatch"], examTrap: "Match the relation, not a shared word." },
+  "lr-coding-decoding": { labels: ["Anchor the rule", "Track positions", "Test one example"], examTrap: "Check every letter before reusing a shift." },
+  "lr-blood-relations": { labels: ["Fix the speaker", "Draw generations", "Trace the pair"], examTrap: "Resolve 'only son' from the speaker's view." },
+  "lr-direction-sense": { labels: ["Mark north", "Plot each move", "Reduce displacement"], examTrap: "Displacement is not route length." },
+  "lr-order-ranking": { labels: ["Write relations", "Anchor both ends", "Check the total"], examTrap: "Opposite-end ranks overlap by one person." },
+  "lr-seating-arrangement": { labels: ["Set orientation", "Place fixed clues", "Check each clue"], examTrap: "Facing flips left/right" },
+  "lr-puzzles": { labels: ["List slots", "Place fixed clues", "Split cases"], examTrap: "Negative clues eliminate; they don't place." },
+  "lr-syllogism": { labels: ["Translate terms", "Test a case", "Mark certainty"], examTrap: "Possible overlap is not certain." },
+  "lr-statement-reasoning": { labels: ["Scope the claim", "Check support", "Assess action"], examTrap: "Do not add facts beyond the statement." },
+  "lr-data-sufficiency": { labels: ["Name the unknown", "Test separately", "Combine if needed"], examTrap: "Decide, don't over-solve" },
+  "lr-coded-inequalities": { labels: ["Decode symbols", "Join the chain", "Test equality"], examTrap: "Inclusive inequalities can allow equality." },
+  "lr-cubes-dice": { labels: ["Record a view", "Compare neighbours", "Rotate the die"], examTrap: "Rotation keeps neighbours" },
+  "lr-non-verbal-reasoning": { labels: ["Find the changing feature", "Track orientation", "Check candidates"], examTrap: "Reflection is not rotation" },
+  "lr-logical-venn-diagrams": { labels: ["Name each set", "Place certainty", "Check regions"], examTrap: "Use stated relations only" },
+  "lr-input-output": { labels: ["Compare steps", "Track one item", "Predict cautiously"], examTrap: "One move may not reveal the full cycle." },
+  "lr-cryptarithmetic-decision-tables": { labels: ["Assign constraints", "Track carries", "Verify all columns"], examTrap: "Carries constrain digits" },
+} as const
