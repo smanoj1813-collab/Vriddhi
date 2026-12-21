@@ -1,0 +1,604 @@
+[
+  {
+    "slug": "va-parts-of-speech-articles-prepositions",
+    "title": "Parts of Speech, Articles & Prepositions",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-parts-of-speech-articles-prepositions",
+    "icons": [
+      "book-open",
+      "type"
+    ],
+    "banner": [
+      "She is ___ honest engineer.",
+      "Choose the article by the opening sound.",
+      "Use meaning and grammatical role together"
+    ],
+    "rule": "Sound selects a/an",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Identify the noun",
+        "scan-text",
+        "Engineer is countable",
+        "Find what the phrase describes"
+      ],
+      [
+        "Check the sound",
+        "audio-lines",
+        "Honest begins with a vowel sound",
+        "Listen past a silent letter"
+      ],
+      [
+        "Choose the article",
+        "check",
+        "An honest engineer",
+        "Read the phrase aloud"
+      ]
+    ],
+    "example": [
+      "She is ___ honest engineer.",
+      "Honest starts with a vowel sound.",
+      "an",
+      "Choose articles by sound."
+    ]
+  },
+  {
+    "slug": "va-tenses-verbs",
+    "title": "Tenses, Verb Forms & Modals",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-tenses-verbs",
+    "icons": [
+      "clock-3",
+      "text-cursor"
+    ],
+    "banner": [
+      "If the train ___ on time, we will arrive early.",
+      "Match the verb form to the time and condition.",
+      "Use tense, aspect and modal meaning"
+    ],
+    "rule": "Real future: if + present",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Locate the time",
+        "calendar-clock",
+        "Future result is stated",
+        "Use time markers and context"
+      ],
+      [
+        "Choose the form",
+        "list-ordered",
+        "If it departs",
+        "Real condition: present simple"
+      ],
+      [
+        "Check the result",
+        "check",
+        "We will arrive",
+        "Keep the clause relationship clear"
+      ]
+    ],
+    "example": [
+      "If the train ___ on time, we will arrive early.",
+      "A real future condition uses present simple after if.",
+      "departs",
+      "Use present after if for a real future."
+    ]
+  },
+  {
+    "slug": "va-subject-verb-agreement-pronouns",
+    "title": "Subject-Verb Agreement & Pronouns",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-subject-verb-agreement-pronouns",
+    "icons": [
+      "users",
+      "git-merge"
+    ],
+    "banner": [
+      "Neither the manager nor the assistants ___ ready.",
+      "Find the subject that controls the verb.",
+      "Ignore intervening phrases"
+    ],
+    "rule": "Nearest subject for nor",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Find the subject",
+        "scan-search",
+        "Manager nor assistants",
+        "Locate the true subject phrase"
+      ],
+      [
+        "Check number",
+        "users",
+        "Assistants is plural",
+        "For nor-links, check the nearer subject"
+      ],
+      [
+        "Match the verb",
+        "check",
+        "are ready",
+        "Make pronouns agree with antecedents"
+      ]
+    ],
+    "example": [
+      "Neither the manager nor the assistants ___ ready.",
+      "In a neither/nor pair, the verb agrees with the nearer subject.",
+      "are",
+      "With nor, match the nearer subject."
+    ]
+  },
+  {
+    "slug": "va-sentence-structure-voice-speech",
+    "title": "Sentence Structure, Active-Passive Voice & Reported Speech",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-sentence-structure-voice-speech",
+    "icons": [
+      "arrow-right-left",
+      "message-square-text"
+    ],
+    "banner": [
+      "They completed the audit.",
+      "Change the voice without changing the event.",
+      "Keep tense, agent and meaning aligned"
+    ],
+    "rule": "Keep meaning and tense",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Mark the roles",
+        "scan-text",
+        "They = agent; audit = object",
+        "Find subject, verb and object"
+      ],
+      [
+        "Rebuild the clause",
+        "arrow-right-left",
+        "Audit becomes subject",
+        "Use the matching be-form + participle"
+      ],
+      [
+        "Check the tense",
+        "check",
+        "was completed",
+        "Keep time and meaning intact"
+      ]
+    ],
+    "example": [
+      "They completed the audit.",
+      "Move the object to subject; use was + participle.",
+      "The audit was completed by them.",
+      "Keep tense and meaning in voice changes."
+    ]
+  },
+  {
+    "slug": "va-error-spotting",
+    "title": "Error Spotting",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-error-spotting",
+    "icons": [
+      "scan-text",
+      "triangle-alert"
+    ],
+    "banner": [
+      "Each of the students have submitted a form.",
+      "Find the finite verb and its real subject.",
+      "Check agreement before style"
+    ],
+    "rule": "Each is singular",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Find the verb",
+        "search",
+        "have submitted",
+        "Identify the finite verb"
+      ],
+      [
+        "Trace its subject",
+        "git-branch",
+        "Each is singular",
+        "Ignore the intervening plural noun"
+      ],
+      [
+        "Correct one issue",
+        "check",
+        "has submitted",
+        "Re-read the whole sentence"
+      ]
+    ],
+    "example": [
+      "Each of the students have submitted a form.",
+      "The head subject is each, which is singular.",
+      "has submitted",
+      "Check the verb against its true subject."
+    ]
+  },
+  {
+    "slug": "va-sentence-correction-improvement",
+    "title": "Sentence Correction & Improvement",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-sentence-correction-improvement",
+    "icons": [
+      "replace",
+      "check"
+    ],
+    "banner": [
+      "She is senior than her colleague.",
+      "Choose the smallest correct improvement.",
+      "Preserve the intended meaning"
+    ],
+    "rule": "Senior takes to",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Locate the issue",
+        "scan-text",
+        "senior than",
+        "Check grammar and idiom"
+      ],
+      [
+        "Compare alternatives",
+        "list-filter",
+        "senior to",
+        "Reject options that alter meaning"
+      ],
+      [
+        "Read it back",
+        "book-open-check",
+        "She is senior to her colleague.",
+        "Prefer clear, concise usage"
+      ]
+    ],
+    "example": [
+      "She is senior than her colleague.",
+      "Senior takes to in this comparison.",
+      "She is senior to her colleague.",
+      "Keep intended meaning when editing."
+    ]
+  },
+  {
+    "slug": "va-fill-in-the-blanks-cloze",
+    "title": "Fill in the Blanks & Cloze Test",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-fill-in-the-blanks-cloze",
+    "icons": [
+      "text-cursor-input",
+      "book-open"
+    ],
+    "banner": [
+      "Despite the heavy rain, the match continued.",
+      "Select a word that fits grammar and context.",
+      "Read the sentence before and after the blank"
+    ],
+    "rule": "Grammar plus context",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Read the whole line",
+        "book-open",
+        "Despite signals contrast",
+        "Use nearby meaning"
+      ],
+      [
+        "Check grammar",
+        "spell-check",
+        "Despite + noun phrase",
+        "Confirm the required form"
+      ],
+      [
+        "Test the choice",
+        "check",
+        "Meaning remains coherent",
+        "Read the completed passage"
+      ]
+    ],
+    "example": [
+      "___ the heavy rain, the match continued.",
+      "The blank needs a contrast preposition before a noun phrase.",
+      "Despite",
+      "Context matters as much as grammar."
+    ]
+  },
+  {
+    "slug": "va-synonyms-antonyms",
+    "title": "Synonyms & Antonyms",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-synonyms-antonyms",
+    "icons": [
+      "book-a",
+      "scale"
+    ],
+    "banner": [
+      "Choose a synonym for scarce.",
+      "Use the sense required by the sentence.",
+      "Check tone and part of speech"
+    ],
+    "rule": "Use context for sense",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Identify the sense",
+        "scan-text",
+        "Scarce = in short supply",
+        "Read the surrounding sentence"
+      ],
+      [
+        "Match the form",
+        "list-checks",
+        "Choose an adjective",
+        "Keep part of speech consistent"
+      ],
+      [
+        "Check contrast",
+        "scale",
+        "Abundant is an antonym",
+        "Test the option in context"
+      ]
+    ],
+    "example": [
+      "A scarce resource is difficult to obtain.",
+      "Rare has a similar meaning here; abundant is opposite.",
+      "Synonym: rare",
+      "Check sense and tone in context."
+    ]
+  },
+  {
+    "slug": "va-idioms-phrases-one-word",
+    "title": "Idioms, Phrasal Verbs & One-Word Substitutes",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-idioms-phrases-one-word",
+    "icons": [
+      "quote",
+      "book-open"
+    ],
+    "banner": [
+      "Please look after the younger children.",
+      "What does the phrasal verb mean here?",
+      "Use the whole phrase, not one word"
+    ],
+    "rule": "Phrase meaning may differ",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Read the phrase",
+        "quote",
+        "look after",
+        "Keep verb and particle together"
+      ],
+      [
+        "Use context",
+        "scan-text",
+        "A caregiving situation",
+        "Check the surrounding sentence"
+      ],
+      [
+        "Replace cleanly",
+        "check",
+        "take care of",
+        "Preserve grammar and tone"
+      ]
+    ],
+    "example": [
+      "Please look after the younger children.",
+      "Here look after means to care for.",
+      "take care of",
+      "Read the phrase as a unit."
+    ]
+  },
+  {
+    "slug": "va-spelling-confusables-collocations",
+    "title": "Spelling, Confusable Words & Collocations",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-spelling-confusables-collocations",
+    "icons": [
+      "spell-check",
+      "link"
+    ],
+    "banner": [
+      "The team will ___ a decision tomorrow.",
+      "Choose the standard word partnership.",
+      "Check spelling and usage together"
+    ],
+    "rule": "Learn natural word pairs",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Check the spelling",
+        "spell-check",
+        "accommodate has double c, m",
+        "Watch common letter patterns"
+      ],
+      [
+        "Test the pairing",
+        "link",
+        "make a decision",
+        "Learn frequent word combinations"
+      ],
+      [
+        "Use context",
+        "check",
+        "The team will make…",
+        "Choose the natural, precise form"
+      ]
+    ],
+    "example": [
+      "The team will ___ a decision tomorrow.",
+      "The conventional collocation is make a decision.",
+      "make",
+      "Check spelling and common usage."
+    ]
+  },
+  {
+    "slug": "va-para-jumbles",
+    "title": "Para-Jumbles (Sentence Rearrangement)",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-para-jumbles",
+    "icons": [
+      "shuffle",
+      "list-ordered"
+    ],
+    "banner": [
+      "A paragraph's sentences are out of order.",
+      "Which sentence can open the passage?",
+      "Use references and connectors to find links"
+    ],
+    "rule": "Openers don't point back",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Find the opener",
+        "search",
+        "Avoid an unexplained this",
+        "Look for a complete introduction"
+      ],
+      [
+        "Lock sentence pairs",
+        "link",
+        "Pronoun → antecedent",
+        "Use references and connectors"
+      ],
+      [
+        "Read the sequence",
+        "book-open",
+        "Check the logical progression",
+        "Confirm the paragraph as a whole"
+      ]
+    ],
+    "example": [
+      "A sentence begins: This policy failed.",
+      "This policy needs a policy already introduced.",
+      "It is not the opener.",
+      "Pronouns need a clear antecedent."
+    ]
+  },
+  {
+    "slug": "va-sentence-completion-para-completion",
+    "title": "Sentence Completion & Paragraph Completion",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-sentence-completion-para-completion",
+    "icons": [
+      "text-cursor",
+      "align-left"
+    ],
+    "banner": [
+      "The proposal is costly; ___, it may reduce delays.",
+      "Choose the connector that fits both ideas.",
+      "Test logic, grammar and tone"
+    ],
+    "rule": "Connector follows logic",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Read both ideas",
+        "book-open",
+        "Costly versus fewer delays",
+        "Identify their logical link"
+      ],
+      [
+        "Choose a connector",
+        "link",
+        "The link is contrast",
+        "Check the sentence relation"
+      ],
+      [
+        "Read it complete",
+        "check",
+        "However, it may…",
+        "Confirm grammar and tone"
+      ]
+    ],
+    "example": [
+      "The proposal is costly; ___, it may reduce delays.",
+      "The second point contrasts with the cost.",
+      "however",
+      "Choose connectors by logical relation."
+    ]
+  },
+  {
+    "slug": "va-reading-comprehension",
+    "title": "Reading Comprehension",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-reading-comprehension",
+    "icons": [
+      "book-open-text",
+      "search"
+    ],
+    "banner": [
+      "Read the passage, then answer from its evidence.",
+      "What is stated, inferred or unsupported?",
+      "Return to the relevant line"
+    ],
+    "rule": "Text evidence first",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Read for structure",
+        "scan-text",
+        "Claim, reason, example",
+        "Notice how the passage is built"
+      ],
+      [
+        "Locate evidence",
+        "search",
+        "Find the supporting sentence",
+        "Use a focused re-read"
+      ],
+      [
+        "Check the scope",
+        "list-checks",
+        "Do not overstate inference",
+        "Match answer strength to the text"
+      ]
+    ],
+    "example": [
+      "The passage says rain fell for three days; the river then rose.",
+      "The text supports sequence, not a universal rule.",
+      "The river rose after the rain.",
+      "Use passage evidence, not outside facts."
+    ]
+  },
+  {
+    "slug": "va-email-essay-writing",
+    "title": "Email Writing & Essay / Situational Writing",
+    "subject": "VERBAL ABILITY",
+    "topicId": "va-email-essay-writing",
+    "icons": [
+      "mail",
+      "pen-line"
+    ],
+    "banner": [
+      "Write to request a schedule change.",
+      "Make the purpose clear and the tone suitable.",
+      "Organize before drafting"
+    ],
+    "rule": "Purpose before details",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Set audience and goal",
+        "users",
+        "Who reads it? What is needed?",
+        "Choose the appropriate tone"
+      ],
+      [
+        "Build the structure",
+        "list-ordered",
+        "Subject → purpose → details",
+        "Group ideas in a logical order"
+      ],
+      [
+        "Review the draft",
+        "check",
+        "Clear request and close",
+        "Check length, grammar and politeness"
+      ]
+    ],
+    "example": [
+      "Email: request a schedule change.",
+      "State the request early, give a brief reason, and close politely.",
+      "A clear, concise message",
+      "State purpose early; match the tone."
+    ]
+  }
+]

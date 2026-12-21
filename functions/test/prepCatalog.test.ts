@@ -41,6 +41,7 @@ import { MBA_SUBJECTS, SEEDED_MBA_TOPICS, SEEDED_MBA_QUESTIONS } from '../src/da
 import { BCA_SUBJECTS, SEEDED_BCA_TOPICS, SEEDED_BCA_QUESTIONS } from '../src/data/bcaSeedData.ts'
 import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src/data/bcomSeedData.ts'
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
+import { VERBAL_SUBJECT, VERBAL_TOPICS } from '../src/data/aptitudeVerbalSeedData.ts'
 import {
   UNIVERSAL_ACADEMIC_BUNDLE,
   universalAcademicSupplementFor,
@@ -50,6 +51,9 @@ const quantPhase1dBoards = JSON.parse(readFileSync(new URL('../../scripts/visual
   topicId: string; cards: [string, string, string][]; example: [string, string, string, string]
 }>
 const phase2LrBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase2-lr.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
+}>
+const phase3VerbalBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase3-verbal.json', import.meta.url), 'utf8')) as Array<{
   topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
 }>
 
@@ -911,6 +915,27 @@ it('keeps Phase 2 Logical Reasoning boards aligned to all 18 existing topics', (
     }
     assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
     assert.match(renderer, new RegExp(`['\"]${board.topicId}\\.webp['\"]\\s*:`), `${board.topicId}: image missing from registry`)
+  }
+})
+
+it('keeps Phase 3 Verbal boards aligned to all 14 existing topics', () => {
+  assert.equal(VERBAL_SUBJECT.id, 'apt-verbal-ability')
+  assert.equal(VERBAL_SUBJECT.topicCount, 14)
+  assert.equal(VERBAL_TOPICS.length, 14)
+  assert.equal(phase3VerbalBoards.length, 14)
+  assert.equal(new Set(phase3VerbalBoards.map(board => board.topicId)).size, 14)
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  for (const board of phase3VerbalBoards) {
+    assert.equal(board.layout, 'sketch', `${board.topicId}: Phase 3 must use the approved sketch pattern`)
+    const topic = VERBAL_TOPICS.find(item => item.id === board.topicId)
+    assert.ok(topic, `missing topic ${board.topicId}`)
+    assert.equal(topic!.title, board.title, `${board.topicId}: title drift`)
+    assert.ok(topic!.explanationMd.includes(`![${board.title} Diagram](${board.topicId}.webp)`), `${board.topicId}: missing image`)
+    for (const [index, [label]] of board.nodes.entries()) {
+      assert.ok(topic!.explanationMd.includes(`**Panel ${index + 1} — ${label}**`), `${board.topicId}: panel ${index + 1} label drift`)
+    }
+    assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
+    assert.ok(renderer.includes(`'${board.topicId}.webp':`), `${board.topicId}: image missing from registry`)
   }
 })
 

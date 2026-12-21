@@ -56,7 +56,8 @@
     "prep:publish-aptitude-1b": "node --import tsx scripts/publish-aptitude-phase1b.mjs",
     "prep:publish-aptitude-1c": "node --import tsx scripts/publish-aptitude-phase1c.mjs",
     "prep:publish-aptitude-1d": "node --import tsx scripts/publish-aptitude-phase1d.mjs",
-    "prep:publish-aptitude-2-lr": "node --import tsx scripts/publish-aptitude-phase2-lr.mjs"
+    "prep:publish-aptitude-2-lr": "node --import tsx scripts/publish-aptitude-phase2-lr.mjs",
+    "prep:publish-aptitude-3-verbal": "node --import tsx scripts/publish-aptitude-phase3-verbal.mjs"
   },
   "dependencies": {
     "@e965/xlsx": "0.20.3",

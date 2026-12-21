@@ -139,6 +139,20 @@ import prepStartupFinance from '../../assets/prep-images/startup-finance.webp';
 import prepStrategicProcess from '../../assets/prep-images/strategic-process.webp';
 import prepStrategyImplementation from '../../assets/prep-images/strategy-implementation.webp';
 import prepSupplyChain from '../../assets/prep-images/supply-chain.webp';
+import prepVaEmailEssayWriting from '../../assets/prep-images/va-email-essay-writing.webp';
+import prepVaErrorSpotting from '../../assets/prep-images/va-error-spotting.webp';
+import prepVaFillInTheBlanksCloze from '../../assets/prep-images/va-fill-in-the-blanks-cloze.webp';
+import prepVaIdiomsPhrasesOneWord from '../../assets/prep-images/va-idioms-phrases-one-word.webp';
+import prepVaParaJumbles from '../../assets/prep-images/va-para-jumbles.webp';
+import prepVaPartsOfSpeechArticlesPrepositions from '../../assets/prep-images/va-parts-of-speech-articles-prepositions.webp';
+import prepVaReadingComprehension from '../../assets/prep-images/va-reading-comprehension.webp';
+import prepVaSentenceCompletionParaCompletion from '../../assets/prep-images/va-sentence-completion-para-completion.webp';
+import prepVaSentenceCorrectionImprovement from '../../assets/prep-images/va-sentence-correction-improvement.webp';
+import prepVaSentenceStructureVoiceSpeech from '../../assets/prep-images/va-sentence-structure-voice-speech.webp';
+import prepVaSpellingConfusablesCollocations from '../../assets/prep-images/va-spelling-confusables-collocations.webp';
+import prepVaSubjectVerbAgreementPronouns from '../../assets/prep-images/va-subject-verb-agreement-pronouns.webp';
+import prepVaSynonymsAntonyms from '../../assets/prep-images/va-synonyms-antonyms.webp';
+import prepVaTensesVerbs from '../../assets/prep-images/va-tenses-verbs.webp';
 import prepSupplyDemandCurve from '../../assets/prep-images/supply-demand-curve.webp';
 import prepSwotAnalysis from '../../assets/prep-images/swot-analysis.webp';
 import prepTaxPlanning from '../../assets/prep-images/tax-planning.webp';
@@ -269,6 +283,20 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'strategic-process.webp': prepStrategicProcess,
   'strategy-implementation.webp': prepStrategyImplementation,
   'supply-chain.webp': prepSupplyChain,
+  'va-email-essay-writing.webp': prepVaEmailEssayWriting,
+  'va-error-spotting.webp': prepVaErrorSpotting,
+  'va-fill-in-the-blanks-cloze.webp': prepVaFillInTheBlanksCloze,
+  'va-idioms-phrases-one-word.webp': prepVaIdiomsPhrasesOneWord,
+  'va-para-jumbles.webp': prepVaParaJumbles,
+  'va-parts-of-speech-articles-prepositions.webp': prepVaPartsOfSpeechArticlesPrepositions,
+  'va-reading-comprehension.webp': prepVaReadingComprehension,
+  'va-sentence-completion-para-completion.webp': prepVaSentenceCompletionParaCompletion,
+  'va-sentence-correction-improvement.webp': prepVaSentenceCorrectionImprovement,
+  'va-sentence-structure-voice-speech.webp': prepVaSentenceStructureVoiceSpeech,
+  'va-spelling-confusables-collocations.webp': prepVaSpellingConfusablesCollocations,
+  'va-subject-verb-agreement-pronouns.webp': prepVaSubjectVerbAgreementPronouns,
+  'va-synonyms-antonyms.webp': prepVaSynonymsAntonyms,
+  'va-tenses-verbs.webp': prepVaTensesVerbs,
   'supply-demand-curve.webp': prepSupplyDemandCurve,
   'swot-analysis.webp': prepSwotAnalysis,
   'tax-planning.webp': prepTaxPlanning,
