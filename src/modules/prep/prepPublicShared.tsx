@@ -58,6 +58,24 @@ import prepHrmFunctions from '../../assets/prep-images/hrm-functions.webp';
 import prepIndexNumbers from '../../assets/prep-images/index-numbers.webp';
 import prepInterestAnnuities from '../../assets/prep-images/interest-annuities.webp';
 import prepLeadershipMotivation from '../../assets/prep-images/leadership-motivation.webp';
+import prepLrAnalogyClassification from '../../assets/prep-images/lr-analogy-classification.webp';
+import prepLrBloodRelations from '../../assets/prep-images/lr-blood-relations.webp';
+import prepLrCodingDecoding from '../../assets/prep-images/lr-coding-decoding.webp';
+import prepLrCodedInequalities from '../../assets/prep-images/lr-coded-inequalities.webp';
+import prepLrCryptarithmeticDecisionTables from '../../assets/prep-images/lr-cryptarithmetic-decision-tables.webp';
+import prepLrCubesDice from '../../assets/prep-images/lr-cubes-dice.webp';
+import prepLrDataSufficiency from '../../assets/prep-images/lr-data-sufficiency.webp';
+import prepLrDirectionSense from '../../assets/prep-images/lr-direction-sense.webp';
+import prepLrInputOutput from '../../assets/prep-images/lr-input-output.webp';
+import prepLrLetterAlphanumericSeries from '../../assets/prep-images/lr-letter-alphanumeric-series.webp';
+import prepLrLogicalVennDiagrams from '../../assets/prep-images/lr-logical-venn-diagrams.webp';
+import prepLrNonVerbalReasoning from '../../assets/prep-images/lr-non-verbal-reasoning.webp';
+import prepLrNumberSeries from '../../assets/prep-images/lr-number-series.webp';
+import prepLrOrderRanking from '../../assets/prep-images/lr-order-ranking.webp';
+import prepLrPuzzles from '../../assets/prep-images/lr-puzzles.webp';
+import prepLrSeatingArrangement from '../../assets/prep-images/lr-seating-arrangement.webp';
+import prepLrStatementReasoning from '../../assets/prep-images/lr-statement-reasoning.webp';
+import prepLrSyllogism from '../../assets/prep-images/lr-syllogism.webp';
 import prepMarketingMix4ps from '../../assets/prep-images/marketing-mix-4ps.webp';
 import prepMarketStructures from '../../assets/prep-images/market-structures.webp';
 import prepMaterialLabourOverheads from '../../assets/prep-images/material-labour-overheads.webp';
@@ -170,6 +188,24 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'index-numbers.webp': prepIndexNumbers,
   'interest-annuities.webp': prepInterestAnnuities,
   'leadership-motivation.webp': prepLeadershipMotivation,
+  'lr-analogy-classification.webp': prepLrAnalogyClassification,
+  'lr-blood-relations.webp': prepLrBloodRelations,
+  'lr-coding-decoding.webp': prepLrCodingDecoding,
+  'lr-coded-inequalities.webp': prepLrCodedInequalities,
+  'lr-cryptarithmetic-decision-tables.webp': prepLrCryptarithmeticDecisionTables,
+  'lr-cubes-dice.webp': prepLrCubesDice,
+  'lr-data-sufficiency.webp': prepLrDataSufficiency,
+  'lr-direction-sense.webp': prepLrDirectionSense,
+  'lr-input-output.webp': prepLrInputOutput,
+  'lr-letter-alphanumeric-series.webp': prepLrLetterAlphanumericSeries,
+  'lr-logical-venn-diagrams.webp': prepLrLogicalVennDiagrams,
+  'lr-non-verbal-reasoning.webp': prepLrNonVerbalReasoning,
+  'lr-number-series.webp': prepLrNumberSeries,
+  'lr-order-ranking.webp': prepLrOrderRanking,
+  'lr-puzzles.webp': prepLrPuzzles,
+  'lr-seating-arrangement.webp': prepLrSeatingArrangement,
+  'lr-statement-reasoning.webp': prepLrStatementReasoning,
+  'lr-syllogism.webp': prepLrSyllogism,
   'market-structures.webp': prepMarketStructures,
   'marketing-mix-4ps.webp': prepMarketingMix4ps,
   'material-labour-overheads.webp': prepMaterialLabourOverheads,

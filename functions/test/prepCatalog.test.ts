@@ -49,6 +49,9 @@ import {
 const quantPhase1dBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/quant-1d.json', import.meta.url), 'utf8')) as Array<{
   topicId: string; cards: [string, string, string][]; example: [string, string, string, string]
 }>
+const phase2LrBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase2-lr.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
+}>
 
 interface ProgramFixture {
   programCode: string
@@ -887,6 +890,28 @@ it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => 
   assert.equal(questions.get('q-qa-geo-01')?.prepTags.topicIds.includes('qa-trigonometry'), true)
   assert.equal(questions.get('q-qa-men-02')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
   assert.equal(questions.get('q-qa-mensuration-apply')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
+})
+
+it('keeps Phase 2 Logical Reasoning boards aligned to all 18 existing topics', () => {
+  const lrTopics = SEEDED_APTITUDE_TOPICS['apt-logical-reasoning']
+  const lrSubject = APTITUDE_SUBJECTS.find(s => s.id === 'apt-logical-reasoning')
+  assert.equal(lrSubject?.topicCount, 18)
+  assert.deepEqual(lrTopics.map(t => t.order), Array.from({ length: 18 }, (_, i) => i + 1))
+  assert.equal(phase2LrBoards.length, 18)
+  assert.equal(new Set(phase2LrBoards.map(b => b.topicId)).size, 18)
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  for (const board of phase2LrBoards) {
+    assert.equal(board.layout, 'sketch', `${board.topicId}: Phase 2 must use the approved sketch pattern`)
+    const topic = lrTopics.find(t => t.id === board.topicId)
+    assert.ok(topic, `missing topic ${board.topicId}`)
+    assert.equal(topic!.title, board.title, `${board.topicId}: title drift`)
+    assert.ok(topic!.explanationMd.includes(`![${board.title} Diagram](${board.topicId}.webp)`), `${board.topicId}: missing image`)
+    for (const [index, [label]] of board.nodes.entries()) {
+      assert.ok(topic!.explanationMd.includes(`**Panel ${index + 1} — ${label}**`), `${board.topicId}: panel ${index + 1} label drift`)
+    }
+    assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
+    assert.match(renderer, new RegExp(`['\"]${board.topicId}\\.webp['\"]\\s*:`), `${board.topicId}: image missing from registry`)
+  }
 })
 
 it('requires scoped university evidence, not just a plausible course title', () => {

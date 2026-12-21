@@ -11,6 +11,7 @@
 
 import type { PrepSubject, PrepTopic, UniversalQuestion } from '../prepShared'
 import { ALL_PROGRAMS, LR_SUBJECT_ID, mcq, subs, topic } from './aptitudeShared'
+import { REASONING_PHASE2_BOARD_COPY } from './aptitudeReasoningPhase2Boards'
 
 const S = LR_SUBJECT_ID
 
@@ -2133,7 +2134,7 @@ A candidate is evaluated against numbered conditions with "if X but not Y, refer
   ],
 })
 
-export const REASONING_TOPICS: PrepTopic[] = [
+const REASONING_BASE_TOPICS: PrepTopic[] = [
   lrNumberSeries,
   lrLetterSeries,
   lrAnalogy,
@@ -2153,6 +2154,25 @@ export const REASONING_TOPICS: PrepTopic[] = [
   lrInputOutput,
   lrCryptarithmetic,
 ]
+
+// Phase 2 pairs each existing, stable Logical Reasoning topic with its
+// approved whiteboard-sketch illustration and verbatim board-reading copy.
+export const REASONING_TOPICS: PrepTopic[] = REASONING_BASE_TOPICS.map((topic) => {
+  const board = REASONING_PHASE2_BOARD_COPY[topic.id as keyof typeof REASONING_PHASE2_BOARD_COPY]
+  if (!board) return topic
+  const [heading, ...body] = topic.explanationMd.split('\n')
+  const readingBoard = [
+    '### Reading the board',
+    `- **Panel 1 — ${board.labels[0]}**: identify the target information before applying the rule.`,
+    `- **Panel 2 — ${board.labels[1]}**: work from the stated relationships, one step at a time.`,
+    `- **Panel 3 — ${board.labels[2]}**: check the result against every clue and required conclusion.`,
+    `- **Exam trap (bottom strip)**: ${board.examTrap}`,
+  ].join('\n')
+  return {
+    ...topic,
+    explanationMd: `${heading}\n\n![${topic.title} Diagram](${topic.id}.webp)\n\n${body.join('\n').trim()}\n\n${readingBoard}\n`,
+  }
+})
 
 export const REASONING_QUESTIONS: UniversalQuestion[] = [
   mcq({ id: 'q-lr-ns-01', subjectId: S, topicId: 'lr-number-series', difficulty: 'basic',
