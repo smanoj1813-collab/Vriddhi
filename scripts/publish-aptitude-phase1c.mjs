@@ -6,11 +6,11 @@
  * WHAT THIS DOES
  * Writes ONLY these Firestore documents, from the in-repo seed source of truth:
  *   - prep_subjects/apt-quantitative-aptitude                     (existing subject)
- *   - prep_subjects/apt-quantitative-aptitude/topics/<the 9 Phase 1C topics plus 3 reordered tail topics>
+ *   - prep_subjects/apt-quantitative-aptitude/topics/<the 9 Phase 1C topics>
  *     reworked: permutations/combinations, probability, logarithms, linear equations,
  *               and progressions (the combined equation record is split)
  *     new     : set theory, algebra, quadratic equations, and inequalities
- *     reordered: geometry/trigonometry, mensuration and the DI placeholder
+ *   - geometry/mensuration split records and the DI tail reorder are handled by Phase 1D.
  *   - universalQuestions/<36 new Phase 1C MCQs plus 3 legacy quadratic questions retagged to the split topic>
  *
  * Nothing else is touched: other subjects, other programmes, existing questions
@@ -48,9 +48,6 @@ const TOPIC_IDS = [
   'qa-quadratic-equations',
   'qa-inequalities',
   'qa-progressions',
-  'qa-geometry-trigonometry',
-  'qa-mensuration',
-  'qa-data-interpretation',
 ]
 
 const argv = process.argv.slice(2)

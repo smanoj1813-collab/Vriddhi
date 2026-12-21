@@ -17,9 +17,9 @@ Review pack: `docs/prep-visuals/drafts/Quant-1C-review.pdf` (8 new V2 card board
 | 35 | Inequalities | `qa-inequalities` | NEW | 6 |
 | 36 | Progressions (AP GP HP) | `qa-progressions` | Reworked in place; ID retained; approved master title applied | 3 |
 
-### Tail ordering updated with the phase
+### Final Quant sequence after the approved Phase 1D extension
 
-The three legacy tail records remain as internal placeholders, preserving their IDs and material: `qa-geometry-trigonometry` → order 37, `qa-mensuration` → order 38, and `qa-data-interpretation` → order 39. The latter is still scheduled to migrate to the Data Interpretation subject in Phase 4. Quant `topicCount` is now 39; topic orders are intended to run 1–39 without gaps.
+Phase 1D now splits the tail while preserving its established geometry and 2D mensuration IDs: `qa-geometry-trigonometry` → Geometry at order 37, `qa-mensuration` → Mensuration 2D at order 38, then Mensuration 3D, Coordinate Geometry and Trigonometry at orders 39–41. The legacy `qa-data-interpretation` placeholder moves to order 42 and remains scheduled to migrate to the DI subject in Phase 4. The combined branch has `topicCount` 42 and continuous orders 1–42.
 
 ## Preservation and content notes
 
@@ -28,7 +28,7 @@ The three legacy tail records remain as internal placeholders, preserving their 
 - 36 new practice-standard MCQs: 6 per new topic and 3 refreshed items each for P&C, Probability, Linear Equations and Progressions. Reworked live topics feature two established items plus one refreshed item where that legacy coverage exists. Logarithms keeps its existing featured IDs.
 - The 8 new topic boards use the approved V2 `cards` pattern. Explanation `Reading the board` sections use the card labels and exam trap from each corresponding board. The existing Logarithms board is reused and its explanation remains tied to that board.
 - Each authored topic includes subtopic briefs, methods/formulas, worked examples, shortcuts/traps, two mark-based descriptive answers and an honest practice-only past-paper note. No university/PYQ attribution is asserted.
-- The publisher is scoped to 12 topic documents (the 9 Phase 1C topics plus the 3 reordered tail placeholders), 36 new questions, and 3 existing quadratic questions whose topic tags move with the split. It defaults to dry-run and writes with `merge: true`; live-only fields such as `visualLearning` are preserved.
+- The Phase 1C publisher is scoped to its 9 topic documents, 36 new questions, and 3 existing quadratic questions whose topic tags move with the split. Phase 1D separately publishes its five split/new topics, the final DI tail order and three question retags. Both publishers default to dry-run and write with `merge: true`; live-only fields such as `visualLearning` are preserved.
 
 ## QA gate
 

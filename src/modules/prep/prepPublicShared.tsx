@@ -75,14 +75,18 @@ import prepQaAverages from '../../assets/prep-images/qa-averages.webp';
 import prepQaBoatsStreams from '../../assets/prep-images/qa-boats-streams.webp';
 import prepQaCalendars from '../../assets/prep-images/qa-calendars.webp';
 import prepQaClocks from '../../assets/prep-images/qa-clocks.webp';
+import prepQaCoordinateGeometry from '../../assets/prep-images/qa-coordinate-geometry.webp';
 import prepQaCompoundInterest from '../../assets/prep-images/qa-compound-interest.webp';
 import prepQaDiscount from '../../assets/prep-images/qa-discount.webp';
 import prepQaDivisibilityRules from '../../assets/prep-images/qa-divisibility-rules.webp';
 import prepQaFractionsDecimals from '../../assets/prep-images/qa-fractions-decimals.webp';
 import prepQaHcfLcm from '../../assets/prep-images/qa-hcf-lcm.webp';
 import prepQaInequalities from '../../assets/prep-images/qa-inequalities.webp';
+import prepQaGeometryTrigonometry from '../../assets/prep-images/qa-geometry-trigonometry.webp';
 import prepQaLinearQuadraticEquations from '../../assets/prep-images/qa-linear-quadratic-equations.webp';
 import prepQaLogarithms from '../../assets/prep-images/qa-logarithms.webp';
+import prepQaMensuration from '../../assets/prep-images/qa-mensuration.webp';
+import prepQaMensuration3d from '../../assets/prep-images/qa-mensuration-3d.webp';
 import prepQaMixturesAlligation from '../../assets/prep-images/qa-mixtures-alligation.webp';
 import prepQaNumberSystem from '../../assets/prep-images/qa-number-system.webp';
 import prepQaPartnership from '../../assets/prep-images/qa-partnership.webp';
@@ -103,6 +107,7 @@ import prepQaSpeedTimeDistance from '../../assets/prep-images/qa-speed-time-dist
 import prepQaSurdsIndicesLogs from '../../assets/prep-images/qa-surds-indices-logs.webp';
 import prepQaTimeWork from '../../assets/prep-images/qa-time-work.webp';
 import prepQaTrains from '../../assets/prep-images/qa-trains.webp';
+import prepQaTrigonometry from '../../assets/prep-images/qa-trigonometry.webp';
 import prepQaWorkWages from '../../assets/prep-images/qa-work-wages.webp';
 import prepQualityTqm from '../../assets/prep-images/quality-tqm.webp';
 import prepRatioAnalysis from '../../assets/prep-images/ratio-analysis.webp';
@@ -183,13 +188,17 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'qa-calendars.webp': prepQaCalendars,
   'qa-clocks.webp': prepQaClocks,
   'qa-compound-interest.webp': prepQaCompoundInterest,
+  'qa-coordinate-geometry.webp': prepQaCoordinateGeometry,
   'qa-discount.webp': prepQaDiscount,
   'qa-divisibility-rules.webp': prepQaDivisibilityRules,
   'qa-fractions-decimals.webp': prepQaFractionsDecimals,
   'qa-hcf-lcm.webp': prepQaHcfLcm,
   'qa-inequalities.webp': prepQaInequalities,
+  'qa-geometry-trigonometry.webp': prepQaGeometryTrigonometry,
   'qa-linear-quadratic-equations.webp': prepQaLinearQuadraticEquations,
   'qa-logarithms.webp': prepQaLogarithms,
+  'qa-mensuration.webp': prepQaMensuration,
+  'qa-mensuration-3d.webp': prepQaMensuration3d,
   'qa-mixtures-alligation.webp': prepQaMixturesAlligation,
   'qa-number-system.webp': prepQaNumberSystem,
   'qa-partnership.webp': prepQaPartnership,
@@ -210,6 +219,7 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'qa-surds-indices-logs.webp': prepQaSurdsIndicesLogs,
   'qa-time-work.webp': prepQaTimeWork,
   'qa-trains.webp': prepQaTrains,
+  'qa-trigonometry.webp': prepQaTrigonometry,
   'qa-work-wages.webp': prepQaWorkWages,
   'quality-tqm.webp': prepQualityTqm,
   'ratio-analysis.webp': prepRatioAnalysis,
