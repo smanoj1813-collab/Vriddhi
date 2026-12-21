@@ -2,7 +2,7 @@
 
 ## Phase 1 Quant completion check
 
-Quantitative Aptitude has **42/42** ordered topic records (orders 1–42) and no missing master-order numbers. The catalog test suite passes its content, topic, featured-question, and cross-reference contracts; every Quant topic has at least three linked practice questions. Topics 1–41 have bundled illustration references. Topic 42 is the existing Data Interpretation placeholder, retained in Quant pending the separately planned Phase 4 migration. Per the user, Phase 1A is deployed; Phase 1B is live; Phases 1C–1D have merged, but their scoped Firestore publication/deployment is a separate operation.
+Phase 4 moves the existing Data Interpretation topic into its own subject, leaving Quantitative Aptitude with **41/41** ordered topics (orders 1–41) and no missing master-order numbers. The catalog test suite passes its content, topic, featured-question, and cross-reference contracts; every Quant topic has at least three linked practice questions. All 41 current Quant topics have bundled illustration references. Per the user, Phase 1A is deployed; Phase 1B is live; Phases 1C–1D have merged, but their scoped Firestore publication/deployment is a separate operation.
 
 ## Phase 2 scope
 

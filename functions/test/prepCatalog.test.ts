@@ -43,6 +43,12 @@ import { BCOM_SUBJECTS, SEEDED_BCOM_TOPICS, SEEDED_BCOM_QUESTIONS } from '../src
 import { APTITUDE_SUBJECTS, SEEDED_APTITUDE_TOPICS, SEEDED_APTITUDE_QUESTIONS } from '../src/data/aptitudeSeedData.ts'
 import { VERBAL_SUBJECT, VERBAL_TOPICS } from '../src/data/aptitudeVerbalSeedData.ts'
 import {
+  DATA_INTERPRETATION_SUBJECT,
+  DATA_INTERPRETATION_TOPIC,
+  DATA_INTERPRETATION_TOPICS,
+  DATA_INTERPRETATION_QUESTIONS,
+} from '../src/data/aptitudeDataInterpretationSeedData.ts'
+import {
   UNIVERSAL_ACADEMIC_BUNDLE,
   universalAcademicSupplementFor,
 } from '../src/data/universalAcademicSupplement.ts'
@@ -457,10 +463,10 @@ describe('shared placement catalogue', () => {
     assert.equal(report.valid, true)
   })
 
-  it('ships five placement subjects on the aptitude track for every program', () => {
+  it('ships six placement subjects on the aptitude track for every program', () => {
     assert.deepEqual(
       APTITUDE_SUBJECTS.map((s) => s.id),
-      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep'],
+      ['apt-quantitative-aptitude', 'apt-logical-reasoning', 'apt-verbal-ability', 'apt-soft-skills', 'apt-interview-prep', 'apt-data-interpretation'],
     )
     for (const subject of APTITUDE_SUBJECTS) {
       assert.equal(subject.track, 'aptitude', `${subject.id} is not on the aptitude track`)
@@ -473,7 +479,8 @@ describe('shared placement catalogue', () => {
   it('every topic is grouped into a named module and ordered sequentially per subject', () => {
     for (const subject of APTITUDE_SUBJECTS) {
       const list = SEEDED_APTITUDE_TOPICS[subject.id] ?? []
-      assert.ok(list.length >= 12, `${subject.id} has only ${list.length} topics`)
+      const minimumTopics = subject.id === 'apt-data-interpretation' ? 1 : 12
+      assert.ok(list.length >= minimumTopics, `${subject.id} has only ${list.length} topics`)
       assert.deepEqual(list.map((t) => t.order), list.map((_, i) => i + 1), `${subject.id} order out of sequence`)
       for (const t of list) {
         assert.ok(t.moduleNumber >= 1, `${t.id} missing moduleNumber`)
@@ -877,7 +884,8 @@ it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => 
     'qa-coordinate-geometry', 'qa-trigonometry',
   ]
   assert.deepEqual(quantTopics.filter(t => topicIds.includes(t.id)).map(t => t.order), [37, 38, 39, 40, 41])
-  assert.equal(quantTopics.find(t => t.id === 'qa-data-interpretation')?.order, 42)
+  assert.equal(quantTopics.length, 41)
+  assert.equal(quantTopics.find(t => t.id === 'qa-data-interpretation'), undefined)
   assert.equal(quantPhase1dBoards.length, topicIds.length)
   const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
   const questions = new Map(SEEDED_APTITUDE_QUESTIONS.map(q => [q.id, q]))
@@ -894,6 +902,31 @@ it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => 
   assert.equal(questions.get('q-qa-geo-01')?.prepTags.topicIds.includes('qa-trigonometry'), true)
   assert.equal(questions.get('q-qa-men-02')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
   assert.equal(questions.get('q-qa-mensuration-apply')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
+})
+
+it('migrates Data Interpretation into its own subject without changing stable topic or question IDs', () => {
+  const quantTopics = SEEDED_APTITUDE_TOPICS['apt-quantitative-aptitude']
+  const quantSubject = APTITUDE_SUBJECTS.find(subject => subject.id === 'apt-quantitative-aptitude')
+  assert.equal(quantSubject?.topicCount, 41)
+  assert.equal(quantTopics.length, 41)
+  assert.deepEqual(quantTopics.map(topic => topic.order), Array.from({ length: 41 }, (_, index) => index + 1))
+  assert.equal(quantTopics.some(topic => topic.id === 'qa-data-interpretation'), false)
+
+  assert.equal(DATA_INTERPRETATION_SUBJECT.id, 'apt-data-interpretation')
+  assert.equal(DATA_INTERPRETATION_SUBJECT.topicCount, 1)
+  assert.equal(DATA_INTERPRETATION_TOPICS.length, 1)
+  assert.equal(DATA_INTERPRETATION_TOPIC.id, 'qa-data-interpretation')
+  assert.equal(DATA_INTERPRETATION_TOPIC.subjectId, DATA_INTERPRETATION_SUBJECT.id)
+  assert.equal(DATA_INTERPRETATION_TOPIC.order, 1)
+  assert.deepEqual(DATA_INTERPRETATION_TOPIC.featuredQuestionIds, [
+    'q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply',
+  ])
+  assert.deepEqual(DATA_INTERPRETATION_QUESTIONS.map(question => question.id), DATA_INTERPRETATION_TOPIC.featuredQuestionIds)
+  for (const question of DATA_INTERPRETATION_QUESTIONS) {
+    assert.equal(question.prepTags.subjectId, DATA_INTERPRETATION_SUBJECT.id)
+    assert.deepEqual(question.prepTags.topicIds, [DATA_INTERPRETATION_TOPIC.id])
+    assert.equal(SEEDED_APTITUDE_QUESTIONS.filter(item => item.id === question.id).length, 1)
+  }
 })
 
 it('keeps Phase 2 Logical Reasoning boards aligned to all 18 existing topics', () => {

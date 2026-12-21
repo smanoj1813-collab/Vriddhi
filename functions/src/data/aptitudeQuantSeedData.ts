@@ -26,10 +26,10 @@ export const QUANT_SUBJECT: PrepSubject = {
   syllabusRef: 'Placement Aptitude — TCS NQT / Infosys / Wipro / Accenture / Capgemini pattern',
   icon: 'Calculator',
   order: 101,
-  topicCount: 42,
+  topicCount: 41,
   status: 'published',
   description:
-    'Numbers, percentages and commercial arithmetic, time-speed-work, algebra and progressions, counting and probability, geometry, clocks-calendars and data interpretation — every quant area that appears in campus placement papers, with formulas, shortcuts and step-by-step methods.',
+    'Numbers, percentages and commercial arithmetic, time-speed-work, algebra and progressions, counting and probability, geometry, and clocks-calendars — every core quantitative area that appears in campus placement papers, with formulas, shortcuts and step-by-step methods.',
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
