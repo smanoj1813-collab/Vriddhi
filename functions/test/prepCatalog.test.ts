@@ -17,6 +17,7 @@ import { mysoreLead, reviewErrors, reviewedCurricula, type CurriculumReview } fr
 
 import { forProgram, programCatalogue, validPlacements } from '../src/prepPlacement.ts'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import {
   validatePrepCatalog,
@@ -44,6 +45,10 @@ import {
   UNIVERSAL_ACADEMIC_BUNDLE,
   universalAcademicSupplementFor,
 } from '../src/data/universalAcademicSupplement.ts'
+
+const quantPhase1dBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/quant-1d.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; cards: [string, string, string][]; example: [string, string, string, string]
+}>
 
 interface ProgramFixture {
   programCode: string
@@ -855,6 +860,33 @@ describe('Supplementary workshops', () => {
       }
     })
   }
+})
+
+it('keeps Phase 1D order, illustrations, and board-reading copy in sync', () => {
+  const quantId = 'apt-quantitative-aptitude'
+  const quantTopics = SEEDED_APTITUDE_TOPICS[quantId]
+  const topicIds = [
+    'qa-geometry-trigonometry', 'qa-mensuration', 'qa-mensuration-3d',
+    'qa-coordinate-geometry', 'qa-trigonometry',
+  ]
+  assert.deepEqual(quantTopics.filter(t => topicIds.includes(t.id)).map(t => t.order), [37, 38, 39, 40, 41])
+  assert.equal(quantTopics.find(t => t.id === 'qa-data-interpretation')?.order, 42)
+  assert.equal(quantPhase1dBoards.length, topicIds.length)
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  const questions = new Map(SEEDED_APTITUDE_QUESTIONS.map(q => [q.id, q]))
+  for (const board of quantPhase1dBoards) {
+    const topic = quantTopics.find(t => t.id === board.topicId)
+    assert.ok(topic, `missing topic ${board.topicId}`)
+    assert.equal(topic!.explanationMd.includes(`![${topic!.title} Diagram](${board.topicId}.webp)`), true)
+    for (const [index, [label]] of board.cards.entries()) {
+      assert.ok(topic!.explanationMd.includes(`**Card ${index + 1} — ${label}**`), `${board.topicId}: card ${index + 1} label drift`)
+    }
+    assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
+    assert.match(renderer, new RegExp(`['\"]${board.topicId}\\.webp['\"]\\s*:`), `${board.topicId}: image missing from registry`)
+  }
+  assert.equal(questions.get('q-qa-geo-01')?.prepTags.topicIds.includes('qa-trigonometry'), true)
+  assert.equal(questions.get('q-qa-men-02')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
+  assert.equal(questions.get('q-qa-mensuration-apply')?.prepTags.topicIds.includes('qa-mensuration-3d'), true)
 })
 
 it('requires scoped university evidence, not just a plausible course title', () => {

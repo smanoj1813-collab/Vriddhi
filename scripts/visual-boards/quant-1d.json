@@ -1,0 +1,37 @@
+[
+  {
+    "slug":"qa-geometry-trigonometry","title":"Geometry","subject":"QUANTITATIVE APTITUDE","topicId":"qa-geometry-trigonometry","icons":["crosshair","check"],
+    "banner":["A regular polygon, a right triangle, a circle.","Name the condition before the theorem.","Sketch it; mark equal and parallel parts"],
+    "cards":[["Angle rules","(n−2)×180°","Interior angles in an n-gon","crosshair"],["Triangle relations","a²+b²=c²","Right triangle only","check"],["Circle theorems","2×inscribed","Same arc at centre","target"]],
+    "operators":["+","×"],"definitions":["n = number of sides","c is the hypotenuse","State the shared arc"],
+    "example":["Regular polygon: interior angle 156°","Exterior 24°; 360° ÷ 24°","15 sides","Match corresponding vertices before writing ratios."],"layout":"cards"
+  },
+  {
+    "slug":"qa-mensuration","title":"Mensuration 2D","subject":"QUANTITATIVE APTITUDE","topicId":"qa-mensuration","icons":["square-stack","target"],
+    "banner":["A path, a shaded region, or a sector?","Separate boundary length from area.","Label every length and perpendicular height"],
+    "cards":[["Perimeter","2(l+b)","Boundary length","square-stack"],["Area","½bh","Triangle: base × height","target"],["Circle sector","(θ/360)πr²","Fraction of full disk","ratio"]],
+    "operators":["+","−"],"definitions":["Linear units, e.g. cm","Square units, e.g. cm²","θ is the central angle"],
+    "example":["Rectangle: 12 cm by 7 cm","P=2(12+7); A=12×7","38 cm; 84 cm²","Perimeter uses linear; area uses square units."],"layout":"cards"
+  },
+  {
+    "slug":"qa-mensuration-3d","title":"Mensuration 3D","subject":"QUANTITATIVE APTITUDE","topicId":"qa-mensuration-3d","icons":["boxes","layers"],
+    "banner":["Capacity, covering, or a recast solid?","Identify the solid and requested measure.","Similar solids scale in cubes"],
+    "cards":[["Volume","πr²h","Cylinder capacity","boxes"],["Surface area","4πr²","Sphere; total area","layers"],["Scale factor","Volume × k³","Lengths scale by k","trending-up"]],
+    "operators":["×","÷"],"definitions":["Cubic units, e.g. cm³","Curved vs total area","k = linear scale"],
+    "example":["Sphere radius 6 recast at radius 2","Volume ratio=(6/2)³","27 spheres","Distinguish curved from total area; volume uses cubic units."],"layout":"cards"
+  },
+  {
+    "slug":"qa-coordinate-geometry","title":"Coordinate Geometry","subject":"QUANTITATIVE APTITUDE","topicId":"qa-coordinate-geometry","icons":["target","crosshair"],
+    "banner":["Read the points; find the change in x and y.","Distance, midpoint and slope are the core.","Handle vertical lines as a special case"],
+    "cards":[["Distance","√(Δx²+Δy²)","Pythagoras on the grid","target"],["Midpoint","Mean of coords","Average x and y","crosshair"],["Slope","Δy/Δx","Vertical line: undefined","list-ordered"]],
+    "operators":["+","÷"],"definitions":["Horizontal and vertical change","Compute x and y separately","Rise divided by run"],
+    "example":["Points (1,2) and (4,6)","Δx=3, Δy=4; √(9+16)","Distance = 5","Subtract in the same order; vertical-line slope is undefined."],"layout":"cards"
+  },
+  {
+    "slug":"qa-trigonometry","title":"Trigonometry","subject":"QUANTITATIVE APTITUDE","topicId":"qa-trigonometry","icons":["check","target"],
+    "banner":["Mark the reference angle before naming sides.","Use a ratio or identity that fits.","Elevation is measured from the horizontal"],
+    "cards":[["Right-triangle ratios","sin=opp/hyp","cos=adj/hyp","check"],["Identity","sin²+cos²=1","Simplify exact values","check"],["Elevation","tanθ=h/d","Height over distance","target"]],
+    "operators":["÷","="],"definitions":["Sides named from angle θ","Core Pythagorean identity","Draw the horizontal baseline"],
+    "example":["Tower 20 m away; elevation 45°","tan45°=height/20=1","Height = 20 m","Name sides from the angle; elevation uses the horizontal."],"layout":"cards"
+  }
+]

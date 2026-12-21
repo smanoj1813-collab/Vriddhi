@@ -13,6 +13,10 @@ import { QUANT_PHASE1A_TOPICS } from './aptitudeQuantPhase1A'
 import { QUANT_PHASE1A_QUESTIONS } from './aptitudeQuantPhase1AQuestions'
 import { QUANT_PHASE1B_TOPICS } from './aptitudeQuantPhase1B'
 import { QUANT_PHASE1B_QUESTIONS } from './aptitudeQuantPhase1BQuestions'
+import { QUANT_PHASE1C_TOPICS } from './aptitudeQuantPhase1C'
+import { QUANT_PHASE1C_QUESTIONS } from './aptitudeQuantPhase1CQuestions'
+import { QUANT_PHASE1D_TOPICS } from './aptitudeQuantPhase1D'
+import { QUANT_PHASE1D_QUESTIONS } from './aptitudeQuantPhase1DQuestions'
 import { REASONING_SUBJECT, REASONING_TOPICS, REASONING_QUESTIONS } from './aptitudeReasoningSeedData'
 import { VERBAL_SUBJECT, VERBAL_TOPICS, VERBAL_QUESTIONS } from './aptitudeVerbalSeedData'
 
@@ -53,15 +57,29 @@ const QUANT_TOPIC_SEQUENCE = [
   'qa-calendars',
   'qa-permutations-combinations',
   'qa-probability',
-  'qa-progressions',
+  'qa-set-theory',
+  'qa-logarithms',
+  'qa-algebra',
   'qa-linear-quadratic-equations',
+  'qa-quadratic-equations',
+  'qa-inequalities',
+  'qa-progressions',
   'qa-geometry-trigonometry',
   'qa-mensuration',
+  'qa-mensuration-3d',
+  'qa-coordinate-geometry',
+  'qa-trigonometry',
   'qa-data-interpretation',
-  'qa-logarithms',
 ]
 
-const quantTopics: PrepTopic[] = [...QUANT_TOPICS, ...QUANT_PHASE1A_TOPICS, ...QUANT_PHASE1B_TOPICS]
+// New Phase 1C records intentionally override the matching legacy IDs while
+// retaining unmodified seed topics. Map-based de-duplication prevents multiple
+// documents for the same topic from entering the sorted catalogue.
+const quantTopicById = new Map(
+  [...QUANT_TOPICS, ...QUANT_PHASE1A_TOPICS, ...QUANT_PHASE1B_TOPICS, ...QUANT_PHASE1C_TOPICS, ...QUANT_PHASE1D_TOPICS]
+    .map((topic) => [topic.id, topic] as const),
+)
+const quantTopics: PrepTopic[] = [...quantTopicById.values()]
   .map((topic) => ({ topic, rank: QUANT_TOPIC_SEQUENCE.indexOf(topic.id) }))
   .sort((a, b) => a.rank - b.rank)
   .map(({ topic }) => topic)
@@ -77,6 +95,8 @@ export const SEEDED_APTITUDE_QUESTIONS: UniversalQuestion[] = [
   ...QUANT_QUESTIONS,
   ...QUANT_PHASE1A_QUESTIONS,
   ...QUANT_PHASE1B_QUESTIONS,
+  ...QUANT_PHASE1C_QUESTIONS,
+  ...QUANT_PHASE1D_QUESTIONS,
   ...REASONING_QUESTIONS,
   ...VERBAL_QUESTIONS,
   ...careerQuestions,

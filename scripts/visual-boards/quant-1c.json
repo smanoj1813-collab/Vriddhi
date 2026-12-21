@@ -1,0 +1,58 @@
+[
+  {
+    "slug":"qa-permutations-combinations","title":"Permutations & Combinations","subject":"QUANTITATIVE APTITUDE","topicId":"qa-permutations-combinations","icons":["shuffle","users"],
+    "banner":["Select a team, or assign distinct roles?","Order: arrange or just select?","Count stages before expanding factorials"],
+    "cards":[["Counting principle","n₁ × n₂ × …","Multiply stage choices","list-ordered"],["Permutation","n!/(n−r)!","Order matters","shuffle"],["Combination","n!/[r!(n−r)!]","Selection only","users"]],
+    "operators":["×","÷"],"definitions":["Roles are distinct","Selection ignores order","Fix one person in a circle"],
+    "example":["Chair and secretary from 6","6 × 5 ordered roles","30 ways","Do not confuse a group with assigned roles."],"layout":"cards"
+  },
+  {
+    "slug":"qa-probability","title":"Probability","subject":"QUANTITATIVE APTITUDE","topicId":"qa-probability","icons":["target","repeat"],
+    "banner":["Two dice, one deck, or a changing bag?","Build the sample space, then count.","Conditioning changes what is possible"],
+    "cards":[["Sample space","favourable/total","Equally likely outcomes","target"],["Complement","1 − P(E)","At least one → none","repeat"],["Conditional","P(A∩B)/P(B)","Update the sample","scale"]],
+    "operators":["÷","×"],"definitions":["List outcomes systematically","Use the opposite event","Condition on given facts"],
+    "example":["Two dice sum to 8","5 favourable of 36 pairs","5/36","Without replacement changes the next denominator."],"layout":"cards"
+  },
+  {
+    "slug":"qa-set-theory","title":"Set Theory","subject":"QUANTITATIVE APTITUDE","topicId":"qa-set-theory","icons":["layers","users"],
+    "banner":["In a class, count overlap only once.","Then account for the neither region.","Venn regions make totals visible"],
+    "cards":[["Union","A+B−overlap","Either set or both","layers"],["Intersection","A ∩ B","Shared members","users"],["Complement","U − A","Outside the set","check"]],
+    "operators":["+","−"],"definitions":["In either set","In both sets","Universal set minus A"],
+    "example":["24 in A, 18 in B, 7 both","24 + 18 − 7","35 members","Subtract the overlap once before finding neither."],"layout":"cards"
+  },
+  {
+    "slug":"qa-algebra","title":"Algebra","subject":"QUANTITATIVE APTITUDE","topicId":"qa-algebra","icons":["calculator","divide"],
+    "banner":["Spot a pattern before expanding.","Factor first; bracket substitutions.","Identities turn work into structure"],
+    "cards":[["Identity","(a±b)²","Expand with signs","calculator"],["Factorise","a²−b²","Difference of squares","divide"],["Substitution","f(−x)","Bracket negative values","sigma"]],
+    "operators":["×","−"],"definitions":["Square the whole binomial","Split into two factors","Keep signs in brackets"],
+    "example":["49² − 51²","(49−51)(49+51)","−200","Square a negative input with brackets."],"layout":"cards"
+  },
+  {
+    "slug":"qa-linear-quadratic-equations","title":"Linear Equations","subject":"QUANTITATIVE APTITUDE","topicId":"qa-linear-quadratic-equations","icons":["list-ordered","check"],
+    "banner":["Keep both sides balanced as you solve.","For systems, remove one variable.","Translate the words before arithmetic"],
+    "cards":[["Balance","ax+b=c","Same operation both sides","list-ordered"],["Elimination","Scale, then add","Cancel one variable","divide"],["Translate","Words → equations","Define each unknown","check"]],
+    "operators":["+","−"],"definitions":["Isolate the unknown","Solve a simultaneous pair","Check in the original"],
+    "example":["Solve 5x − 7 = 18","Add 7, then divide by 5","x = 5","Apply every operation to every term."],"layout":"cards"
+  },
+  {
+    "slug":"qa-quadratic-equations","title":"Quadratic Equations","subject":"QUANTITATIVE APTITUDE","topicId":"qa-quadratic-equations","icons":["square-radical","divide"],
+    "banner":["Factor when possible; otherwise use D.","The discriminant tells the root type.","Sum and product can avoid solving"],
+    "cards":[["Factorise","ax²+bx+c=0","Use zero-product rule","layers"],["Formula","(−b±√D)/2a","Keep the ± sign","square-radical"],["Discriminant","D=b²−4ac","Classify real roots","check"]],
+    "operators":["±","√"],"definitions":["Set each factor to zero","D = b² − 4ac","D below zero: no real roots"],
+    "example":["Solve x² − 5x + 6 = 0","(x−2)(x−3) = 0","2 and 3","Divide by 2a and keep both roots."],"layout":"cards"
+  },
+  {
+    "slug":"qa-inequalities","title":"Inequalities","subject":"QUANTITATIVE APTITUDE","topicId":"qa-inequalities","icons":["scale","alert-triangle"],
+    "banner":["Solve, but watch the direction sign.","A negative factor reverses order.","Test each interval between critical roots"],
+    "cards":[["Order rule","Add same value","Direction stays","scale"],["Sign flip","Multiply by −","Reverse inequality","alert-triangle"],["Interval test","Roots split line","Test one value","check"]],
+    "operators":["<",">"],"definitions":["Adding preserves order","Negative reverses order","Include roots for ≤ or ≥"],
+    "example":["Solve −3x < 12","Divide by −3; flip sign","x > −4","Dividing by a negative reverses the sign."],"layout":"cards"
+  },
+  {
+    "slug":"qa-progressions","title":"Progressions (AP GP HP)","subject":"QUANTITATIVE APTITUDE","topicId":"qa-progressions","icons":["list-ordered","trending-up"],
+    "banner":["Fixed difference, fixed ratio, or reciprocals?","Identify the pattern before the term.","Count gaps carefully: n terms have n−1"],
+    "cards":[["Arithmetic AP","a+(n−1)d","Constant difference","list-ordered"],["Geometric GP","arⁿ⁻¹","Constant ratio","trending-up"],["Harmonic HP","Reciprocals → AP","Invert to solve","repeat"]],
+    "operators":["+","×"],"definitions":["Linear step between terms","Multiply by common ratio","Reciprocal terms form AP"],
+    "example":["12th term: 3, 7, 11, …","3 + 11 × 4","47","Use n−1 gaps for the nth term."],"layout":"cards"
+  }
+]
