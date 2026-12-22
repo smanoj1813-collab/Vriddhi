@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "qa-data-interpretation",
+    "title": "Data Interpretation: Tables, Bar, Line, Pie & Caselets",
+    "subject": "DATA INTERPRETATION",
+    "topicId": "qa-data-interpretation",
+    "icons": ["table-2", "chart-no-axes-column"],
+    "banner": [
+      "Q1 sales were 240 thousand; Q4 sales were 300 thousand.",
+      "What was the percentage increase from Q1 to Q4?",
+      "Read units, choose the right values, then calculate"
+    ],
+    "rule": "Use the earlier value as base",
+    "layout": "sketch",
+    "nodes": [
+      [
+        "Read the labels",
+        "table-2",
+        "Units: thousands; quarters Q1 to Q4",
+        "Check headings and units first"
+      ],
+      [
+        "Choose the values",
+        "scan-search",
+        "Q1 = 240; Q4 = 300",
+        "Use only the cells the question needs"
+      ],
+      [
+        "Calculate the change",
+        "calculator",
+        "(300 - 240) / 240 x 100",
+        "Divide by the earlier value"
+      ]
+    ],
+    "example": [
+      "Q1 = 240; Q4 = 300. Find percentage growth.",
+      "Growth = (300 - 240) / 240 x 100.",
+      "25%",
+      "Use Q1 as the base, not Q4."
+    ]
+  }
+]

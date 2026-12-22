@@ -142,9 +142,11 @@ describe('managed topic illustrations', () => {
   const image = {src:'org-structure.webp',alt:'Organisation chart',caption:''}
   const visual:PrepVisual = {status:'approved',images:[image],reason:''}
   const text = 'Before\n![Chart](org-structure.png)\nAfter'
-  it('preserves the explanation and restores legacy content on reset',()=>{
+  it('uses managed images only when they are actually visible',()=>{
     assert.equal(visualExplanation(text,visual),'Before\nAfter')
     assert.equal(visualExplanation(text,null),text)
+    assert.equal(visualExplanation(text,{...visual,status:'review'}),text)
+    assert.equal(visualExplanation(text,visual,false),text)
     assert.equal(visualStatus({explanationMd:text},{[image.src]:'url'}),'inline')
     assert.equal(visualStatus({explanationMd:text},{}),'review')
     assert.equal(visualStatus({visualLearning:visual},{}),'approved')

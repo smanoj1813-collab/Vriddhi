@@ -86,6 +86,7 @@ import prepPerceptionLearning from '../../assets/prep-images/perception-learning
 import prepPomIntro from '../../assets/prep-images/pom-intro.webp';
 import prepProfitLossPartnership from '../../assets/prep-images/profit-loss-partnership.webp';
 import prepPromotionMix from '../../assets/prep-images/promotion-mix.webp';
+import prepQaDataInterpretation from '../../assets/prep-images/qa-data-interpretation.webp';
 import prepQaAges from '../../assets/prep-images/qa-ages.webp';
 import prepQaAlgebra from '../../assets/prep-images/qa-algebra.webp';
 import prepQaApproximation from '../../assets/prep-images/qa-approximation.webp';
@@ -238,6 +239,7 @@ export const PREP_IMAGE_URLS: Record<string, string> = {
   'qa-calendars.webp': prepQaCalendars,
   'qa-clocks.webp': prepQaClocks,
   'qa-compound-interest.webp': prepQaCompoundInterest,
+  'qa-data-interpretation.webp': prepQaDataInterpretation,
   'qa-coordinate-geometry.webp': prepQaCoordinateGeometry,
   'qa-discount.webp': prepQaDiscount,
   'qa-divisibility-rules.webp': prepQaDivisibilityRules,

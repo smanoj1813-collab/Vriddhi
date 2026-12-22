@@ -110,9 +110,16 @@ export function resolvePrepMedia(src: string, registry: Record<string, string>, 
 
 import type { PrepVisual } from '../../../functions/src/prepVisual'
 
-export function visualExplanation(text: string, visual?: PrepVisual | null) {
-  // Keep source Markdown unchanged, including when a lesson is reseeded.
-  return !visual ? text : text.split('\n').filter(line => !prepImageLine.test(line.trimEnd())).join('\n')
+export function visualExplanation(
+  text: string,
+  visual?: PrepVisual | null,
+  managedVisualVisible = visual?.status === 'approved' && (visual.images?.length || 0) > 0,
+) {
+  // Suppress inline Markdown only when the managed replacement is actually
+  // visible. A pending/review visual must not hide a working bundled image.
+  return !managedVisualVisible
+    ? text
+    : text.split('\n').filter(line => !prepImageLine.test(line.trimEnd())).join('\n')
 }
 
 export function visualStatus(topic: {visualLearning?: PrepVisual | null; explanationMd?: string}, registry: Record<string,string>) {

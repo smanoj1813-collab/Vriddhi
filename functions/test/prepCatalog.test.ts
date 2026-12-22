@@ -62,6 +62,9 @@ const phase2LrBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boa
 const phase3VerbalBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase3-verbal.json', import.meta.url), 'utf8')) as Array<{
   topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
 }>
+const phase4DiBoards = JSON.parse(readFileSync(new URL('../../scripts/visual-boards/phase4-di.json', import.meta.url), 'utf8')) as Array<{
+  topicId: string; title: string; layout: string; nodes: [string, string, string, string][]; example: [string, string, string, string]
+}>
 
 interface ProgramFixture {
   programCode: string
@@ -921,6 +924,18 @@ it('migrates Data Interpretation into its own subject without changing stable to
   assert.deepEqual(DATA_INTERPRETATION_TOPIC.featuredQuestionIds, [
     'q-qa-di-01', 'q-qa-di-02', 'q-qa-data-interpretation-apply',
   ])
+  assert.equal(phase4DiBoards.length, 1)
+  const board = phase4DiBoards[0]
+  assert.equal(board.topicId, DATA_INTERPRETATION_TOPIC.id)
+  assert.equal(board.layout, 'sketch')
+  assert.ok(DATA_INTERPRETATION_TOPIC.explanationMd.includes(`![${board.title} Diagram](${board.topicId}.webp)`))
+  for (const [index, [label]] of board.nodes.entries()) {
+    assert.ok(DATA_INTERPRETATION_TOPIC.explanationMd.includes(`**Panel ${index + 1} — ${label}**`))
+  }
+  assert.ok(DATA_INTERPRETATION_TOPIC.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`))
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  assert.ok(renderer.includes(`'${board.topicId}.webp':`))
+  assert.ok(readFileSync(new URL('../../src/assets/prep-images/qa-data-interpretation.webp', import.meta.url)).byteLength > 0)
   assert.deepEqual(DATA_INTERPRETATION_QUESTIONS.map(question => question.id), DATA_INTERPRETATION_TOPIC.featuredQuestionIds)
   for (const question of DATA_INTERPRETATION_QUESTIONS) {
     assert.equal(question.prepTags.subjectId, DATA_INTERPRETATION_SUBJECT.id)
@@ -969,6 +984,15 @@ it('keeps Phase 3 Verbal boards aligned to all 14 existing topics', () => {
     }
     assert.ok(topic!.explanationMd.includes(`**Exam trap (bottom strip)**: ${board.example[3]}`), `${board.topicId}: exam-trap copy drift`)
     assert.ok(renderer.includes(`'${board.topicId}.webp':`), `${board.topicId}: image missing from registry`)
+  }
+})
+
+it('ships every Logical Reasoning and Verbal illustration referenced by seed content', () => {
+  const renderer = readFileSync(new URL('../../src/modules/prep/prepPublicShared.tsx', import.meta.url), 'utf8')
+  const allBoardIds = [...phase2LrBoards, ...phase3VerbalBoards].map(board => board.topicId)
+  for (const topicId of allBoardIds) {
+    assert.ok(renderer.includes(`'${topicId}.webp':`), `${topicId}: image missing from registry`)
+    assert.ok(readFileSync(new URL(`../../src/assets/prep-images/${topicId}.webp`, import.meta.url)).byteLength > 0, `${topicId}: bundled image missing`)
   }
 })
 

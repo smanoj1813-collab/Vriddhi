@@ -8,6 +8,7 @@
  * present only in the old live topic are copied to the new topic before delete.
  */
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -16,6 +17,7 @@ const DI_ID = 'apt-data-interpretation'
 const TOPIC_ID = 'qa-data-interpretation'
 const argv = process.argv.slice(2)
 const apply = argv.includes('--apply')
+const imagesOnly = argv.includes('--images-only')
 const projectIdx = argv.indexOf('--project')
 const projectId = projectIdx >= 0 ? argv[projectIdx + 1] : 'vriddhi-academic'
 
@@ -41,6 +43,27 @@ if (questions.length !== topic.featuredQuestionIds.length || questions.some((que
   process.exit(1)
 }
 
+const renderer = readFileSync('src/modules/prep/prepPublicShared.tsx', 'utf8')
+const registry = {}
+for (const match of renderer.matchAll(/'([a-z0-9._-]+\.webp)':\s*(\w+)/gi)) registry[match[1]] = match[2]
+const { prepImageLine, resolvePrepMedia } = await import(
+  pathToFileURL(path.resolve('src/shared/utils/prepMedia.ts'))
+)
+let imageRefsOk = true
+for (const line of (topic.explanationMd || '').split('\n')) {
+  const match = line.trimEnd().match(prepImageLine)
+  if (!match) continue
+  const [, caption, source] = match
+  const result = resolvePrepMedia(source, registry, caption)
+  const ok = Boolean(result.url)
+  if (!ok) imageRefsOk = false
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${TOPIC_ID}: [${caption}] (${source}) → ${result.status}`)
+}
+if (!imageRefsOk) {
+  console.error('Unresolved Data Interpretation image reference(s); nothing written.')
+  process.exit(1)
+}
+
 if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   console.error('\nGOOGLE_APPLICATION_CREDENTIALS is not set; no database access attempted.')
   process.exit(1)
@@ -55,6 +78,28 @@ try {
 }
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId })
 const db = admin.firestore()
+if (imagesOnly) {
+  const imageTopicRef = db.collection('prep_subjects').doc(DI_ID).collection('topics').doc(TOPIC_ID)
+  const liveTopic = await imageTopicRef.get()
+  if (!liveTopic.exists) {
+    console.error(`DI topic ${TOPIC_ID} is missing; apply the standalone-subject migration before publishing its illustration.`)
+    process.exit(1)
+  }
+  const currentExplanation = liveTopic.get('explanationMd') || ''
+  const nextExplanation = topic.explanationMd || ''
+  if (currentExplanation === nextExplanation) {
+    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: explanationMd already up to date`)
+  } else {
+    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: explanationMd will be updated`)
+    if (apply) {
+      await imageTopicRef.update({ explanationMd: nextExplanation })
+      console.log('DI illustration published; no subject, question, or topic IDs/content were modified.')
+    } else {
+      console.log('Dry run complete — nothing was written. Review the report, then rerun with --images-only --apply.')
+    }
+  }
+  process.exit(0)
+}
 const quantSubjectRef = db.collection('prep_subjects').doc(QUANT_ID)
 const diSubjectRef = db.collection('prep_subjects').doc(DI_ID)
 const legacyTopicRef = quantSubjectRef.collection('topics').doc(TOPIC_ID)
