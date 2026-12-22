@@ -14,7 +14,7 @@ The Functions test `keeps Phase 2 Logical Reasoning boards aligned to all 18 exi
 
 ## Scoped publication
 
-`npm run prep:publish-aptitude-2-lr` defaults to a dry-run and writes only `apt-logical-reasoning` subject metadata plus its 18 existing topic documents. It does not write or retag question documents. Writes use Firestore `{ merge: true }` so Studio-managed fields absent from the seed remain intact.
+`npm run prep:publish-aptitude-2-lr` defaults to a dry-run and scopes reads/writes to `apt-logical-reasoning` subject metadata, its 18 existing topic documents, and read-only existence checks for featured question documents. It does not write or retag questions. Existing topic explanations are merged with the board image and reading guide so authored prose survives; a conflicting live board section aborts before any write. Existing documents receive only changed fields via `{ merge: true }`, unchanged documents are skipped, and missing docs (if any) are seeded in full.
 
 ```sh
 npm run prep:publish-aptitude-2-lr

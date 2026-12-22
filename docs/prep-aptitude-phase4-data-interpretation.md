@@ -18,7 +18,7 @@ npm run prep:publish-aptitude-4-di
 npm run prep:publish-aptitude-4-di -- --apply
 ```
 
-The standalone-subject migration has already been applied. To publish only this newly added board text without replaying the migration or touching question documents, use the scoped illustration-only mode:
+The standalone-subject migration has already been applied. To publish only the board illustration and its reading guide without replaying the migration or touching question documents, use the scoped illustration-only mode. It inserts the board into the live explanation while retaining existing prose, and refuses to overwrite a conflicting live board section:
 
 ```powershell
 npm run prep:publish-aptitude-4-di -- --images-only

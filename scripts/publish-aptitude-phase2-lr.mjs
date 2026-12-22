@@ -69,6 +69,9 @@ try {
 }
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId })
 const db = admin.firestore()
+const { mergeSeededIllustration } = await import(
+  pathToFileURL(path.resolve('functions/src/prepIllustrationMerge.ts'))
+)
 
 const writes = [
   { label: 'Logical Reasoning subject metadata', ref: db.collection('prep_subjects').doc(SUBJECT_ID), data: subject },
@@ -99,15 +102,25 @@ const diff = (before, after) => {
   return { changed, added, preserved }
 }
 
-console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — ${writes.length} document(s) in scope\n`)
+console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — ${writes.length} candidate document(s); unchanged documents will be skipped\n`)
+const pendingWrites = []
 for (const write of writes) {
   const live = await write.ref.get()
   const before = live.exists ? live.data() : null
   if (!before) {
     console.log(`${write.label}: MISSING in database (will be created)`)
+    pendingWrites.push(write)
     continue
   }
-  const { changed, added, preserved } = diff(before, write.data)
+
+  let nextData = write.data
+  if (write.label.startsWith('topic ')) {
+    nextData = {
+      ...write.data,
+      explanationMd: mergeSeededIllustration(before.explanationMd || '', write.data.explanationMd || ''),
+    }
+  }
+  const { changed, added, preserved } = diff(before, nextData)
   if (!changed.length && !added.length) {
     console.log(`${write.label}: already up to date`)
     continue
@@ -116,14 +129,18 @@ for (const write of writes) {
   if (changed.length) console.log(`  changed : ${changed.join(', ')}`)
   if (added.length) console.log(`  added   : ${added.join(', ')}`)
   if (preserved.length) console.log(`  preserved (live-only fields): ${preserved.join(', ')}`)
+  const changedKeys = [...changed, ...added]
+  pendingWrites.push({ ...write, data: Object.fromEntries(changedKeys.map((key) => [key, nextData[key]])) })
 }
 
 if (!apply) {
   console.log('\nDry run complete — nothing was written. Review the report, then rerun with --apply.')
 } else {
-  const batch = db.batch()
-  for (const write of writes) batch.set(write.ref, write.data, { merge: true })
-  await batch.commit()
-  console.log(`\nPublished ${writes.length} Logical Reasoning documents (Phase 2).`)
+  if (pendingWrites.length) {
+    const batch = db.batch()
+    for (const write of pendingWrites) batch.set(write.ref, write.data, { merge: true })
+    await batch.commit()
+  }
+  console.log(`\nPublished ${pendingWrites.length} changed Logical Reasoning document(s) (Phase 2); no-op documents were skipped.`)
 }
 process.exit(0)
