@@ -1123,8 +1123,12 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
         <Card>
           <Box sx={{ p: { xs: 2, md: 3 } }}>
             {activeSection === 'explanation' && <>
-              <PrepMarkdown text={visualExplanation(topic.explanationMd || 'No explanation published yet.', topic.visualLearning)} />
-              {topic.status === 'published' && topic.visualLearning?.status === 'approved' && topic.visualLearning.images.map(image => {
+              <PrepMarkdown text={visualExplanation(
+                topic.explanationMd || 'No explanation published yet.',
+                topic.visualLearning,
+                topic.status === 'published' && topic.visualLearning?.status === 'approved' && (topic.visualLearning.images?.length || 0) > 0,
+              )} />
+              {topic.status === 'published' && topic.visualLearning?.status === 'approved' && Array.isArray(topic.visualLearning.images) && topic.visualLearning.images.map(image => {
                 const src = resolvePrepImageSrc(image.src);
                 return src ? <PrepFigure key={src} src={src} alt={image.alt} caption={image.caption}/> : <p key={image.src}>{image.alt}</p>;
               })}
