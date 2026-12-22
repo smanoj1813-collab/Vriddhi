@@ -79,6 +79,9 @@ try {
 admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId })
 const db = admin.firestore()
 if (imagesOnly) {
+  const { mergeSeededIllustration } = await import(
+    pathToFileURL(path.resolve('functions/src/prepIllustrationMerge.ts'))
+  )
   const imageTopicRef = db.collection('prep_subjects').doc(DI_ID).collection('topics').doc(TOPIC_ID)
   const liveTopic = await imageTopicRef.get()
   if (!liveTopic.exists) {
@@ -86,14 +89,21 @@ if (imagesOnly) {
     process.exit(1)
   }
   const currentExplanation = liveTopic.get('explanationMd') || ''
-  const nextExplanation = topic.explanationMd || ''
-  if (currentExplanation === nextExplanation) {
-    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: explanationMd already up to date`)
+  let mergedExplanation
+  try {
+    mergedExplanation = mergeSeededIllustration(currentExplanation, topic.explanationMd || '')
+  } catch (error) {
+    console.error(`\nCannot safely merge the DI board into the live explanation: ${error instanceof Error ? error.message : String(error)}`)
+    console.error('No write was attempted. Review and reconcile the live board copy manually.')
+    process.exit(1)
+  }
+  if (currentExplanation === mergedExplanation) {
+    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: explanationMd already contains the current board`)
   } else {
-    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: explanationMd will be updated`)
+    console.log(`\n${apply ? 'APPLY' : 'DRY RUN'} — ${projectId} — DI illustration only\n${TOPIC_ID}: board will be merged into explanationMd; existing prose is retained`)
     if (apply) {
-      await imageTopicRef.update({ explanationMd: nextExplanation })
-      console.log('DI illustration published; no subject, question, or topic IDs/content were modified.')
+      await imageTopicRef.update({ explanationMd: mergedExplanation })
+      console.log('DI illustration published; only explanationMd was updated. Subject, question, topic IDs, and other topic fields were unchanged.')
     } else {
       console.log('Dry run complete — nothing was written. Review the report, then rerun with --images-only --apply.')
     }

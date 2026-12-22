@@ -1,4 +1,5 @@
 import { studentVisual, visualProblem } from '../prepVisual'
+import { canReadPrepSubject, canReadPrepTopic } from '../prepReadAccess'
 import { workshops } from '../data/appliedStudies'
 import { programCatalogue, forProgram, validPlacements } from '../prepPlacement'
 // functions/src/routes/prep.ts
@@ -405,9 +406,21 @@ When writing answers for 10-mark questions:
   return { content: parsed.data, provider, model, tokensIn, tokensOut, thinkingTokens, cachedTokens }
 }
 
+// Draft/review reads are available only through explicit Studio requests and
+// a verified superadmin token. Public routes use the Admin SDK, so visibility
+// must be enforced here rather than relying on Firestore rules.
+const studioRead: import('express').RequestHandler = (req, res, next) => {
+  if (req.query.studio !== '1') return next()
+  res.set('Cache-Control', 'private, no-store')
+  return verifyAuth(req, res, () => {
+    if (requireSuperadmin(req, res)) next()
+  })
+}
+
 // ── GET /subjects ────────────────────────────────────────────────────────────
-// Publicly lists prep subjects. Filterable by program (e.g. 'bba'), stream, and yearGroup.
-router.get('/subjects', async (req, res) => {
+// Publicly lists published subjects; superadmins may use studio=1 for drafts.
+// Filterable by program (e.g. 'bba'), stream, and yearGroup.
+router.get('/subjects', studioRead, async (req, res) => {
   try {
     const { program, stream, yearGroup, degreeLevel, track } = req.query
     const snap = await db.collection('prep_subjects').get()
@@ -420,10 +433,8 @@ router.get('/subjects', async (req, res) => {
       }
     })
 
-    // Non-superadmin sees only published
-    const isSuperadmin = (req as any).user?.role === 'superadmin'
-    if (!isSuperadmin) {
-      subjects = subjects.filter((s) => s.status === 'published')
+    if (req.query.studio !== '1') {
+      subjects = subjects.filter((s) => canReadPrepSubject(s.status, false))
     }
 
     if (typeof program === 'string' && program.trim()) {
@@ -464,7 +475,7 @@ router.get('/subjects', async (req, res) => {
 })
 
 // ── GET /subjects/:subjectId ────────────────────────────────────────────────
-router.get('/subjects/:subjectId', async (req, res) => {
+router.get('/subjects/:subjectId', studioRead, async (req, res) => {
   try {
     const { subjectId } = req.params
     const doc = await db.collection('prep_subjects').doc(subjectId).get()
@@ -473,6 +484,11 @@ router.get('/subjects/:subjectId', async (req, res) => {
       return
     }
     const data = doc.data() as any
+    const studio = req.query.studio === '1'
+    if (!canReadPrepSubject(data.status, studio)) {
+      res.status(404).json({ error: 'Subject not found' })
+      return
+    }
     const subject: PrepSubject = { ...data, id: doc.id }
     const program = req.query.program
     res.json({ success: true, data: typeof program === 'string' && program.trim() ? forProgram(subject, program) : subject })
@@ -482,17 +498,15 @@ router.get('/subjects/:subjectId', async (req, res) => {
 })
 
 // ── GET /subjects/:subjectId/topics ─────────────────────────────────────────
-const studioRead: import('express').RequestHandler = (req, res, next) => {
-  if (req.query.studio !== '1') return next()
-  res.set('Cache-Control', 'private, no-store')
-  return verifyAuth(req, res, () => {
-    if (requireSuperadmin(req, res)) next()
-  })
-}
-
 router.get('/subjects/:subjectId/topics', studioRead, async (req, res) => {
   try {
     const { subjectId } = req.params
+    const subjectDoc = await db.collection('prep_subjects').doc(subjectId).get()
+    const studio = req.query.studio === '1'
+    if (!subjectDoc.exists || !canReadPrepSubject(subjectDoc.get('status'), studio)) {
+      res.status(404).json({ error: 'Subject not found' })
+      return
+    }
     const snap = await db.collection('prep_subjects').doc(subjectId).collection('topics').get()
 
     let topics = snap.docs.map((d) => {
@@ -519,14 +533,23 @@ router.get('/subjects/:subjectId/topics', studioRead, async (req, res) => {
 router.get('/subjects/:subjectId/topics/:topicId', studioRead, async (req, res) => {
   try {
     const { subjectId, topicId } = req.params
-    const doc = await db.collection('prep_subjects').doc(subjectId).collection('topics').doc(topicId).get()
-    if (!doc.exists) {
+    const subjectRef = db.collection('prep_subjects').doc(subjectId)
+    const [subjectDoc, doc] = await Promise.all([
+      subjectRef.get(),
+      subjectRef.collection('topics').doc(topicId).get(),
+    ])
+    if (!subjectDoc.exists || !doc.exists) {
       res.status(404).json({ error: 'Topic not found' })
       return
     }
 
     const data = doc.data() as any
-    if (req.query.studio !== '1' && data.visualLearning) {
+    const studio = req.query.studio === '1'
+    if (!canReadPrepTopic(subjectDoc.get('status'), data.status, studio)) {
+      res.status(404).json({ error: 'Topic not found' })
+      return
+    }
+    if (!studio && data.visualLearning) {
       data.visualLearning = studentVisual(data.visualLearning, data.status === 'published')
     }
     const topic = { ...data, id: doc.id }
