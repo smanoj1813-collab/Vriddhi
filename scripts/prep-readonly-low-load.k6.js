@@ -1,12 +1,12 @@
 // Read-only low-load check for the public Prep browsing journey.
-// Hard-capped at 15 VUs for ~100 seconds: health is checked once, then each
+// Hard-capped at 20 VUs for ~100 seconds: health is checked once, then each
 // VU performs one subjects -> topics -> topic detail -> practice journey.
 // No authentication is used and this script sends no writes.
 import http from 'k6/http';
 import { check, fail, sleep } from 'k6';
 
-const MAX_VUS = 15;
-const APPROVAL = 'YES_READ_ONLY_15_VU_2_MIN_PROD_TEST';
+const MAX_VUS = 20;
+const APPROVAL = 'YES_READ_ONLY_20_VU_2_MIN_PROD_TEST';
 const ALLOWED_HOSTS = new Set([
   'api-cpxn2nkpwa-el.a.run.app',
   'asia-south1-vriddhi-academic.cloudfunctions.net',
@@ -32,10 +32,11 @@ export const options = {
       executor: 'ramping-vus',
       startVUs: 0,
       stages: [
-        { duration: '15s', target: 1 },
-        { duration: '15s', target: 5 },
-        { duration: '15s', target: 10 },
-        { duration: '15s', target: MAX_VUS },
+        { duration: '12s', target: 1 },
+        { duration: '12s', target: 5 },
+        { duration: '12s', target: 10 },
+        { duration: '12s', target: 15 },
+        { duration: '12s', target: MAX_VUS },
         { duration: '30s', target: MAX_VUS },
         { duration: '10s', target: 0 },
       ],
