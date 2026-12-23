@@ -66,6 +66,16 @@ export async function fetchPracticeQuestions(_params?: any): Promise<any[]> {
   return data().questions ?? [];
 }
 
+export async function fetchLearnerProgress(): Promise<any> {
+  record('learnerProgress');
+  return data().progress ?? { topicsCompleted: {} };
+}
+
+export async function recordLearnerProgress(payload: any): Promise<any> {
+  record('recordLearnerProgress', payload);
+  return { success: true, data: payload };
+}
+
 export async function fetchPrepCompanies(params?: { program?: string }): Promise<any[]> {
   record('companies', params);
   const all: any[] = data().companies ?? [];
