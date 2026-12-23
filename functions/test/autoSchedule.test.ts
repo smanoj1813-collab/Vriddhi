@@ -78,6 +78,20 @@ describe('buildSlots', () => {
     )
   })
 
+  it('supports custom period counts by weekday while preserving the shared start/break rules', () => {
+    const customGrid: ScheduleGrid = {
+      ...GRID_5P,
+      days: ['monday', 'tuesday', 'wednesday', 'thursday'],
+      periodsByDay: { monday: 5, tuesday: 3, wednesday: 5, thursday: 4 },
+    }
+    const slots = buildSlots(customGrid)
+    assert.deepEqual(
+      customGrid.days.map((day) => slots.filter((slot) => slot.day === day).length),
+      [5, 3, 5, 4],
+    )
+    assert.equal(slots.find((slot) => slot.day === 'tuesday' && slot.periodIndex === 3)?.endTime, '10:30')
+  })
+
   it('defaults: 6 days × 5 periods from DEFAULT_GRID, and invalid time → []', () => {
     assert.equal(buildSlots(DEFAULT_GRID).length, 30)
     assert.equal(buildSlots({ ...GRID_5P, startTime: 'nope' }).length, 0)
@@ -108,6 +122,25 @@ describe('planAutoSchedule', () => {
     // coverage view now answers "hours per day" for the cohort
     assert.equal(plan.dailyCoverage.find((d) => d.day === 'monday')?.hours, 0.8)
     assert.equal(plan.dailyCoverage.length, 5)
+  })
+
+  it('never places a class past a weekday-specific period capacity', () => {
+    const grid: ScheduleGrid = {
+      ...GRID_5P,
+      days: ['monday', 'tuesday', 'wednesday', 'thursday'],
+      periodsByDay: { monday: 5, tuesday: 3, wednesday: 5, thursday: 4 },
+    }
+    const plan = planAutoSchedule({
+      courses: [mappedCourse({ totalHours: 90, credits: 6 })],
+      grid,
+      rooms: ['R1'],
+      occupancy: emptyOccupancy(),
+      semesterWeeks: 15,
+      maxPeriodsPerDayPerFaculty: 5,
+    })
+    const capacity: Record<string, number> = { monday: 5, tuesday: 3, wednesday: 5, thursday: 4 }
+    assert.ok(plan.placements.every((placement) => placement.periodIndex <= capacity[placement.dayOfWeek]))
+    assert.deepEqual(plan.dailyCoverage.map((row) => row.periodCapacity), [5, 3, 5, 4])
   })
 
   it('packs labs into consecutive spans on one day, flagged as lab', () => {
@@ -512,6 +545,27 @@ describe('validateAutoSchedulePayload', () => {
     assert.equal(p.grid.startTime, '08:00')
     assert.deepEqual(p.grid.days.length, 6)
     assert.equal(p.maxWeeklyPeriodsPerFaculty, 24)
+  })
+
+  it('normalizes weekday period capacities and rejects out-of-scope or invalid values', () => {
+    const p = validateAutoSchedulePayload({
+      curriculumId: 'cur-1',
+      batch: '2026',
+      grid: {
+        days: ['monday', 'tuesday', 'wednesday', 'thursday'],
+        periodsByDay: { monday: 5, tuesday: 3, wednesday: 5, thursday: 4 },
+      },
+    }, 'hod', 'col-1')
+    assert.equal(p.grid.periodsPerDay, 5)
+    assert.deepEqual(p.grid.periodsByDay, { monday: 5, tuesday: 3, wednesday: 5, thursday: 4 })
+    assert.throws(
+      () => validateAutoSchedulePayload({ curriculumId: 'cur-1', batch: '2026', grid: { days: ['monday'], periodsByDay: { monday: 11 } } }, 'hod', 'col-1'),
+      (error: any) => error.code === 'invalid-argument',
+    )
+    assert.throws(
+      () => validateAutoSchedulePayload({ curriculumId: 'cur-1', batch: '2026', grid: { days: ['monday'], periodsByDay: { tuesday: 3 } } }, 'hod', 'col-1'),
+      (error: any) => error.code === 'invalid-argument',
+    )
   })
 
   it('rejects bad grids and missing identity', () => {

@@ -84,7 +84,7 @@ interface FormState {
   batch: string;
   division: string;
   section: string;
-  periodsPerDay: number;
+  periodsByDay: Record<DayOfWeek, number>;
   startTime: string;
   periodMinutes: number;
   breakAfterPeriod: number;
@@ -115,7 +115,15 @@ const initialForm: FormState = {
   batch: String(new Date().getFullYear()),
   division: '',
   section: '',
-  periodsPerDay: 5,
+  periodsByDay: {
+    monday: 5,
+    tuesday: 5,
+    wednesday: 5,
+    thursday: 5,
+    friday: 5,
+    saturday: 5,
+    sunday: 5,
+  },
   startTime: '08:00',
   periodMinutes: 50,
   breakAfterPeriod: 3,
@@ -215,7 +223,8 @@ export default function AutoScheduleDialog({ collegeId, open, onClose, onApplied
       section: form.section.trim() || undefined,
       grid: {
         days: ALL_DAYS,
-        periodsPerDay: form.periodsPerDay,
+        periodsPerDay: Math.max(...ALL_DAYS.map((day) => form.periodsByDay[day])),
+        periodsByDay: { ...form.periodsByDay },
         startTime: form.startTime,
         periodMinutes: form.periodMinutes,
         breakAfterPeriod: form.breakAfterPeriod,
@@ -370,11 +379,26 @@ export default function AutoScheduleDialog({ collegeId, open, onClose, onApplied
             />
           </Grid>
 
-          <Grid size={{ xs: 3, md: 1.5 }}>
-            <TextField fullWidth size="small" type="number" label="Periods/day" value={form.periodsPerDay}
-              onChange={(e) => set('periodsPerDay', Number(e.target.value) || 5)} />
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="caption" color="text.secondary">Periods by weekday</Typography>
+            <Grid container spacing={1} sx={{ mt: 0.25 }}>
+              {ALL_DAYS.map((day) => (
+                <Grid key={day} size={{ xs: 4, sm: 2 }}>
+                  <TextField
+                    fullWidth size="small" type="number" label={day[0].toUpperCase() + day.slice(1)}
+                    value={form.periodsByDay[day]}
+                    onChange={(e) => set('periodsByDay', {
+                      ...form.periodsByDay,
+                      [day]: Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                    })}
+                    slotProps={{ htmlInput: { min: 1, max: 10 } }}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+            <FormHelperText>Set each weekday independently (for example, Mon 5 · Tue 3 · Wed 5 · Thu 4). The planner only places classes inside that day’s capacity.</FormHelperText>
           </Grid>
-          <Grid size={{ xs: 3, md: 1.5 }}>
+          <Grid size={{ xs: 6, md: 2 }}>
             <TextField fullWidth size="small" type="time" label="Starts" value={form.startTime}
               onChange={(e) => set('startTime', e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
           </Grid>
@@ -591,7 +615,7 @@ export default function AutoScheduleDialog({ collegeId, open, onClose, onApplied
                   key={d.day}
                   variant={d.periods === 0 ? 'outlined' : 'filled'}
                   color={d.utilization >= 0.8 ? 'success' : d.utilization >= 0.4 ? 'primary' : 'default'}
-                  label={`${dayHeader(d.day)} ${d.periods}p · ${d.hours}h (${Math.round(d.utilization * 100)}%)`}
+                  label={`${dayHeader(d.day)} ${d.periods}/${d.periodCapacity}p · ${d.hours}h (${Math.round(d.utilization * 100)}%)`}
                 />
               ))}
             </Stack>
@@ -599,7 +623,7 @@ export default function AutoScheduleDialog({ collegeId, open, onClose, onApplied
             {plan.cohortDailyCoverage.length > 0 && (
               <Box sx={{ mb: 2 }}>
                 <Stack direction="row" spacing={1} sx={{ mb: 0.75, flexWrap: 'wrap', rowGap: 0.5 }}>
-                  <Typography variant="subtitle2">Student-group density · target 4–5 classes/day</Typography>
+                  <Typography variant="subtitle2">Student-group density · target adapts to daily period capacity</Typography>
                   <Chip size="small" variant="outlined" label={`${plan.summary.divisionsInTarget ?? 0}/${new Set(plan.cohortDailyCoverage.map((x) => x.division)).size} divisions on target all week`} />
                 </Stack>
                 {[...new Set(plan.cohortDailyCoverage.map((x) => x.division))].map((division) => (

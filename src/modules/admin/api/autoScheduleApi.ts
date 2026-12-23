@@ -19,7 +19,10 @@ export type TeachingGroupMode = 'mapping' | 'separate';
 
 export interface AutoScheduleGridInput {
   days?: DayOfWeek[];
+  /** Maximum of the selected weekday slot counts; defaults to legacy periodsPerDay. */
   periodsPerDay?: number;
+  /** Optional per-weekday period capacity for custom daily timetables. */
+  periodsByDay?: Partial<Record<DayOfWeek, number>>;
   startTime?: string;
   periodMinutes?: number;
   breakAfterPeriod?: number;
@@ -128,6 +131,7 @@ export interface AutoSchedulePlan {
   grid: {
     days: DayOfWeek[];
     periodsPerDay: number;
+    periodsByDay?: Partial<Record<DayOfWeek, number>>;
     startTime: string;
     periodMinutes: number;
     breakAfterPeriod: number;
@@ -179,6 +183,7 @@ export interface AutoSchedulePlan {
   dailyCoverage: {
     day: DayOfWeek;
     periods: number;
+    periodCapacity: number;
     hours: number;
     utilization: number;
     subjects: string[];

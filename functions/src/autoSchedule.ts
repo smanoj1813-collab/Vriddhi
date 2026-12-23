@@ -48,7 +48,10 @@ import type { DayOfWeek } from './classSchedule'
 
 export interface ScheduleGrid {
   days: DayOfWeek[]
+  /** Maximum daily slot count; retained for legacy clients and preview row sizing. */
   periodsPerDay: number
+  /** Optional weekday-specific slot counts. Unlisted days use periodsPerDay. */
+  periodsByDay?: Partial<Record<DayOfWeek, number>>
   startTime: string
   periodMinutes: number
   /** Break inserted after this 1-based period index (0 = no break). */
@@ -299,6 +302,7 @@ export interface FacultyDailyLoad {
 export interface DailyCoverage {
   day: DayOfWeek
   periods: number
+  periodCapacity: number
   /** periods × periodMinutes, in hours (1 decimal) */
   hours: number
   utilization: number // periods / periodsPerDay, 0..1
@@ -392,7 +396,8 @@ export function buildSlots(grid: ScheduleGrid): PlannedSlot[] {
   const slots: PlannedSlot[] = []
   for (const day of grid.days) {
     let cursor = h * 60 + m
-    for (let p = 1; p <= grid.periodsPerDay; p++) {
+    const dayPeriods = grid.periodsByDay?.[day] ?? grid.periodsPerDay
+    for (let p = 1; p <= dayPeriods; p++) {
       const end = cursor + grid.periodMinutes
       slots.push({
         day,
@@ -1029,13 +1034,15 @@ export function planAutoSchedule(input: AutoScheduleInput): AutoSchedulePlan {
   const dailyCoverage: DailyCoverage[] = input.grid.days.map((day) => {
     const dayPlacements = placements.filter((placement) => placement.dayOfWeek === day)
     const occupiedPeriods = new Set(dayPlacements.map((placement) => placement.periodIndex)).size
+    const periodCapacity = input.grid.periodsByDay?.[day] ?? input.grid.periodsPerDay
     return {
       day,
       // Parallel groups share a timetable period; count occupied grid slots,
       // not every placement row, so utilization remains within 0–100%.
       periods: occupiedPeriods,
+      periodCapacity,
       hours: Math.round(((occupiedPeriods * input.grid.periodMinutes) / 60) * 10) / 10,
-      utilization: Math.round((occupiedPeriods / Math.max(1, input.grid.periodsPerDay)) * 100) / 100,
+      utilization: Math.round((occupiedPeriods / Math.max(1, periodCapacity)) * 100) / 100,
       subjects: dayPlacements.map((placement) => placement.subjectCode || placement.subject),
     }
   })
@@ -1057,13 +1064,16 @@ export function planAutoSchedule(input: AutoScheduleInput): AutoSchedulePlan {
     const cohortCounterKey = division === 'All' ? `${prefix}|__all__` : `${prefix}|${division.toLowerCase()}`
     for (const day of input.grid.days) {
       const classes = cohortMeetingCount.get(`${cohortCounterKey}|${day}`) ?? 0
+      const dayCapacity = input.grid.periodsByDay?.[day] ?? input.grid.periodsPerDay
+      const targetMax = Math.min(TARGET_CLASSES_PER_DAY_MAX, dayCapacity)
+      const targetMin = Math.min(TARGET_CLASSES_PER_DAY_MIN, targetMax)
       cohortDailyCoverage.push({
         division,
         day,
         classes,
-        targetMin: TARGET_CLASSES_PER_DAY_MIN,
-        targetMax: TARGET_CLASSES_PER_DAY_MAX,
-        onTarget: classes >= TARGET_CLASSES_PER_DAY_MIN && classes <= TARGET_CLASSES_PER_DAY_MAX,
+        targetMin,
+        targetMax,
+        onTarget: classes >= targetMin && classes <= targetMax,
       })
     }
   }
@@ -1285,6 +1295,36 @@ export function validateAutoSchedulePayload(
     )
   }
 
+  const defaultPeriodsPerDay = boundedInt(
+    gridRaw.periodsPerDay,
+    'grid.periodsPerDay',
+    DEFAULT_GRID.periodsPerDay,
+    1,
+    10,
+  )
+  let periodsByDay: Partial<Record<DayOfWeek, number>> | undefined
+  if (gridRaw.periodsByDay !== undefined && gridRaw.periodsByDay !== null) {
+    if (typeof gridRaw.periodsByDay !== 'object' || Array.isArray(gridRaw.periodsByDay)) {
+      throw new HttpsError('invalid-argument', 'grid.periodsByDay must be an object keyed by weekday')
+    }
+    const rawPeriodsByDay = gridRaw.periodsByDay as Record<string, unknown>
+    const normalized: Partial<Record<DayOfWeek, number>> = {}
+    for (const [rawDay, rawCount] of Object.entries(rawPeriodsByDay)) {
+      const day = normalizeDay(rawDay)
+      if (!day || !days.includes(day)) {
+        throw new HttpsError('invalid-argument', `grid.periodsByDay contains a weekday not included in grid.days: ${rawDay}`)
+      }
+      if (normalized[day] !== undefined) {
+        throw new HttpsError('invalid-argument', `grid.periodsByDay contains duplicate entries for ${day}`)
+      }
+      normalized[day] = boundedInt(rawCount, `grid.periodsByDay.${day}`, defaultPeriodsPerDay, 1, 10)
+    }
+    periodsByDay = Object.fromEntries(days.map((day) => [day, normalized[day] ?? defaultPeriodsPerDay])) as Partial<Record<DayOfWeek, number>>
+  }
+  const maxPeriodsPerDay = periodsByDay
+    ? Math.max(...days.map((day) => periodsByDay?.[day] ?? defaultPeriodsPerDay))
+    : defaultPeriodsPerDay
+
   return {
     curriculumId,
     batch,
@@ -1292,7 +1332,8 @@ export function validateAutoSchedulePayload(
     section: String(raw.section ?? '').trim().slice(0, 50),
     grid: {
       days,
-      periodsPerDay: boundedInt(gridRaw.periodsPerDay, 'grid.periodsPerDay', DEFAULT_GRID.periodsPerDay, 1, 10),
+      periodsPerDay: maxPeriodsPerDay,
+      ...(periodsByDay ? { periodsByDay } : {}),
       startTime,
       periodMinutes: boundedInt(gridRaw.periodMinutes, 'grid.periodMinutes', DEFAULT_GRID.periodMinutes, 20, 120),
       breakAfterPeriod: boundedInt(gridRaw.breakAfterPeriod, 'grid.breakAfterPeriod', DEFAULT_GRID.breakAfterPeriod, 0, 10),
