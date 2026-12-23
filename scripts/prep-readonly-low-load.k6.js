@@ -1,12 +1,12 @@
 // Read-only low-load check for the public Prep browsing journey.
-// Hard-capped at 10 VUs for ~100 seconds: health is checked once, then each
+// Hard-capped at 15 VUs for ~100 seconds: health is checked once, then each
 // VU performs one subjects -> topics -> topic detail -> practice journey.
 // No authentication is used and this script sends no writes.
 import http from 'k6/http';
 import { check, fail, sleep } from 'k6';
 
-const MAX_VUS = 10;
-const APPROVAL = 'YES_READ_ONLY_10_VU_2_MIN_PROD_TEST';
+const MAX_VUS = 15;
+const APPROVAL = 'YES_READ_ONLY_15_VU_2_MIN_PROD_TEST';
 const ALLOWED_HOSTS = new Set([
   'api-cpxn2nkpwa-el.a.run.app',
   'asia-south1-vriddhi-academic.cloudfunctions.net',
@@ -33,8 +33,8 @@ export const options = {
       startVUs: 0,
       stages: [
         { duration: '15s', target: 1 },
-        { duration: '15s', target: 3 },
         { duration: '15s', target: 5 },
+        { duration: '15s', target: 10 },
         { duration: '15s', target: MAX_VUS },
         { duration: '30s', target: MAX_VUS },
         { duration: '10s', target: 0 },
@@ -50,6 +50,7 @@ export const options = {
 };
 
 const params = { timeout: '10s', tags: { test: 'prep-readonly-low-load' } };
+let journeyAttempted = false;
 
 function getJson(path) {
   const response = http.get(`${BASE}${path}`, params);
@@ -67,6 +68,14 @@ export function setup() {
 }
 
 export default function () {
+  // Complete the one real journey per VU; subsequent idle iterations do no I/O.
+  // This keeps the 100-second run from interrupting the journey's completion.
+  if (journeyAttempted) {
+    sleep(120);
+    return;
+  }
+  journeyAttempted = true;
+
   const subjects = getJson('/prep/subjects');
   if (!subjects?.data?.length) fail('No published Prep subjects returned.');
   const subject = subjects.data[0];
@@ -82,6 +91,5 @@ export default function () {
 
   if (!getJson(`/prep/practice?topicId=${encodeURIComponent(topic.id)}&count=1`)) return;
 
-  // Exactly one browsing journey per VU; prevent the iteration from repeating.
-  sleep(120);
+  // The next iteration is an idle wait; it sends no additional requests.
 }
