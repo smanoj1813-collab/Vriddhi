@@ -17,8 +17,12 @@ function apiBase() {
     throw new Error(`Set PRODUCTION_APPROVED=${APPROVAL} only after confirming the production test window.`);
   }
   if (!__ENV.API_BASE_URL) throw new Error('API_BASE_URL is required (must end in /api).');
-  const parsed = new URL(__ENV.API_BASE_URL);
-  if (parsed.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsed.hostname) || parsed.pathname.replace(/\/$/, '') !== '/api') {
+  // k6's runtime does not expose the browser/Node URL global in all builds;
+  // accept only the narrow https://host/api form without relying on URL().
+  const baseMatch = /^https:\/\/([^/:?#]+)(\/[^?#]*)?$/i.exec(__ENV.API_BASE_URL);
+  const host = baseMatch?.[1]?.toLowerCase();
+  const path = (baseMatch?.[2] || '').replace(/\/$/, '');
+  if (!baseMatch || !ALLOWED_HOSTS.has(host) || path !== '/api') {
     throw new Error('Refusing target: API_BASE_URL must be the approved Vriddhi production API host and end in /api.');
   }
   return __ENV.API_BASE_URL.replace(/\/$/, '');

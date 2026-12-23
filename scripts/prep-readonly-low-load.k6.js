@@ -16,8 +16,12 @@ if (__ENV.READ_ONLY_PRODUCTION_APPROVED !== APPROVAL) {
   throw new Error(`Set READ_ONLY_PRODUCTION_APPROVED=${APPROVAL} after confirming this read-only production run.`);
 }
 if (!__ENV.API_BASE_URL) throw new Error('API_BASE_URL is required and must end in /api.');
-const parsedBase = new URL(__ENV.API_BASE_URL);
-if (parsedBase.protocol !== 'https:' || !ALLOWED_HOSTS.has(parsedBase.hostname) || parsedBase.pathname.replace(/\/$/, '') !== '/api') {
+// k6's runtime does not expose the browser/Node URL global in all builds, so
+// validate the deliberately narrow https://host/api form without URL().
+const baseMatch = /^https:\/\/([^/:?#]+)(\/[^?#]*)?$/i.exec(__ENV.API_BASE_URL);
+const host = baseMatch?.[1]?.toLowerCase();
+const path = (baseMatch?.[2] || '').replace(/\/$/, '');
+if (!baseMatch || !ALLOWED_HOSTS.has(host) || path !== '/api') {
   throw new Error('Refusing target: API_BASE_URL must be the Vriddhi production API host and end in /api.');
 }
 const BASE = __ENV.API_BASE_URL.replace(/\/$/, '');
