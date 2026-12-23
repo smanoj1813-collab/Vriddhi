@@ -205,6 +205,7 @@ const navItems: NavItem[] = [
   { label: "Semester Promotion", path: "/admin/promotion", icon: <Assessment fontSize="small" />, roles: ["admin", "principal"], section: "Academic" },
   { label: "Curriculum Insights", path: "/admin/academic-insights", icon: <School fontSize="small" />, roles: ["admin", "principal", "hod"], section: "Academic" },
   { label: "Curriculum Progress", path: "/admin/curriculum-progress", icon: <TrendingUp fontSize="small" />, roles: ["admin", "principal", "hod"], section: "Academic" },
+  { label: "Prep Progress", path: "/admin/prep-progress", icon: <School fontSize="small" />, roles: ["admin", "principal", "hod"], section: "Academic" },
   { label: "Course Registration", path: "/admin/course-registration", icon: <AssignmentTurnedIn fontSize="small" />, roles: ["admin", "principal"], section: "Academic" },
   { label: "Question Bank", path: "/admin/question-bank", icon: <QuestionAnswer fontSize="small" />, roles: ["admin", "principal"], section: "Assessment Tools" },
   { label: "Paper Review", path: "/admin/paper-review", icon: <Description fontSize="small" />, roles: ["admin", "principal"], section: "Assessment Tools" },
@@ -322,6 +323,7 @@ const facultyNav: SidebarEntry[] = [
     children: [
       { label: "Student Requests", path: "/faculty/appointments", icon: <People fontSize="small" /> },
       { label: "Student Analysis", path: "/faculty/student-analysis", icon: <Assessment fontSize="small" /> },
+      { label: "Prep Progress", path: "/faculty/prep-progress", icon: <School fontSize="small" /> },
       { label: "360° View", path: "/faculty/view360", icon: <Assessment fontSize="small" /> },
     ],
   },
@@ -421,6 +423,7 @@ const principalNav: SidebarEntry[] = [
     children: [
       { label: "Curriculum Insights", path: "/admin/academic-insights", icon: <School fontSize="small" /> },
       { label: "Curriculum Progress", path: "/admin/curriculum-progress", icon: <TrendingUp fontSize="small" /> },
+      { label: "Prep Progress", path: "/admin/prep-progress", icon: <School fontSize="small" /> },
       { label: "Curriculum Approvals", path: "/admin/curriculum-approvals", icon: <CheckCircle fontSize="small" /> },
       { label: "Timetable Workflow", path: "/admin/schedule-workflow", icon: <CalendarToday fontSize="small" /> },
       { label: "Workflow Inbox", path: "/admin/workflow-inbox", icon: <NotificationsNone fontSize="small" /> },
@@ -544,6 +547,7 @@ const hodNav: SidebarEntry[] = [
     children: [
       { label: "Curriculum Insights", path: "/admin/academic-insights", icon: <School fontSize="small" /> },
       { label: "Curriculum Progress", path: "/admin/curriculum-progress", icon: <TrendingUp fontSize="small" /> },
+      { label: "Prep Progress", path: "/admin/prep-progress", icon: <School fontSize="small" /> },
       { label: "Timetable Workflow", path: "/admin/schedule-workflow", icon: <CalendarToday fontSize="small" /> },
       { label: "Workflow Inbox", path: "/admin/workflow-inbox", icon: <NotificationsNone fontSize="small" /> },
       { label: "Academic Calendar", path: "/admin/academic-calendar", icon: <CalendarToday fontSize="small" /> },

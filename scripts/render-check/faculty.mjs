@@ -127,14 +127,15 @@ try {
   await view.click(group('Schedule'));
   check('faculty sidebar: an active accordion can still be closed manually', () => assert.equal(drawer().querySelectorAll('[aria-expanded="true"]').length, 0));
   await view.click(view.q('nav button[aria-label="More"]'));
-  check('faculty mobile More: one Calendar and all 27 previous unique destinations remain reachable', () => {
+  check('faculty mobile More: one Calendar and all 28 unique destinations remain reachable', () => {
     const tiles = view.all('[role="dialog"] a[href]');
     const destinations = new Set(tiles.map(a => a.getAttribute('href')));
     for (const path of ['/faculty/dashboard', '/faculty/my-attendance', '/faculty/student-analysis', '/faculty/assessments']) destinations.add(path); // four thumb tabs
     const layout = readFileSync(path.join(root, 'src/shared/components/Layout.tsx'), 'utf8');
     const navSource = layout.slice(layout.indexOf('const facultyNav:'), layout.indexOf('const principalNav:'));
     const paths = [...navSource.matchAll(/path: "([^"]+)"/g)].map(match => match[1]);
-    assert.equal(paths.length, 27); assert.equal(new Set(paths).size, 27);
+    assert.equal(paths.length, 28); assert.equal(new Set(paths).size, 28);
+    assert.ok(paths.includes('/faculty/prep-progress'));
     assert.deepEqual([...destinations].sort(), [...paths].sort());
     assert.equal(tiles.filter(a => a.getAttribute('href') === '/faculty/calendar').length, 1);
     assert.ok(destinations.has('/faculty/journey') && destinations.has('/faculty/settings') && destinations.has('/faculty/my-salary'));

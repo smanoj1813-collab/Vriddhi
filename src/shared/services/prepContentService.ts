@@ -190,6 +190,7 @@ export interface LearnerProgressData {
   topicsCompleted?: Record<
     string,
     {
+      subjectId?: string
       lastVisitedAt: string
       visitedTabs: string[]
       completed?: boolean

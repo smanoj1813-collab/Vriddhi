@@ -111,6 +111,8 @@
   },
   "overrides": {
     "dompurify": "^3.4.17",
+    "glob": "^15.0.10",
+    "minimatch": "^11.0.22",
     "@firebase/firestore": {
       "@grpc/grpc-js": "^1.14.7"
     }

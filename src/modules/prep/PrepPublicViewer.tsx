@@ -36,9 +36,12 @@ import {
   Collapse,
   Container,
   Divider,
+  FormControlLabel,
   Grid,
   IconButton,
   InputAdornment,
+  Radio,
+  RadioGroup,
   Skeleton,
   Stack,
   TextField,
@@ -61,6 +64,8 @@ import {
   fetchPrepTopics,
   fetchPrepTopic,
   fetchPracticeQuestions,
+  fetchLearnerProgress,
+  recordLearnerProgress,
   effectivePrepTrack,
   topicSubtopics,
   type PrepSubject,
@@ -995,6 +1000,7 @@ function SubjectView({ subjectId }: { subjectId: string }) {
 // ─── View 3: Topic (the four sections + practice preview) ───────────────────
 
 function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string }) {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const urlProgram = String(searchParams.get('program') || '').toLowerCase();
   const [topic, setTopic] = useState<PrepTopic | null>(null);
@@ -1005,6 +1011,12 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
   const [loading, setLoading] = useState(true);
   const [attempt, retry] = React.useReducer((n: number) => n + 1, 0);
   const [error, setError] = useState<string | null>(null);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const [progressBusy, setProgressBusy] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizSaving, setQuizSaving] = useState(false);
   const [activeSection, setActiveSection] = useState<'explanation' | 'formulas' | 'tricks' | 'howtosolve' | 'practice'>('explanation');
 
   useEffect(() => {
@@ -1012,6 +1024,9 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
     setLoading(true);
     setError(null);
     setActiveSection('explanation');
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+    setCompleted(false);
     Promise.all([
       fetchPrepTopic(subjectId, topicId),
       fetchPrepSubject(subjectId).catch(() => null),
@@ -1026,6 +1041,14 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
         setTopic(top);
         setSubject(subj);
         setPractice(questions);
+        if (user?.role === 'student') {
+          setProgressError(null);
+          void fetchLearnerProgress()
+            .then((progress) => { if (!cancelled) setCompleted(progress.topicsCompleted?.[topicId]?.completed === true) })
+            .catch(() => { if (!cancelled) setProgressError('Your learning progress could not be loaded.') });
+          void recordLearnerProgress({ topicId, subjectId, visitedTab: 'explanation' })
+            .catch(() => { if (!cancelled) setProgressError('Your learning activity could not be saved.') });
+        }
       })
       .catch(err => {
         if (cancelled) return;
@@ -1038,7 +1061,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
     return () => {
       cancelled = true;
     };
-  }, [subjectId, topicId, attempt]);
+  }, [subjectId, topicId, attempt, user?.role, user?.uid]);
 
   if (loading) return <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}><CircularProgress /></Box>;
   if (error) return <Container maxWidth="lg" sx={{ py: 3 }}><Card><Box sx={{ p: 3, color: 'error.main' }}>{error} <Button onClick={() => retry()}>Try again</Button></Box></Card></Container>;
@@ -1068,6 +1091,43 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
     { id: 'practice', label: 'Practice', icon: <Assignment fontSize="small" /> },
   ];
 
+  const visitSection = (section: typeof activeSection) => {
+    setActiveSection(section);
+    if (user?.role === 'student') {
+      void recordLearnerProgress({ topicId, subjectId, visitedTab: section })
+        .catch(() => setProgressError('Your learning activity could not be saved.'));
+    }
+  };
+
+  const submitPracticeQuiz = async () => {
+    if (user?.role !== 'student' || quizSubmitted || quizSaving || practice.length === 0) return;
+    const score = practice.reduce((total, question) => total + (quizAnswers[question.id] === question.correctIndex ? 1 : 0), 0);
+    setQuizSaving(true);
+    setProgressError(null);
+    try {
+      await recordLearnerProgress({ topicId, subjectId, visitedTab: 'practice', quizScore: score, quizTotal: practice.length });
+      setQuizSubmitted(true);
+    } catch {
+      setProgressError('Your quiz result could not be saved. Please try again.');
+    } finally {
+      setQuizSaving(false);
+    }
+  };
+
+  const toggleTopicCompleted = async () => {
+    if (user?.role !== 'student') return;
+    setProgressBusy(true);
+    setProgressError(null);
+    try {
+      await recordLearnerProgress({ topicId, subjectId, visitedTab: activeSection, completed: !completed });
+      setCompleted(!completed);
+    } catch {
+      setProgressError('Your completion status could not be saved. Please try again.');
+    } finally {
+      setProgressBusy(false);
+    }
+  };
+
   return (
     <Container maxWidth="lg" sx={{ py: 3 }}>
       <Stack spacing={2}>
@@ -1077,10 +1137,18 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
           backTo={subjectHref}
         />
 
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <AutoAwesome color="primary" fontSize="small" />
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>{topic.title}</Typography>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+            <AutoAwesome color="primary" fontSize="small" />
+            <Typography variant="h5" sx={{ fontWeight: 800 }}>{topic.title}</Typography>
+          </Stack>
+          {user?.role === 'student' && (
+            <Button size="small" variant={completed ? 'outlined' : 'contained'} disabled={progressBusy} onClick={() => void toggleTopicCompleted()}>
+              {progressBusy ? 'Saving…' : completed ? 'Completed ✓' : 'Mark topic complete'}
+            </Button>
+          )}
         </Stack>
+        {progressError && user?.role === 'student' && <Typography role="status" variant="caption" color="error">{progressError}</Typography>}
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }} useFlexGap>
           {topic.moduleName ? <Chip size="small" variant="outlined" label={topic.moduleName} /> : null}
           <DifficultyChip difficulty={topic.difficulty} />
@@ -1113,7 +1181,7 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
               key={s.id}
               icon={s.icon}
               label={s.label}
-              onClick={() => setActiveSection(s.id)}
+              onClick={() => visitSection(s.id)}
               color={activeSection === s.id ? 'primary' : 'default'}
               variant={activeSection === s.id ? 'filled' : 'outlined'}
             />
@@ -1202,30 +1270,43 @@ function TopicView({ subjectId, topicId }: { subjectId: string; topicId: string 
                         <Typography sx={{ fontWeight: 500, flex: 1 }}>{renderInline(q.questionText, `q${idx}`)}</Typography>
                         <DifficultyChip difficulty={q.difficulty} />
                       </Stack>
-                      <Stack spacing={0.5}>
+                      <RadioGroup
+                        value={quizAnswers[q.id] === undefined ? '' : String(quizAnswers[q.id])}
+                        onChange={(_, value) => { if (!quizSubmitted) setQuizAnswers((current) => ({ ...current, [q.id]: Number(value) })) }}
+                      >
                         {q.options.map((opt, oIdx) => (
-                          <Box
+                          <FormControlLabel
                             key={oIdx}
+                            value={String(oIdx)}
+                            disabled={quizSubmitted || user?.role !== 'student'}
+                            control={<Radio size="small" />}
+                            label={`${String.fromCharCode(65 + oIdx)}. ${opt}`}
                             sx={{
-                              px: 1.5,
-                              py: 0.75,
+                              mx: 0,
+                              px: 1,
                               borderRadius: 1.5,
-                              border: 1,
-                              borderColor: oIdx === q.correctIndex ? 'success.main' : 'divider',
-                              bgcolor: oIdx === q.correctIndex ? 'success.main' : 'transparent',
-                              color: oIdx === q.correctIndex ? 'common.white' : 'text.primary',
-                              opacity: oIdx === q.correctIndex ? 0.9 : 1,
+                              bgcolor: (quizSubmitted || user?.role !== 'student') && oIdx === q.correctIndex ? 'success.main' : 'transparent',
+                              color: (quizSubmitted || user?.role !== 'student') && oIdx === q.correctIndex ? 'common.white' : 'text.primary',
+                              '& .MuiFormControlLabel-label': { py: 0.7 },
                             }}
-                          >
-                            {String.fromCharCode(65 + oIdx)}. {opt}
-                          </Box>
+                          />
                         ))}
-                      </Stack>
-                      <Box sx={{ mt: 1, px: 1.5, py: 1, bgcolor: 'rgba(13,148,136,0.06)', borderRadius: 1.5 }}>
+                      </RadioGroup>
+                      {(quizSubmitted || user?.role !== 'student') && <Box sx={{ mt: 1, px: 1.5, py: 1, bgcolor: 'rgba(13,148,136,0.06)', borderRadius: 1.5 }}>
                         <Typography variant="body2" color="text.secondary">{q.explanation}</Typography>
-                      </Box>
+                      </Box>}
                     </Box>
                   ))}
+                  {user?.role === 'student' && <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between', gap: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      {quizSubmitted
+                        ? `Score: ${practice.reduce((total, question) => total + (quizAnswers[question.id] === question.correctIndex ? 1 : 0), 0)} / ${practice.length}`
+                        : `${Object.keys(quizAnswers).length} of ${practice.length} answered. Complete all questions to submit your quiz.`}
+                    </Typography>
+                    {!quizSubmitted && <Button variant="contained" onClick={() => void submitPracticeQuiz()} disabled={quizSaving || Object.keys(quizAnswers).length !== practice.length}>
+                      {quizSaving ? 'Saving result…' : 'Submit quiz'}
+                    </Button>}
+                  </Stack>}
                 </Stack>
               )
             )}
