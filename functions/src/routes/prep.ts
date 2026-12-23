@@ -1636,39 +1636,59 @@ router.get('/progress', verifyAuth, async (req: AuthenticatedRequest, res: Respo
 router.post('/progress', verifyAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const uid = req.user!.uid
-    const { topicId, visitedTab, quizScore, quizTotal, completed } = req.body
-    if (!topicId) {
+    const { topicId, subjectId: rawSubjectId, visitedTab, quizScore, quizTotal, completed } = req.body
+    const subjectId = typeof rawSubjectId === 'string' ? rawSubjectId.trim() : ''
+    if (typeof topicId !== 'string' || !topicId.trim()) {
       res.status(400).json({ error: 'topicId is required.' })
       return
     }
-
-    const progressRef = db.collection('prep_progress').doc(uid)
-    const snap = await progressRef.get()
-    const current = snap.exists ? (snap.data() || {}) : {}
-    const topicsMap = current.topicsCompleted || {}
-
-    const existing = topicsMap[topicId] || {}
-    const visitedSet = new Set<string>(existing.visitedTabs || [])
-    if (visitedTab) visitedSet.add(visitedTab)
-
-    const updatedTopicProgress = {
-      ...existing,
-      lastVisitedAt: new Date().toISOString(),
-      visitedTabs: Array.from(visitedSet),
-      ...(completed !== undefined ? { completed: Boolean(completed) } : {}),
-      ...(quizScore !== undefined ? { quizScore, quizTotal, quizCompletedAt: new Date().toISOString() } : {}),
+    if (visitedTab !== undefined && !['explanation', 'formulas', 'tricks', 'howtosolve', 'practice'].includes(String(visitedTab))) {
+      res.status(400).json({ error: 'visitedTab is invalid.' })
+      return
+    }
+    if (quizScore !== undefined || quizTotal !== undefined) {
+      if (!Number.isInteger(quizScore) || !Number.isInteger(quizTotal) || quizTotal < 1 || quizTotal > 100 || quizScore < 0 || quizScore > quizTotal) {
+        res.status(400).json({ error: 'quizScore and quizTotal must be valid integer counts.' })
+        return
+      }
     }
 
-    topicsMap[topicId] = updatedTopicProgress
+    // Attribute activity to a real, published Prep topic. Older callers may
+    // omit subjectId; new progress tracking always supplies it.
+    if (subjectId) {
+      const [subjectDoc, topicDoc] = await Promise.all([
+        db.collection('prep_subjects').doc(subjectId).get(),
+        db.collection('prep_subjects').doc(subjectId).collection('topics').doc(topicId).get(),
+      ])
+      if (!subjectDoc.exists || subjectDoc.get('status') !== 'published'
+        || !topicDoc.exists || topicDoc.get('status') !== 'published') {
+        res.status(404).json({ error: 'Published Prep topic not found.' })
+        return
+      }
+    }
 
-    await progressRef.set(
-      {
-        uid,
-        topicsCompleted: topicsMap,
-        updatedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    )
+    const progressRef = db.collection('prep_progress').doc(uid)
+    const now = new Date().toISOString()
+    const updatedTopicProgress = await db.runTransaction(async (transaction) => {
+      const snap = await transaction.get(progressRef)
+      const current = snap.exists ? (snap.data() || {}) : {}
+      const topicsMap = current.topicsCompleted || {}
+      const existing = topicsMap[topicId] || {}
+      const visitedSet = new Set<string>(Array.isArray(existing.visitedTabs) ? existing.visitedTabs : [])
+      if (visitedTab) visitedSet.add(String(visitedTab))
+
+      const updated = {
+        ...existing,
+        ...(subjectId ? { subjectId } : {}),
+        lastVisitedAt: now,
+        visitedTabs: Array.from(visitedSet),
+        ...(completed !== undefined ? { completed: Boolean(completed) } : {}),
+        ...(quizScore !== undefined ? { quizScore, quizTotal, quizCompletedAt: now } : {}),
+      }
+      topicsMap[topicId] = updated
+      transaction.set(progressRef, { uid, topicsCompleted: topicsMap, updatedAt: now }, { merge: true })
+      return updated
+    })
 
     res.json({ success: true, data: updatedTopicProgress })
   } catch (err: any) {

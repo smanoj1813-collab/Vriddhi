@@ -25,6 +25,7 @@ const FacultyPapers = lazy(() => import('./pages/FacultyPapers'));
 const FacultyQuestionBank = lazy(() => import('./pages/FacultyQuestionBank'));
 const FacultyPaperGenerator = lazy(() => import('./pages/FacultyPaperGenerator'));
 const FacultyStudentAnalysis = lazy(() => import('./pages/FacultyStudentAnalysis'));
+const PrepProgress = lazy(() => import('@/modules/admin/pages/PrepProgress'));
 const FacultyReschedule = lazy(() => import('./pages/FacultyReschedule'));
 const FacultyUploadMaterial = lazy(() => import('./pages/FacultyUploadMaterial'));
 const MemberLibrary = lazy(() => import('@/modules/office/pages/MemberLibrary'));
@@ -141,6 +142,7 @@ export const facultyRoutes: RouteObject[] = [
       { path: 'universal-bank', element: <LazyPage label="faculty/universal-bank"><FacultyUniversalBank /></LazyPage> },
       { path: 'paper-generator', element: <LazyPage label="faculty/paper-generator"><FacultyPaperGenerator /></LazyPage> },
       { path: 'student-analysis', element: <LazyPage label="faculty/student-analysis"><FacultyStudentAnalysis /></LazyPage> },
+      { path: 'prep-progress', element: <LazyPage label="faculty/prep-progress"><PrepProgress /></LazyPage> },
       { path: 'appointments', element: <LazyPage label="faculty/appointments"><FacultyAppointmentsPage /></LazyPage> },
       { path: 'student-requests', element: <LazyPage label="faculty/student-requests"><FacultyAppointmentsPage /></LazyPage> },
       { path: 'reschedule', element: <LazyPage label="faculty/reschedule"><FacultyReschedule /></LazyPage> },

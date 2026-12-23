@@ -125,6 +125,7 @@ import { autoGenerateWeeklySchedule } from './autoSchedule'
 import { saveCalendarEvent, deleteCalendarEvent } from './calendar'
 // ─── Assignment completion analytics (course/module/batch/division) ───
 import { getAssignmentAnalytics } from './assignmentAnalytics'
+import { getPrepProgressAnalytics } from './prepProgressAnalytics'
 // ─── Announcements: server-authoritative targeting + per-recipient reads ───
 import {
   sendAnnouncement,
@@ -373,6 +374,7 @@ export {
   submitScheduleProposal,
   reviewScheduleProposal,
   getAssignmentAnalytics,
+  getPrepProgressAnalytics,
   sendAnnouncement,
   listCollegeAnnouncements,
   deleteAnnouncement,

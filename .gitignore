@@ -79,3 +79,6 @@ database-debug.log*
 playwright-report/
 test-results/
 e2e-results.json
+
+# Local-only Firebase ID tokens for explicitly approved load tests
+scripts/.low-load-test-tokens.txt
