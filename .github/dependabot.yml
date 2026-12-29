@@ -1,40 +1,58 @@
-# Weekly dependency updates for both locked trees (frontend + Cloud
-# Functions) and for GitHub Actions. Patches/minors group into one PR per
-# ecosystem so the weekly noise stays reviewable; majors arrive on their
-# own — several (react, vite, firebase-admin) need a deliberate migration,
-# which is exactly what a separate PR forces. See AUDIT_2026-12-29.md.
+# Dependabot version updates — tuned 2026-12-29 (round 3 follow-up).
 #
-# NOTE: version updates are enabled by this file, but Dependabot *alerts*
-# (GHSA notifications) are a repository setting (Settings → Security →
-# Code security) and were found disabled at audit time. Enable
-# "Dependabot alerts" there as well.
+# Previous setting (weekly, majors ungrouped) flooded the repo with
+# individual PRs per major bump. Now: MONTHLY everywhere, and every bump
+# type groups into at most one PR per ecosystem per run (minor/patch and
+# major as separate groups for npm, so a risky major never rides along
+# silently with safe patches). open-pull-requests-limit caps concurrent
+# version PRs per ecosystem.
+#
+# SECURITY updates are unaffected by this file: they are a repository
+# setting, run immediately when a CVE lands, and keep working regardless
+# of schedule/groups below. Alerts likewise (Settings → Security and
+# quality). This file only governs the routine version-bump PRs.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 3
     groups:
       npm-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+      npm-major:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: npm
     directory: /functions
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 3
     groups:
       npm-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+      npm-major:
+        patterns: ["*"]
+        update-types: [major]
+
+  - package-ecosystem: pip
+    directory: /scripts/visual-boards
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      pip-all:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      actions-all:
+        patterns: ["*"]
