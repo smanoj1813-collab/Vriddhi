@@ -26,6 +26,7 @@ import { onRequest } from 'firebase-functions/v2/https'
 import { logger } from 'firebase-functions'
 
 import { generalLimiter, reportPdfLimiter, resumePdfLimiter } from '../middleware/rateLimit'
+import { corsPolicyOptions } from '../corsPolicy'
 import { verifyAuth, requireRole } from '../middleware/auth'
 import { renderPaperPdf } from './papers'
 import { exportQuestionsPdf } from './questions'
@@ -48,15 +49,11 @@ export const pdfApp = express()
 // Same header posture as the api app (see functions/src/index.ts).
 pdfApp.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
 
-pdfApp.use(
-  cors({
-    origin: true,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-College-Id'],
-  }),
-)
-pdfApp.options('*', cors())
+// Same CORS allowlist as the API app (see ../corsPolicy.ts) — the PDF
+// routes render documents, so an unfiltered fetch from an arbitrary origin
+// would be a document-exfiltration oracle for any leaked token.
+pdfApp.use(cors(corsPolicyOptions))
+pdfApp.options('*', cors(corsPolicyOptions))
 pdfApp.use(express.json({ limit: '2mb' }))
 pdfApp.use(generalLimiter)
 

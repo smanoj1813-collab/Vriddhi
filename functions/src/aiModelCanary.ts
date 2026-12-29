@@ -23,7 +23,7 @@
 
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { logger } from 'firebase-functions'
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
 
 import { geminiClient } from './config/aiProviders'
 import {
@@ -126,7 +126,7 @@ export const aiModelCanary = onSchedule(
     }
 
     const checkedAt = new Date().toISOString()
-    await admin.firestore().collection(CANARY_COLLECTION).doc(CANARY_DOC).set(buildCanaryDoc(results, checkedAt))
+    await getFirestore().collection(CANARY_COLLECTION).doc(CANARY_DOC).set(buildCanaryDoc(results, checkedAt))
     logger.info('[AiModelCanary] report written', {
       checkedAt,
       degraded: results.filter((result) => !result.ok).map((result) => result.tier),

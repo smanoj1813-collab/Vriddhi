@@ -1,4 +1,5 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldPath } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import { riskReviewPeriod, type RiskReviewCadence } from './riskCadence'
 import { text, type RiskPerson } from './riskCore'
@@ -13,7 +14,7 @@ const MAX_DISCOVERED_PER_CHUNK = 1000
 const MAX_CHUNK_MS = 7 * 60_000
 const MAX_CHUNK_ATTEMPTS = 3
 const MAX_REVIEW_CHUNKS = 200
-const db = () => admin.firestore()
+const db = () => getFirestore()
 const jobRef = () => db().collection('riskJobs').doc('academic-sweep')
 const requestId = (period: string, sequence: number, cadence: RiskReviewCadence) => period.length === 7 ? `${period}__${sequence}` : `${cadence}_${period}__${sequence}`
 const pendingRequest = (period: string, sequence: number, cadence: RiskReviewCadence) => ({ cadence, period, sequence, status: 'pending', attempts: 0, createdAt: Date.now() })
@@ -124,9 +125,9 @@ export async function processRiskSweepRequest(id: string) {
   const colleges = new Map<string, ReturnType<typeof loadCollegeRiskEvidence>>()
   let cursor = acquired.cursor, discovered = 0, processed = 0, errors = 0, complete = false
   try {
-    let requester: admin.auth.UserRecord | undefined
+    let requester: UserRecord | undefined
     if (manual) {
-      try { requester = await admin.auth().getUser(acquired.requesterUid) }
+      try { requester = await getAuth().getUser(acquired.requesterUid) }
       catch (error) { if ((error as { code?: string }).code !== 'auth/user-not-found') throw error }
       const verified = requester && personFromAuth(requester)
       if (!verified || verified.collegeId !== acquired.collegeId || manualRiskScope(verified) !== acquired.mode) {
@@ -148,12 +149,12 @@ export async function processRiskSweepRequest(id: string) {
       } else {
         let query = db().collection('users').where('role', 'in', ['student', 'faculty', 'mentor'])
         if (manual) query = query.where('collegeId', '==', acquired.collegeId)
-        query = query.orderBy(admin.firestore.FieldPath.documentId()).limit(PAGE_SIZE)
+        query = query.orderBy(FieldPath.documentId()).limit(PAGE_SIZE)
         if (cursor) query = query.startAfter(cursor)
         ids = (await query.get()).docs.map(d => d.id)
       }
       if (!ids.length) { complete = true; break }
-      const records = self && requester ? [requester] : (await admin.auth().getUsers(ids.map(uid => ({ uid })))).users
+      const records = self && requester ? [requester] : (await getAuth().getUsers(ids.map(uid => ({ uid })))).users
       let pageProcessed = 0, pageErrors = 0
       for (let offset = 0; offset < records.length; offset += 3) {
         await Promise.all(records.slice(offset, offset + 3).map(async record => {

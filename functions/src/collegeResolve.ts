@@ -18,7 +18,7 @@
 // and refuses to guess when a code or name matches more than one college.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type * as admin from 'firebase-admin'
+import { Firestore } from 'firebase-admin/firestore'
 
 export interface CollegeRef {
   id: string
@@ -95,7 +95,7 @@ export function describeCollegeResolutionFailure(
  * falls back to the pure matcher over the (small) colleges collection.
  */
 export async function resolveCollegeReference(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   rawValue: string,
 ): Promise<CollegeResolution> {
   const value = String(rawValue ?? '').trim()

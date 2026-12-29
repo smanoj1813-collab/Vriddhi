@@ -19,7 +19,7 @@
 // papers rules, scheduler or grading, and each test freezes its own snapshot.
 // Question text is never generated or rewritten here — only copied.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { firstPaperSchedulingProblem, paperReadiness, resolvePaperStaff, validatePaperInput } from './paperWorkflow'
@@ -211,7 +211,7 @@ export const createPyqAssessmentPaper = onCall(
       ? input.selectedKeys.slice(0, 400).map((key) => String(key).slice(0, 120))
       : []
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const [configSnap, prepSnap] = await Promise.all([
       db.collection('colleges').doc(collegeId).collection('config').doc(PYQ_ASSIGNMENT_CONFIG_DOC).get(),
       db.collection('prep_papers').doc(prepPaperId).get(),
@@ -235,7 +235,7 @@ export const createPyqAssessmentPaper = onCall(
     const ref = db.collection('papers').doc()
     const auditRef = db.collection('paperReviewAudit').doc()
     const readiness = paperReadiness({ sections: paper.sections })
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     const batch = db.batch()
     batch.create(ref, {
       ...paper,

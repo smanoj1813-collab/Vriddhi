@@ -28,7 +28,7 @@
 // Firestore (functions/test/calendar.test.ts).
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
 import {
@@ -335,7 +335,7 @@ export const saveCalendarEvent = onCall(REGION, async (request) => {
   if (!collegeId) throw new HttpsError('invalid-argument', 'No college is associated with this account')
 
   const event = validateCalendarEvent(raw.event)
-  const db = admin.firestore()
+  const db = getFirestore()
   const ref = event.id
     ? db.collection('academicCalendar').doc(event.id)
     : db.collection('academicCalendar').doc()
@@ -356,7 +356,7 @@ export const saveCalendarEvent = onCall(REGION, async (request) => {
     .filter((e): e is CalendarEventLite => e !== null)
     .filter((e) => e.startDate <= event.endDate && e.endDate >= event.startDate)
 
-  const now = admin.firestore.FieldValue.serverTimestamp()
+  const now = FieldValue.serverTimestamp()
   const isUpdate = Boolean(existing && existing.exists)
   await ref.set(
     {
@@ -419,7 +419,7 @@ export const deleteCalendarEvent = onCall(REGION, async (request) => {
   const id = String(raw.id ?? '').trim()
   if (!id) throw new HttpsError('invalid-argument', 'id is required')
 
-  const db = admin.firestore()
+  const db = getFirestore()
   const ref = db.collection('academicCalendar').doc(id)
   const snap = await ref.get()
   if (!snap.exists) throw new HttpsError('not-found', 'Calendar event not found')

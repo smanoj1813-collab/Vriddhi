@@ -1,5 +1,5 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { verifyCaller } from './identityShared'
 
 const MAX_STUDENTS = 500
@@ -74,12 +74,12 @@ export const bulkUpdateStudentAcademicFields = onCall(
       throw new HttpsError('invalid-argument', 'Choose a batch, branch and/or semester to update')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const refs = studentIds.map((id) => db.collection('students').doc(id))
     const snapshots = await db.getAll(...refs)
     const existing = snapshots.filter((snapshot) => snapshot.exists)
     const missingIds = snapshots.filter((snapshot) => !snapshot.exists).map((snapshot) => snapshot.id)
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
 
     for (let offset = 0; offset < existing.length; offset += WRITE_CHUNK_SIZE) {
       const chunk = existing.slice(offset, offset + WRITE_CHUNK_SIZE)

@@ -71,7 +71,7 @@ export default function CollegeBrandingUpload({ collegeId }: { collegeId: string
         {busy === kind && <div className="absolute inset-0 bg-white/70 dark:bg-slate-900/70 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-teal-600" /></div>}
       </div>
       <p className="text-[11px] text-slate-500">{hint}</p>
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload(kind, f) }} />
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="hidden" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload(kind, f) }} />
       <div className="flex gap-2">
         <button type="button" onClick={() => input.current?.click()} disabled={!!busy} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-xs font-medium disabled:opacity-50">
           <ImagePlus className="w-3.5 h-3.5" /> {url ? 'Replace' : 'Upload'}

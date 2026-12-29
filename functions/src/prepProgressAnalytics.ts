@@ -1,4 +1,4 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { batchKeysMatch, divisionScopesOverlap } from './cohortBatch'
 import { resolveAssignmentStaff } from './studentPortal'
@@ -7,7 +7,7 @@ const REGION = 'asia-south1'
 const MAX_ROSTER = 1000
 const READ_CHUNK = 100
 
-type Doc = admin.firestore.DocumentData
+type Doc = DocumentData
 
 const clean = (value: unknown) => String(value ?? '').trim()
 const fold = (value: unknown) => clean(value).toLocaleLowerCase('en-US').replace(/\s+/g, ' ')
@@ -146,7 +146,7 @@ export const getPrepProgressAnalytics = onCall(
     }
     if (!staff.collegeId) throw new HttpsError('failed-precondition', 'A college-linked staff account is required')
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const [userSnap, rosterSnap, subjectSnap] = await Promise.all([
       db.collection('users').doc(uid).get(),
       db.collection('students').where('collegeId', '==', staff.collegeId).limit(MAX_ROSTER + 1).get(),

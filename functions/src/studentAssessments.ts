@@ -1,5 +1,6 @@
 import { canReuseAssessmentReport, memoizeRunLoad } from './assessmentMaintenance'
-import admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue, Timestamp } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
@@ -60,8 +61,7 @@ interface StaffIdentity {
 
 function timestampToDate(value: unknown): Date | null {
   if (!value) return null
-  const Timestamp = admin.firestore.Timestamp
-  if (Timestamp && value instanceof Timestamp) return value.toDate()
+  if (value instanceof Timestamp) return value.toDate()
   if (value instanceof Date) return value
   if (typeof value === 'object' && value !== null && 'toDate' in value) {
     const converted = (value as { toDate: () => Date }).toDate()
@@ -82,7 +82,7 @@ function parseRequiredDate(value: unknown, field: string): Date {
 }
 
 async function resolveStudent(uid: string, token: Record<string, unknown>): Promise<StudentIdentity> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, students] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -126,7 +126,7 @@ function requireAssessmentManager(staff: StaffIdentity): void {
 }
 
 async function resolveStaff(uid: string, token: Record<string, unknown>): Promise<StaffIdentity> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
   const collegeId = String(token.collegeId || user?.collegeId || '')
@@ -143,12 +143,12 @@ async function resolveStaff(uid: string, token: Record<string, unknown>): Promis
 // canonicalQuestionType now lives in ./questionTypes (single source of truth
 // shared with the paper pipeline); it is imported above.
 
-function normalizeQuestion(data: admin.firestore.DocumentData, id: string, order: number): ServerQuestion {
+function normalizeQuestion(data: DocumentData, id: string, order: number): ServerQuestion {
   // AI-generated papers store embedded questions as { questionId, question }
   // wrappers — unwrap so text/options/type normalise from the inner object
   // (bank documents and editor papers are flat and are unaffected).
   const raw = (data?.question && typeof data.question === 'object' && !Array.isArray(data.question))
-    ? (data.question as admin.firestore.DocumentData)
+    ? (data.question as DocumentData)
     : data
   const questionType = canonicalQuestionType(raw.type || raw.questionType)
   let options = Array.isArray(raw.options)
@@ -234,7 +234,7 @@ export function buildFrozenQuestionChunks(questions: ServerQuestion[]): FrozenQu
 }
 
 async function loadFrozenQuestionChunks(testId: string): Promise<ReturnType<typeof publicQuestion>[] | null> {
-  const snapshot = await admin.firestore()
+  const snapshot = await getFirestore()
     .collection('scheduledTests').doc(testId).collection('questionChunks')
     .orderBy('ordinal').get()
   if (snapshot.empty) return null
@@ -249,7 +249,7 @@ async function writeFrozenQuestionChunks(
   testId: string,
   questions: ServerQuestion[]
 ): Promise<void> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const chunks = buildFrozenQuestionChunks(questions)
   if (chunks.length === 0) return
   const batch = db.batch()
@@ -259,7 +259,7 @@ async function writeFrozenQuestionChunks(
       ordinal: chunk.ordinal,
       questions: chunk.questions,
       questionCount: chunk.questions.length,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     }, { merge: false })
   })
   await batch.commit()
@@ -267,9 +267,9 @@ async function writeFrozenQuestionChunks(
 
 async function loadTestQuestions(
   testId: string,
-  test: admin.firestore.DocumentData
+  test: DocumentData
 ): Promise<ServerQuestion[]> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const snapshot = await db
     .collection('scheduledTests')
     .doc(testId)
@@ -286,7 +286,7 @@ async function loadTestQuestions(
   if (Array.isArray(test.questions) && test.questions.length > 0) {
     return test.questions
       .slice(0, MAX_QUESTIONS)
-      .map((question: admin.firestore.DocumentData, index: number) =>
+      .map((question: DocumentData, index: number) =>
         normalizeQuestion(question, String(question.id || question.questionId || `q-${index + 1}`), index + 1)
       )
   }
@@ -298,9 +298,9 @@ async function loadTestQuestions(
 
   const embedded: ServerQuestion[] = []
   if (Array.isArray(paper.sections)) {
-    paper.sections.forEach((section: admin.firestore.DocumentData) => {
+    paper.sections.forEach((section: DocumentData) => {
       if (!Array.isArray(section.questions)) return
-      section.questions.forEach((question: admin.firestore.DocumentData) => {
+      section.questions.forEach((question: DocumentData) => {
         if (embedded.length >= MAX_QUESTIONS) return
         embedded.push(normalizeQuestion(
           {
@@ -351,7 +351,7 @@ function publicQuestion(question: ServerQuestion) {
   }
 }
 
-function testTargetsStudent(test: admin.firestore.DocumentData, student: StudentIdentity): boolean {
+function testTargetsStudent(test: DocumentData, student: StudentIdentity): boolean {
   if (test.collegeId !== student.collegeId) return false
   const visibility = String(test.visibility || '')
   if (visibility === 'public' || visibility === 'college') return true
@@ -390,9 +390,9 @@ function testTargetsStudent(test: admin.firestore.DocumentData, student: Student
 async function resolveOwnTest(
   routeId: string,
   student: StudentIdentity
-): Promise<{ testId: string; testRef: FirebaseFirestore.DocumentReference; test: admin.firestore.DocumentData }> {
+): Promise<{ testId: string; testRef: FirebaseFirestore.DocumentReference; test: DocumentData }> {
   if (!routeId || routeId.includes('/')) throw new HttpsError('invalid-argument', 'A valid test ID is required')
-  const db = admin.firestore()
+  const db = getFirestore()
   let testRef = db.collection('scheduledTests').doc(routeId)
   let testDoc = await testRef.get()
   if (!testDoc.exists) {
@@ -412,7 +412,7 @@ async function resolveOwnTest(
 }
 
 function rowRef(testId: string, studentId: string): FirebaseFirestore.DocumentReference {
-  return admin.firestore().collection('studentAssessments').doc(`${testId}_${studentId}`)
+  return getFirestore().collection('studentAssessments').doc(`${testId}_${studentId}`)
 }
 
 /**
@@ -564,14 +564,14 @@ export function sanitizeProctorEvents(value: unknown): SanitizedProctorEvent[] {
  */
 async function readAnswerIndex(
   assessmentId: string,
-  row: admin.firestore.DocumentData
+  row: DocumentData
 ): Promise<Record<string, AnswerIndexEntry> | null> {
   const inline = row.answerIndex
   if (isPlainObject(inline) && Object.keys(inline).length > 0) {
     return inline as Record<string, AnswerIndexEntry>
   }
   if (row.answerIndexRef) {
-    const sub = await admin.firestore()
+    const sub = await getFirestore()
       .collection('studentAssessments')
       .doc(assessmentId)
       .collection('meta')
@@ -598,14 +598,14 @@ async function healAnswerIndex(
   index: Record<string, AnswerIndexEntry>
 ): Promise<void> {
   if (!isPlainObject(index) || Object.keys(index).length === 0) return
-  const db = admin.firestore()
+  const db = getFirestore()
   if (Buffer.byteLength(JSON.stringify(index), 'utf8') > MAX_ANSWER_INDEX_BYTES) {
     await db
       .collection('studentAssessments')
       .doc(assessmentId)
       .collection('meta')
       .doc('answerIndex')
-      .set({ index, updatedAt: admin.firestore.FieldValue.serverTimestamp() })
+      .set({ index, updatedAt: FieldValue.serverTimestamp() })
     await assessmentRef.update({ answerIndexRef: 'meta/answerIndex' })
   } else {
     await assessmentRef.update({ answerIndex: index, answerIndexRef: null })
@@ -636,7 +636,7 @@ function correctAnswerText(question: ServerQuestion): string {
   return question.correctAnswer === undefined ? '' : String(question.correctAnswer)
 }
 
-function testWindow(test: admin.firestore.DocumentData) {
+function testWindow(test: DocumentData) {
   const start = timestampToDate(test.startDateTime || test.scheduledAt)
   const end = timestampToDate(test.endDateTime)
   const duration = Math.max(1, Math.min(480, Number(test.durationMinutes || test.duration) || 60))
@@ -681,8 +681,8 @@ export function effectiveManagedAssessmentStatus(
 
 function serializeCard(
   testId: string,
-  test: admin.firestore.DocumentData,
-  row?: admin.firestore.DocumentData
+  test: DocumentData,
+  row?: DocumentData
 ) {
   const { start, end, duration } = testWindow(test)
   const now = Date.now()
@@ -728,7 +728,7 @@ export const getMyStudentTests = onCall(
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const student = await resolveStudent(uid, request.auth?.token || {})
-    const db = admin.firestore()
+    const db = getFirestore()
     const [tests, rows] = await Promise.all([
       db.collection('scheduledTests')
         .where('collegeId', '==', student.collegeId)
@@ -737,7 +737,7 @@ export const getMyStudentTests = onCall(
         .get(),
       db.collection('studentAssessments').where('studentId', '==', student.id).limit(500).get(),
     ])
-    const byTest = new Map<string, admin.firestore.DocumentData>()
+    const byTest = new Map<string, DocumentData>()
     rows.docs.forEach((row) => {
       const value = row.data()
       const testId = String(value.testId || value.assessmentId || '')
@@ -748,7 +748,7 @@ export const getMyStudentTests = onCall(
     // test's stored status put it outside the visible set (e.g. cancelled
     // after the student had already submitted). Submitted tests always
     // surface as "completed / test attended".
-    const visibleTestDocs = new Map<string, admin.firestore.DocumentData>()
+    const visibleTestDocs = new Map<string, DocumentData>()
     tests.docs.forEach((testDoc) => visibleTestDocs.set(testDoc.id, testDoc.data() || {}))
     const missingTestIds = [...byTest.keys()].filter((id) => !visibleTestDocs.has(id)).slice(0, 50)
     if (missingTestIds.length > 0) {
@@ -851,11 +851,11 @@ export const startMyStudentTest = onCall(
       if (answerIndexExternal && answerIndexSubRef) {
         transaction.set(answerIndexSubRef, {
           index: answerIndex,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       }
     }
-    const result = await admin.firestore().runTransaction(async (transaction) => {
+    const result = await getFirestore().runTransaction(async (transaction) => {
       const [freshTest, existingRow] = await Promise.all([
         transaction.get(resolved.testRef),
         transaction.get(assessmentRef),
@@ -878,7 +878,7 @@ export const startMyStudentTest = onCall(
           transaction.update(assessmentRef, {
             ...(answerIndexExternal ? { answerIndexRef: 'meta/answerIndex' } : { answerIndex }),
             ...(Number(resolved.test.questionChunksVersion || 0) >= 1 ? { questionChunksVersion: 1 } : {}),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
           })
         }
         return {
@@ -912,12 +912,12 @@ export const startMyStudentTest = onCall(
         questionChunksVersion: 1,
         answers: [],
         ...(answerIndexExternal ? { answerIndexRef: 'meta/answerIndex' } : { answerIndex }),
-        startedAt: admin.firestore.Timestamp.fromDate(now),
-        endsAt: admin.firestore.Timestamp.fromDate(endsAt),
-        autoSubmitAt: admin.firestore.Timestamp.fromDate(
+        startedAt: Timestamp.fromDate(now),
+        endsAt: Timestamp.fromDate(endsAt),
+        autoSubmitAt: Timestamp.fromDate(
           freshTestData.allowLateSubmission === true ? end : endsAt
         ),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       }
       writeAnswerIndex(transaction)
       if (existingRow.exists) {
@@ -925,17 +925,17 @@ export const startMyStudentTest = onCall(
       } else {
         transaction.create(assessmentRef, {
           ...attemptData,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
         })
       }
       transaction.update(resolved.testRef, {
         ...(!existingRow.exists
-          ? { totalRegistered: admin.firestore.FieldValue.increment(1) }
+          ? { totalRegistered: FieldValue.increment(1) }
           : {}),
-        totalStarted: admin.firestore.FieldValue.increment(1),
+        totalStarted: FieldValue.increment(1),
         status: 'ongoing',
         ...(Number(resolved.test.questionChunksVersion || 0) < 1 ? { questionChunksVersion: 1 } : {}),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       return { startedAt: now.toISOString(), endsAt: endsAt.toISOString(), resumed: false }
     })
@@ -1029,7 +1029,7 @@ export const getMyActiveStudentTest = onCall(
 async function assertAttemptOwnership(
   uid: string,
   token: Record<string, unknown>,
-  row: admin.firestore.DocumentData
+  row: DocumentData
 ): Promise<{ legacyStudentId: string | null }> {
   if (row.studentUid) {
     if (String(row.studentUid) !== uid || row.status !== 'in_progress') {
@@ -1063,7 +1063,7 @@ export const autosaveMyStudentTest = onCall(
     const costTrace = traceRequested(request.data)
     const assessmentId = String(request.data?.studentAssessmentId || '')
     if (!assessmentId || assessmentId.includes('/')) throw new HttpsError('invalid-argument', 'Invalid attempt ID')
-    const db = admin.firestore()
+    const db = getFirestore()
     const assessmentRef = db.collection('studentAssessments').doc(assessmentId)
     const assessment = await assessmentRef.get()
     const row = assessment.data()
@@ -1123,10 +1123,10 @@ export const autosaveMyStudentTest = onCall(
         throw new HttpsError('failed-precondition', 'Attempt is no longer active')
       }
       const existing = Array.isArray(freshRow.answers) ? (freshRow.answers as ServerAnswer[]) : []
-      const update: admin.firestore.DocumentData = {
+      const update: DocumentData = {
         answers: replaceAll ? validated : mergeAnswers(existing, validated),
         timeSpent,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       }
       if (proctorEvents.length > 0) {
         const stored = Array.isArray(freshRow.proctorEvents) ? (freshRow.proctorEvents as unknown[]) : []
@@ -1154,7 +1154,7 @@ export const autosaveMyStudentTest = onCall(
         events: proctorEvents.slice(0, MAX_LOGGED_BATCH_EVENTS),
         firstOccurredAt: proctorEvents[0]?.at || '',
         lastOccurredAt: proctorEvents[proctorEvents.length - 1]?.at || '',
-        receivedAt: admin.firestore.FieldValue.serverTimestamp(),
+        receivedAt: FieldValue.serverTimestamp(),
       })
     }
     return maybeTrace(costTrace, { success: true, savedAt: new Date().toISOString(), timeSpent }, {
@@ -1167,7 +1167,7 @@ export const autosaveMyStudentTest = onCall(
   }
 )
 
-function outcome(row: admin.firestore.DocumentData) {
+function outcome(row: DocumentData) {
   return {
     studentAssessmentId: String(row.id || ''),
     testId: String(row.testId || ''),
@@ -1201,7 +1201,7 @@ export const submitMyStudentTest = onCall(
     const graded = gradeAssessmentPaper(questions, answers)
     const assessmentRef = rowRef(resolved.testId, student.id)
 
-    const result = await admin.firestore().runTransaction(async (transaction) => {
+    const result = await getFirestore().runTransaction(async (transaction) => {
       const [attempt, freshTestDoc] = await Promise.all([
         transaction.get(assessmentRef),
         transaction.get(resolved.testRef),
@@ -1247,7 +1247,7 @@ export const submitMyStudentTest = onCall(
         : Math.round((marksObtained / totalMarks) * 10_000) / 100
       const finalGrade = percentage === null ? null : gradeFromPercentage(percentage)
       const status = fullyObjective ? 'graded' : 'submitted'
-      const submittedAt = admin.firestore.FieldValue.serverTimestamp()
+      const submittedAt = FieldValue.serverTimestamp()
       const answerIds = new Set(answers.map((answer) => answer.questionId))
       const pendingManualIds = new Set(
         graded.perQuestion
@@ -1270,7 +1270,7 @@ export const submitMyStudentTest = onCall(
           marks: Number(question.marks) || 0,
           answerText: answerText(question, answerMap.get(question.id)).slice(0, 4000),
         }))
-      const update: admin.firestore.DocumentData = {
+      const update: DocumentData = {
         status,
         answers,
         timeSpent,
@@ -1306,9 +1306,9 @@ export const submitMyStudentTest = onCall(
       // write had no readers, so it was pure write cost.
       transaction.update(assessmentRef, update)
       transaction.update(resolved.testRef, {
-        totalSubmitted: admin.firestore.FieldValue.increment(1),
+        totalSubmitted: FieldValue.increment(1),
         // Fully objective papers are graded at submission time.
-        ...(fullyObjective ? { totalGraded: admin.firestore.FieldValue.increment(1) } : {}),
+        ...(fullyObjective ? { totalGraded: FieldValue.increment(1) } : {}),
         updatedAt: submittedAt,
       })
       return outcome({ id: assessmentRef.id, testId: resolved.testId, ...row, ...update })
@@ -1349,13 +1349,13 @@ export const logMyStudentTestEvent = onCall(
     if (Buffer.byteLength(serializedDetails, 'utf8') > MAX_PROCTOR_DETAILS_BYTES) {
       throw new HttpsError('invalid-argument', 'Event details are too large')
     }
-    const attempt = await admin.firestore().collection('studentAssessments').doc(assessmentId).get()
+    const attempt = await getFirestore().collection('studentAssessments').doc(assessmentId).get()
     const row = attempt.data()
     if (!attempt.exists || !row) {
       throw new HttpsError('permission-denied', 'Active attempt not found')
     }
     await assertAttemptOwnership(uid, request.auth?.token || {}, row)
-    await admin.firestore().collection('proctoringLogs').add({
+    await getFirestore().collection('proctoringLogs').add({
       collegeId: String(row.collegeId || ''),
       testId: String(row.testId || ''),
       studentAssessmentId: assessmentId,
@@ -1364,7 +1364,7 @@ export const logMyStudentTestEvent = onCall(
       eventType: type,
       details: JSON.parse(serializedDetails),
       clientOccurredAt: String(request.data?.event?.at || '').slice(0, 40),
-      receivedAt: admin.firestore.FieldValue.serverTimestamp(),
+      receivedAt: FieldValue.serverTimestamp(),
     })
     return { success: true }
   }
@@ -1494,7 +1494,7 @@ export const listManagedAssessmentTests = onCall(
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
     // Every assessment manager (faculty, hod, principal, admin) sees the
     // college-wide list — "My tests" is shared, not creator-only.
-    const snapshot = await admin.firestore().collection('scheduledTests')
+    const snapshot = await getFirestore().collection('scheduledTests')
       .where('collegeId', '==', collegeId)
       .orderBy('createdAt', 'desc').limit(200)
       .get()
@@ -1532,12 +1532,12 @@ export const listManagedAssessmentTests = onCall(
  * resolution order `loadTestQuestions` uses at schedule time, so a "check"
  * and a real schedule can never disagree about which questions are in play.
  */
-export async function resolvePaperSchedulableQuestions(paper: admin.firestore.DocumentData): Promise<ServerQuestion[]> {
+export async function resolvePaperSchedulableQuestions(paper: DocumentData): Promise<ServerQuestion[]> {
   const embedded: ServerQuestion[] = []
   if (Array.isArray(paper.sections)) {
-    paper.sections.forEach((section: admin.firestore.DocumentData) => {
+    paper.sections.forEach((section: DocumentData) => {
       if (!Array.isArray(section.questions)) return
-      section.questions.forEach((question: admin.firestore.DocumentData) => {
+      section.questions.forEach((question: DocumentData) => {
         if (embedded.length >= MAX_QUESTIONS) return
         embedded.push(normalizeQuestion(
           {
@@ -1558,7 +1558,7 @@ export async function resolvePaperSchedulableQuestions(paper: admin.firestore.Do
     : Array.isArray(paper.questionIds) ? paper.questionIds : []
   if (questionIds.length === 0 || questionIds.length > MAX_QUESTIONS) return []
 
-  const db = admin.firestore()
+  const db = getFirestore()
   const refs = questionIds.map((id: unknown) => db.collection('questions').doc(String(id)))
   const out: ServerQuestion[] = []
   for (let i = 0; i < refs.length; i += 100) {
@@ -1593,7 +1593,7 @@ export const checkPaperScheduling = onCall(
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
     if (!paperId || paperId.includes('/')) throw new HttpsError('invalid-argument', 'paperId is required')
 
-    const paperDoc = await admin.firestore().collection('papers').doc(paperId).get()
+    const paperDoc = await getFirestore().collection('papers').doc(paperId).get()
     const paper = paperDoc.data()
     if (!paperDoc.exists || !paper || paper.collegeId !== collegeId) {
       throw new HttpsError('not-found', 'Paper was not found in this college')
@@ -1651,7 +1651,7 @@ export const scheduleAssessmentTest = onCall(
       throw new HttpsError('invalid-argument', 'Visibility is invalid')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const paperDoc = await db.collection('papers').doc(paperId).get()
     const paper = paperDoc.data()
     if (!paperDoc.exists || !paper || paper.collegeId !== collegeId) {
@@ -1730,9 +1730,9 @@ export const scheduleAssessmentTest = onCall(
       // the faculty list and report.
       branch: String(input.branch || '').trim().slice(0, 100),
       batch: String(input.batch || '').trim().slice(0, 100),
-      startDateTime: admin.firestore.Timestamp.fromDate(start),
-      scheduledAt: admin.firestore.Timestamp.fromDate(start),
-      endDateTime: admin.firestore.Timestamp.fromDate(end),
+      startDateTime: Timestamp.fromDate(start),
+      scheduledAt: Timestamp.fromDate(start),
+      endDateTime: Timestamp.fromDate(end),
       duration,
       durationMinutes: duration,
       visibility,
@@ -1747,7 +1747,7 @@ export const scheduleAssessmentTest = onCall(
       shuffleOptions: Boolean(input.shuffleOptions),
       shuffleSections: Boolean(input.shuffleSections),
       requireFaceVerification: Boolean(input.requireFaceVerification),
-      resultPublishDate: admin.firestore.Timestamp.fromDate(resultPublishDate),
+      resultPublishDate: Timestamp.fromDate(resultPublishDate),
       showResultImmediately: paper.showResultImmediately !== false,
       passingMarks: Number(paper.passingMarks) || Math.ceil(totalMarks * 0.4),
       totalMarks,
@@ -1775,8 +1775,8 @@ export const scheduleAssessmentTest = onCall(
       totalRegistered: 0,
       totalStarted: 0,
       totalSubmitted: 0,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     questions.forEach((question, index) => {
       const questionRef = testRef.collection('assessmentQuestions').doc(`q-${String(index + 1).padStart(4, '0')}`)
@@ -1803,7 +1803,7 @@ export const publishAssessmentTest = onCall(
     requireAssessmentManager(staff)
     const testId = String(request.data?.testId || '')
     if (!testId || testId.includes('/')) throw new HttpsError('invalid-argument', 'A valid testId is required')
-    const testRef = admin.firestore().collection('scheduledTests').doc(testId)
+    const testRef = getFirestore().collection('scheduledTests').doc(testId)
     const testDoc = await testRef.get()
     const test = testDoc.data()
     if (!testDoc.exists || !test) throw new HttpsError('not-found', 'Test not found')
@@ -1820,8 +1820,8 @@ export const publishAssessmentTest = onCall(
     if (questions.empty) throw new HttpsError('failed-precondition', 'Test has no frozen question snapshot')
     await testRef.update({
       status: 'published',
-      publishedAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      publishedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     return { success: true }
   }
@@ -1834,7 +1834,7 @@ export const refreshAssessmentTestStatus = onCall(
   async request => {
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
-    const account = await admin.auth().getUser(uid)
+    const account = await getAuth().getUser(uid)
     const role = normalizeRole(account.customClaims?.role)
     const collegeId = account.customClaims?.collegeId
     if (account.disabled || !['faculty', 'principal'].includes(role) || typeof collegeId !== 'string' || !collegeId) {
@@ -1844,7 +1844,7 @@ export const refreshAssessmentTestStatus = onCall(
     if (typeof testId !== 'string' || !testId.trim() || testId.includes('/') || testId.length > 200) {
       throw new HttpsError('invalid-argument', 'Choose a valid test')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('scheduledTests').doc(testId)
     return db.runTransaction(async tx => {
       const test = (await tx.get(ref)).data()
@@ -1854,7 +1854,7 @@ export const refreshAssessmentTestStatus = onCall(
       const status = String(test.status || '')
       const end = timestampToDate(test.endDateTime)
       if (!STARTABLE_TEST_STATUSES.includes(status) || !end || end.getTime() > Date.now()) return { status, changed: false }
-      const stamp = admin.firestore.FieldValue.serverTimestamp()
+      const stamp = FieldValue.serverTimestamp()
       tx.update(ref, { status: 'completed', completedAt: stamp, updatedAt: stamp })
       return { status: 'completed', changed: true }
     })
@@ -1873,7 +1873,7 @@ export const cancelAssessmentTest = onCall(
     if (!testId || testId.includes('/') || reason.length < 3 || reason.length > 1000) {
       throw new HttpsError('invalid-argument', 'A valid test and cancellation reason are required')
     }
-    const testRef = admin.firestore().collection('scheduledTests').doc(testId)
+    const testRef = getFirestore().collection('scheduledTests').doc(testId)
     const testDoc = await testRef.get()
     const test = testDoc.data()
     if (!testDoc.exists || !test) throw new HttpsError('not-found', 'Test not found')
@@ -1890,8 +1890,8 @@ export const cancelAssessmentTest = onCall(
       status: 'cancelled',
       cancellationReason: reason,
       cancelledBy: uid,
-      cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      cancelledAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     return { success: true }
   }
@@ -1941,7 +1941,7 @@ export const gradeStudentAssessmentSubmission = onCall(
     ) {
       throw new HttpsError('invalid-argument', 'Attempt, score, or feedback is invalid')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const assessmentRef = db.collection('studentAssessments').doc(assessmentId)
     const result = await db.runTransaction(async (transaction) => {
       const assessmentDoc = await transaction.get(assessmentRef)
@@ -2010,7 +2010,7 @@ export const gradeStudentAssessmentSubmission = onCall(
         gradePoint: derived.gradePoint,
         facultyFeedback: feedback,
         gradingBreakdown: Array.isArray(row.gradingBreakdown)
-          ? row.gradingBreakdown.map((item: admin.firestore.DocumentData) => {
+          ? row.gradingBreakdown.map((item: DocumentData) => {
               if (item.status !== 'pending_manual') return item
               const manualMarksValue = manualMarksByQuestion
                 ? manualMarksByQuestion.get(String(item.questionId)) ?? 0
@@ -2019,15 +2019,15 @@ export const gradeStudentAssessmentSubmission = onCall(
             })
           : [],
         needsManualGrading: false,
-        gradedAt: admin.firestore.FieldValue.serverTimestamp(),
+        gradedAt: FieldValue.serverTimestamp(),
         gradedBy: uid,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       // Keep the faculty list's "graded" counter current (self-maintained,
       // no extra reads anywhere else).
       transaction.update(testRef, {
-        totalGraded: admin.firestore.FieldValue.increment(1),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        totalGraded: FieldValue.increment(1),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       return { marksObtained, percentage, grade: derived.grade, gradePoint: derived.gradePoint }
     })
@@ -2045,7 +2045,7 @@ export const listPendingAssessmentSubmissions = onCall(
     const requestedCollege = String(request.data?.collegeId || '')
     const collegeId = staff.role === 'superadmin' ? requestedCollege : staff.collegeId
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
-    const snapshot = await admin.firestore().collection('studentAssessments')
+    const snapshot = await getFirestore().collection('studentAssessments')
       .where('collegeId', '==', collegeId)
       .where('status', '==', 'submitted')
       .limit(100)
@@ -2053,7 +2053,7 @@ export const listPendingAssessmentSubmissions = onCall(
     const candidates = snapshot.docs.filter((attempt) => attempt.data().needsManualGrading === true)
     const testIds = [...new Set(candidates.map((attempt) => String(attempt.data().testId || '')).filter(Boolean))]
     const testDocs = testIds.length > 0
-      ? await admin.firestore().getAll(...testIds.map((id) => admin.firestore().collection('scheduledTests').doc(id)))
+      ? await getFirestore().getAll(...testIds.map((id) => getFirestore().collection('scheduledTests').doc(id)))
       : []
     const tests = new Map(testDocs.filter((test) => test.exists).map((test) => [test.id, test.data() || {}]))
     const visibleCandidates = candidates.filter((attempt) => {
@@ -2090,8 +2090,8 @@ export const listPendingAssessmentSubmissions = onCall(
         )
         const manualIds = new Set(
           (Array.isArray(row.gradingBreakdown) ? row.gradingBreakdown : [])
-            .filter((item: admin.firestore.DocumentData) => item.isObjective === false)
-            .map((item: admin.firestore.DocumentData) => String(item.questionId))
+            .filter((item: DocumentData) => item.isObjective === false)
+            .map((item: DocumentData) => String(item.questionId))
         )
         return {
           id: attempt.id,
@@ -2151,7 +2151,7 @@ export const getAssessmentTestReport = onCall(
     requireAssessmentManager(staff)
     const testId = String(request.data?.testId || '')
     if (!testId) throw new HttpsError('invalid-argument', 'testId is required')
-    const db = admin.firestore()
+    const db = getFirestore()
     const testRef = db.collection('scheduledTests').doc(testId)
     const testDoc = await testRef.get()
     const test = testDoc.data()
@@ -2250,7 +2250,7 @@ export const getAssessmentTestReport = onCall(
         transaction.update(testRef, {
           ...(healSubmitted ? { totalSubmitted: statuses.filter(status => ['submitted', 'graded'].includes(status)).length } : {}),
           ...(healGraded ? { totalGraded: statuses.filter(status => status === 'graded').length } : {}),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       })
     }
@@ -2375,7 +2375,7 @@ async function finalizeExpiredAttempt(
   attemptDoc: FirebaseFirestore.QueryDocumentSnapshot,
   loadQuestions: (testId: string) => Promise<ServerQuestion[]>
 ): Promise<'submitted' | 'graded' | 'skipped'> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const initialRow = attemptDoc.data()
   const testId = String(initialRow.testId || initialRow.assessmentId || '')
   if (!testId) return 'skipped'
@@ -2436,7 +2436,7 @@ async function finalizeExpiredAttempt(
     const timeSpent = startedAt
       ? Math.max(0, Math.floor((autoSubmitAt.getTime() - startedAt.getTime()) / 1000))
       : Number(row.timeSpent) || 0
-    const submittedAt = admin.firestore.FieldValue.serverTimestamp()
+    const submittedAt = FieldValue.serverTimestamp()
     // Same denormalisation as the manual submit path: the grading queue reads
     // these snippets instead of re-loading the paper's question documents.
     const answerMap = new Map(answers.map((answer) => [answer.questionId, answer]))
@@ -2448,7 +2448,7 @@ async function finalizeExpiredAttempt(
         marks: Number(question.marks) || 0,
         answerText: answerText(question, answerMap.get(question.id)).slice(0, 4000),
       }))
-    const update: admin.firestore.DocumentData = {
+    const update: DocumentData = {
       status,
       answers,
       timeSpent,
@@ -2481,8 +2481,8 @@ async function finalizeExpiredAttempt(
     }
     transaction.update(attemptDoc.ref, update)
     transaction.update(testRef, {
-      totalSubmitted: admin.firestore.FieldValue.increment(1),
-      ...(status === 'graded' ? { totalGraded: admin.firestore.FieldValue.increment(1) } : {}),
+      totalSubmitted: FieldValue.increment(1),
+      ...(status === 'graded' ? { totalGraded: FieldValue.increment(1) } : {}),
       updatedAt: submittedAt,
     })
     return status
@@ -2500,8 +2500,8 @@ export const autoSubmitExpiredStudentTests = onSchedule(
     maxInstances: 1,
   },
   async () => {
-    const now = admin.firestore.Timestamp.now()
-    const collectionRef = admin.firestore().collection('studentAssessments')
+    const now = Timestamp.now()
+    const collectionRef = getFirestore().collection('studentAssessments')
     const [modern, legacy] = await Promise.all([
       collectionRef
         .where('status', '==', 'in_progress')
@@ -2520,7 +2520,7 @@ export const autoSubmitExpiredStudentTests = onSchedule(
       if (!attempt.data().autoSubmitAt) attempts.set(attempt.id, attempt)
     })
     const loadQuestions = memoizeRunLoad(async (testId: string) => {
-      const doc = await admin.firestore().collection('scheduledTests').doc(testId).get()
+      const doc = await getFirestore().collection('scheduledTests').doc(testId).get()
       const test = doc.data()
       if (!doc.exists || !test || test.status === 'cancelled') return []
       return loadTestQuestions(testId, test)
@@ -2669,7 +2669,7 @@ export const suggestAssessmentGrading = onCall(
     if (!assessmentId || assessmentId.includes('/')) {
       throw new HttpsError('invalid-argument', 'Attempt id is required')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const attemptRef = db.collection('studentAssessments').doc(assessmentId)
     const attemptDoc = await attemptRef.get()
     const row = attemptDoc.data()
@@ -2715,8 +2715,8 @@ export const suggestAssessmentGrading = onCall(
       )
       const manualIds = new Set(
         (Array.isArray(row.gradingBreakdown) ? row.gradingBreakdown : [])
-          .filter((item: admin.firestore.DocumentData) => item.isObjective === false)
-          .map((item: admin.firestore.DocumentData) => String(item.questionId))
+          .filter((item: DocumentData) => item.isObjective === false)
+          .map((item: DocumentData) => String(item.questionId))
       )
       items = questions
         .filter((question) => manualIds.has(question.id))
@@ -2792,7 +2792,7 @@ export const suggestAssessmentGrading = onCall(
       provider,
       // The model that actually answered (not the tier's first choice).
       model: gradingModel,
-      generatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      generatedAt: FieldValue.serverTimestamp(),
     }
     await attemptRef.update({ aiGradingSuggestion: suggestion })
     return { success: true, cached: false, suggestion }
@@ -2850,7 +2850,7 @@ export const getAssessmentConfig = onCall(
     const staff = await resolveStaff(uid, request.auth?.token || {})
     const collegeId = staff.role === 'superadmin' ? String(request.data?.collegeId || '') : staff.collegeId
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
-    const doc = await admin.firestore().collection('assessmentConfigs').doc(collegeId).get()
+    const doc = await getFirestore().collection('assessmentConfigs').doc(collegeId).get()
     const data = doc.data()
     const customised = Array.isArray(data?.performanceCategories) && (data.performanceCategories as unknown[]).length > 0
     return {
@@ -2873,11 +2873,11 @@ export const saveAssessmentConfig = onCall(
       throw new HttpsError('invalid-argument', 'Select a college first, then save the report settings')
     }
     const categories = parsePerformanceCategories(request.data?.performanceCategories)
-    await admin.firestore().collection('assessmentConfigs').doc(staff.collegeId).set({
+    await getFirestore().collection('assessmentConfigs').doc(staff.collegeId).set({
       collegeId: staff.collegeId,
       performanceCategories: categories,
       updatedBy: staff.name,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true })
     return { success: true, performanceCategories: categories }
   }

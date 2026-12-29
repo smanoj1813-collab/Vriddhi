@@ -1,5 +1,5 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { verifyCaller } from './identityShared'
 
 const MAX_BRANCHES = 20
@@ -59,7 +59,7 @@ export const updateFacultyBranches = onCall(
     if (!facultyId) throw new HttpsError('invalid-argument', 'facultyId is required')
     const branches = normalizeBranches(request.data?.branches)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const facultyRef = db.collection('faculty').doc(facultyId)
     const facultySnap = await facultyRef.get()
     if (!facultySnap.exists) throw new HttpsError('not-found', 'Faculty profile not found')
@@ -83,7 +83,7 @@ export const updateFacultyBranches = onCall(
       db.collection('hods').doc(`${collegeId}_${hodBranchKey(branch)}`)
     )
     const oldHodSnapshots = oldHodRefs.length ? await db.getAll(...oldHodRefs) : []
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     const batch = db.batch()
 
     batch.update(facultyRef, {

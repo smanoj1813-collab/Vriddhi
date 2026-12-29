@@ -2,7 +2,8 @@
 // Student Auth Management — Bulk creation + sync utilities
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   findAuthUserByEmail,
@@ -236,7 +237,7 @@ export function validateStudentCohortRow(
 }
 
 async function getCollegeData(collegeId: string) {
-  const collegeDoc = await admin.firestore().doc(`colleges/${collegeId}`).get()
+  const collegeDoc = await getFirestore().doc(`colleges/${collegeId}`).get()
   if (!collegeDoc.exists) {
     throw new HttpsError('not-found', `College ${collegeId} not found`)
   }
@@ -308,7 +309,7 @@ export const bulkCreateStudentAccounts = onCall(
 
     // ── Load college data and mentor aliases ──
     const college = await getCollegeData(collegeId)
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // ── The college's declared cohort vocabulary ──
     // Sections and semester count are validated against this, so a row that
@@ -324,7 +325,7 @@ export const bulkCreateStudentAccounts = onCall(
     const cohortConfigData = cohortConfigSnap.exists ? cohortConfigSnap.data() : undefined
     const cohortConfig: CohortConfig = cohortConfigFromDoc(cohortConfigData)
     const cohortConfigDeclared = isCohortConfigDeclared(cohortConfigData)
-    const auth = admin.auth()
+    const auth = getAuth()
 
     // ── Platform-access product (optional) ──
     // Resolved BEFORE the first Auth account is created: a bad product id must
@@ -510,7 +511,7 @@ export const bulkCreateStudentAccounts = onCall(
         //    email would otherwise throw email-already-exists and block the
         //    whole re-import. We claim the orphan, reset its password so the
         //    credential we return works, and re-issue its claims.
-        let userRecord: admin.auth.UserRecord
+        let userRecord: UserRecord
         if (existingUserEmails.has(email)) {
           const existing = await findAuthUserByEmail(email)
           if (!existing) {
@@ -655,11 +656,11 @@ export const bulkCreateStudentAccounts = onCall(
           ...(apaarId ? { apaarId } : {}),
           userId: userRecord.uid,
           avatar: '',
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
           status: 'active',
           importedBy: caller.uid,
-          importedAt: admin.firestore.FieldValue.serverTimestamp(),
+          importedAt: FieldValue.serverTimestamp(),
           // Platform access bought for this student (blank when the batch was
           // imported without a product — the MIS reports those as unassigned).
           ...(accessFields || {}),
@@ -689,7 +690,7 @@ export const bulkCreateStudentAccounts = onCall(
           regNo,
           studentDocId: studentRef.id,
           avatar: '',
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
           status: 'active',
           ...(accessFields || {}),
         }
@@ -711,8 +712,8 @@ export const bulkCreateStudentAccounts = onCall(
         // field, which is stripped here for good.
         batch.set(collegeStudentRef, { ...studentData, studentDocId: studentRef.id }, { merge: true })
         batch.update(db.collection('colleges').doc(collegeId), {
-          studentCount: admin.firestore.FieldValue.increment(1),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          studentCount: FieldValue.increment(1),
+          updatedAt: FieldValue.serverTimestamp(),
         })
         await batch.commit()
 
@@ -787,7 +788,7 @@ export const bulkCreateStudentAccounts = onCall(
         created: createdCount,
         reclaimed: reclaimedCount,
         failed: failedCount,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
         elapsedMs: Date.now() - startTime,
       })
     } catch (logError) {

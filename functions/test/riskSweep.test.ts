@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import admin from 'firebase-admin'
+import { stubAdminSdk } from './helpers/adminSdkStubs'
 import { DEFAULT_RISK_SETTINGS } from '../src/riskCore'
 import { createHash } from 'node:crypto'
 import { makeRiskStore } from './helpers/riskStore'
@@ -9,17 +9,15 @@ const store = makeRiskStore()
 const NOW = Date.parse('2026-11-13T13:00:00Z')
 let now = NOW
 const originalNow = Date.now
-const descriptors = new Map(['firestore', 'auth'].map(k => [k, Object.getOwnPropertyDescriptor(admin, k)]))
 let api: typeof import('../src/riskAlerts')
 let sweep: typeof import('../src/riskSweep')
+let restoreAdminSdk: () => void
 before(async () => {
-  const original = admin.firestore
-  Object.defineProperty(admin, 'firestore', { configurable: true, value: Object.assign(() => store.db, { FieldValue: original.FieldValue, Timestamp: original.Timestamp, FieldPath: original.FieldPath }) })
-  Object.defineProperty(admin, 'auth', { configurable: true, value: () => store.auth })
+  restoreAdminSdk = stubAdminSdk({ firestore: () => store.db, auth: () => store.auth, messaging: () => store.messaging })
   api = await import('../src/riskAlerts')
   sweep = await import('../src/riskSweep')
 })
-after(() => { for (const [key, descriptor] of descriptors) if (descriptor) Object.defineProperty(admin, key, descriptor); Date.now = originalNow })
+after(() => { restoreAdminSdk?.(); Date.now = originalNow })
 beforeEach(() => {
   store.reset(); now = NOW; Date.now = () => now
   store.data.set('academicRiskSettings/college-a', { settings: { ...DEFAULT_RISK_SETTINGS, enabled: false }, revision: 1 })

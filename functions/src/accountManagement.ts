@@ -16,7 +16,8 @@
 //     credential leak).
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import {
   IDENTITY_API_VERSION,
   decideProfileAccount,
@@ -28,8 +29,8 @@ import {
 } from './identityShared'
 import * as logger from 'firebase-functions/logger'
 
-const db = admin.firestore()
-const auth = admin.auth()
+const db = getFirestore()
+const auth = getAuth()
 
 const COLLEGE_MANAGER_ROLES = ['admin', 'hod', 'principal']
 
@@ -110,8 +111,8 @@ async function resolveTarget(input: {
         : typeof data.userId === 'string' && data.userId
           ? data.userId
           : null
-    let emailUser: admin.auth.UserRecord | null = null
-    let uidUser: admin.auth.UserRecord | null = null
+    let emailUser: UserRecord | null = null
+    let uidUser: UserRecord | null = null
     if (docEmail) {
       try {
         emailUser = await auth.getUserByEmail(docEmail)
@@ -206,7 +207,7 @@ export const resetUserPassword = onCall(
         targetCollegeId: target.collegeId,
         performedBy: request.auth.uid,
         performerRole: caller.role,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
       })
     } catch (logError) {
       logger.error('[resetUserPassword] failed to write audit log', logError)
@@ -357,7 +358,7 @@ export const syncIdentityClaims = onCall(
         updated,
         skipped,
         errors,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
       })
     } catch (logError) {
       logger.error('[syncIdentityClaims] failed to write audit log', logError)
@@ -415,7 +416,7 @@ export const clearMyMustChangePassword = onCall(
         action: 'CLEAR_MUST_CHANGE_PASSWORD',
         targetUid: uid,
         performedBy: uid,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
       })
     } catch (logError) {
       logger.error('[clearMyMustChangePassword] failed to write audit log', logError)

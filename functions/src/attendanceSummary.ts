@@ -31,7 +31,7 @@ import { onDocumentWritten } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { logger } from 'firebase-functions'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldPath, Query, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 
 export const ATTENDANCE_RECORDS_COLLECTION = 'attendanceRecords'
 export const ATTENDANCE_SUMMARIES_COLLECTION = 'attendanceSummaries'
@@ -275,7 +275,7 @@ export function summaryDrifted(summary: Pick<AttendanceCounts, 'total'>, liveTot
 // ─── Trigger ────────────────────────────────────────────────────────────────
 
 function summaryRef(studentId: string) {
-  return admin.firestore().collection(ATTENDANCE_SUMMARIES_COLLECTION).doc(studentId)
+  return getFirestore().collection(ATTENDANCE_SUMMARIES_COLLECTION).doc(studentId)
 }
 
 /**
@@ -307,7 +307,7 @@ export const onAttendanceRecordWrite = onDocumentWritten(
     const afterRow = after ? { ...after, id: event.params.recordId } : null
 
     try {
-      await admin.firestore().runTransaction(async (tx) => {
+      await getFirestore().runTransaction(async (tx) => {
         const snap = await tx.get(summaryRef(studentId))
         const current = snap.exists
           ? (snap.data() as AttendanceSummaryDoc)
@@ -338,12 +338,12 @@ export const onAttendanceRecordWrite = onDocumentWritten(
 
 /** Rebuilds one student's summary from their raw records. */
 export async function rebuildSummaryForStudent(studentId: string): Promise<{ total: number; rebuilt: boolean }> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const rows: Array<AttendanceRowLike & { id: string }> = []
-  let cursor: admin.firestore.QueryDocumentSnapshot | null = null
+  let cursor: QueryDocumentSnapshot | null = null
   // Paged so a student with thousands of records cannot blow the memory limit.
   for (;;) {
-    let pageQuery: admin.firestore.Query = db
+    let pageQuery: Query = db
       .collection(ATTENDANCE_RECORDS_COLLECTION)
       .where('studentId', '==', studentId)
       .orderBy('date', 'desc')
@@ -373,12 +373,12 @@ export const reconcileAttendanceSummaries = onSchedule(
     maxInstances: 1,
   },
   async () => {
-    const db = admin.firestore()
+    const db = getFirestore()
     // A durable cursor gives the nightly safety check whole-roster coverage
     // instead of paying to inspect the same first 200 students forever.
     const checkpoint = db.collection('platform').doc('attendanceReconcileCursor')
     const cursor = String((await checkpoint.get()).data()?.cursor || '')
-    const firstPage = db.collection(ATTENDANCE_SUMMARIES_COLLECTION).orderBy(admin.firestore.FieldPath.documentId()).limit(RECONCILE_BATCH)
+    const firstPage = db.collection(ATTENDANCE_SUMMARIES_COLLECTION).orderBy(FieldPath.documentId()).limit(RECONCILE_BATCH)
     let summaries = await (cursor ? firstPage.startAfter(cursor) : firstPage).get()
     if (summaries.empty && cursor) summaries = await firstPage.get()
     let checked = 0
@@ -428,7 +428,7 @@ export const backfillAttendanceSummaries = onCall(
     const collegeId = String((request.data as { collegeId?: string })?.collegeId || '')
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const students = await db.collection('students').where('collegeId', '==', collegeId).limit(BACKFILL_WRITE_BATCH).get()
     const results = await Promise.all(
       students.docs.map(async (student) => {

@@ -19,7 +19,7 @@
 // Everything is computed server-side and bounded by explicit caps; nothing is
 // read from a hand-maintained counter field (audit finding F4).
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentSnapshot, Query } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/https'
 import { logger } from 'firebase-functions'
 import {
@@ -716,7 +716,7 @@ export const getAcademicInsights = onCall(
     )
     const input = validateProgressInput(request.data, staff.role, staff.collegeId)
 
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // ─── Role scope: principal = college, HOD = department, faculty = self ─
     const callerUserSnap = await db.collection('users').doc(uid).get()
@@ -755,7 +755,7 @@ export const getAcademicInsights = onCall(
     const subjectRows = mappings.map(subjectRowFromMapping)
 
     // ─── Actual: the sessions the timetable materialised ─────────────────
-    let sessionQuery: admin.firestore.Query = db
+    let sessionQuery: Query = db
       .collection('classSessions')
       .where('collegeId', '==', input.collegeId)
     if (input.from) sessionQuery = sessionQuery.where('date', '>=', input.from)
@@ -796,7 +796,7 @@ export const getAcademicInsights = onCall(
       ? await db.getAll(...curriculumIds.map((id) => db.collection('curriculum').doc(id)))
       : []
     const curriculumDocs = curriculumSnaps
-      .filter((snap): snap is admin.firestore.DocumentSnapshot => Boolean(snap && snap.exists))
+      .filter((snap): snap is DocumentSnapshot => Boolean(snap && snap.exists))
       .map((snap) => ({ id: snap.id, data: snap.data() || {} }))
 
     // ─── Scores: assessments + submissions ───────────────────────────────

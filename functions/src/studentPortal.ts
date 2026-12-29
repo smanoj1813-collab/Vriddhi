@@ -1,4 +1,6 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue, Timestamp } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
+import { getStorage } from 'firebase-admin/storage'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
@@ -82,8 +84,8 @@ export const updateMyStudentProfile = onCall(
       throw new HttpsError('invalid-argument', 'Name must be between 2 and 100 characters')
     }
 
-    const db = admin.firestore()
-    const auth = admin.auth()
+    const db = getFirestore()
+    const auth = getAuth()
     const [userDoc, studentSnapshot] = await Promise.all([
       db.collection('users').doc(uid).get(),
       db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -122,7 +124,7 @@ export const updateMyStudentProfile = onCall(
     }
 
     const updates: Record<string, unknown> = {
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }
     if (name !== undefined) updates.name = name
     if (notificationPrefs !== undefined) updates.notificationPrefs = notificationPrefs
@@ -233,7 +235,7 @@ async function resolveStudentIdentity(
   uid: string,
   token: Record<string, unknown>
 ): Promise<StudentIdentity> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, students] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -272,7 +274,7 @@ async function resolveStudentIdentity(
 }
 
 function assignmentTargetsStudent(
-  assignment: admin.firestore.DocumentData,
+  assignment: DocumentData,
   student: StudentIdentity
 ): boolean {
   if (assignment.collegeId !== student.collegeId) return false
@@ -298,7 +300,7 @@ function assignmentTargetsStudent(
 
 function asDate(value: unknown, endOfDayForDateOnly = false): Date | null {
   if (!value) return null
-  if (value instanceof admin.firestore.Timestamp) return value.toDate()
+  if (value instanceof Timestamp) return value.toDate()
   if (value instanceof Date) return value
   const text = String(value)
   const normalized = endOfDayForDateOnly && /^\d{4}-\d{2}-\d{2}$/.test(text)
@@ -310,8 +312,8 @@ function asDate(value: unknown, endOfDayForDateOnly = false): Date | null {
 
 function serializeAssignment(
   id: string,
-  assignment: admin.firestore.DocumentData,
-  submission?: admin.firestore.DocumentData
+  assignment: DocumentData,
+  submission?: DocumentData
 ) {
   const deadline = asDate(assignment.deadline || assignment.dueDate, true)
   const status = submission
@@ -351,7 +353,7 @@ async function getAssignmentForStudent(
   if (!assignmentId || assignmentId.includes('/')) {
     throw new HttpsError('invalid-argument', 'A valid assignmentId is required')
   }
-  const assignmentDoc = await admin.firestore().collection('assignments').doc(assignmentId).get()
+  const assignmentDoc = await getFirestore().collection('assignments').doc(assignmentId).get()
   const assignment = assignmentDoc.data()
   if (!assignmentDoc.exists || !assignment) throw new HttpsError('not-found', 'Assignment not found')
   if (!allowedStatuses.includes(String(assignment.status || ''))) {
@@ -375,7 +377,7 @@ export const getMyAssignments = onCall(
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const student = await resolveStudentIdentity(uid, request.auth?.token || {})
-    const db = admin.firestore()
+    const db = getFirestore()
 
     const [assignmentSnapshot, submissionSnapshot] = await Promise.all([
       db
@@ -387,7 +389,7 @@ export const getMyAssignments = onCall(
       db.collection('submissions').where('studentId', '==', student.studentId).limit(500).get(),
     ])
 
-    const submissions = new Map<string, admin.firestore.DocumentData>()
+    const submissions = new Map<string, DocumentData>()
     submissionSnapshot.docs.forEach((submissionDoc) => {
       const submission = submissionDoc.data()
       const assignmentId = String(submission.assignmentId || '')
@@ -427,7 +429,7 @@ export const beginMyAssignmentSubmission = onCall(
     const student = await resolveStudentIdentity(uid, request.auth?.token || {})
     const assignmentDoc = await getAssignmentForStudent(assignmentId, student, ['published', 'ongoing'])
     const assignment = assignmentDoc.data() || {}
-    const db = admin.firestore()
+    const db = getFirestore()
     const submissionRef = db.collection('submissions').doc(`${assignmentId}_${student.studentId}`)
     const existingSubmission = await submissionRef.get()
     if (existingSubmission.exists) {
@@ -438,14 +440,14 @@ export const beginMyAssignmentSubmission = onCall(
     }
 
     const sessionRef = db.collection('assignmentSubmissionDrafts').doc()
-    const expiresAt = admin.firestore.Timestamp.fromMillis(Date.now() + ASSIGNMENT_UPLOAD_TTL_MS)
+    const expiresAt = Timestamp.fromMillis(Date.now() + ASSIGNMENT_UPLOAD_TTL_MS)
     await sessionRef.create({
       assignmentId,
       studentId: student.studentId,
       studentUid: student.uid,
       collegeId: student.collegeId,
       status: 'uploading',
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
       expiresAt,
     })
 
@@ -541,7 +543,7 @@ export const finalizeMyAssignmentSubmission = onCall(
     const assignment = assignmentDoc.data() || {}
     const expectedPrefix = `assignment-submissions/${student.studentId}/${assignmentId}/${sessionId}`
     const files = parseSubmissionFiles(request.data?.files, expectedPrefix)
-    const db = admin.firestore()
+    const db = getFirestore()
     const draftRef = db.collection('assignmentSubmissionDrafts').doc(sessionId)
     const draftDoc = await draftRef.get()
     const draft = draftDoc.data()
@@ -551,7 +553,7 @@ export const finalizeMyAssignmentSubmission = onCall(
       || draft.studentUid !== uid
       || draft.studentId !== student.studentId
       || draft.assignmentId !== assignmentId
-      || !(draft.expiresAt instanceof admin.firestore.Timestamp)
+      || !(draft.expiresAt instanceof Timestamp)
       || draft.expiresAt.toMillis() <= Date.now()
     ) {
       throw new HttpsError('failed-precondition', 'Submission upload session is invalid or expired')
@@ -562,7 +564,7 @@ export const finalizeMyAssignmentSubmission = onCall(
     // links carry no storagePath and are validated by shape in
     // parseSubmissionFiles (canonical drive.google.com file URLs only).
     const uploaded = files.filter((file) => file.kind !== 'driveLink')
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     await Promise.all(uploaded.map(async (file, index) => {
       try {
         const [metadata] = await bucket.file(file.storagePath).getMetadata()
@@ -621,21 +623,21 @@ export const finalizeMyAssignmentSubmission = onCall(
         content: remarks,
         status: isLate ? 'late' : 'submitted',
         maxScore: Number(assignment.maxScore ?? assignment.maxMarks ?? assignment.totalMarks) || 0,
-        submittedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        submittedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
         ...(existingSubmission.exists
           ? {}
-          : { createdAt: admin.firestore.FieldValue.serverTimestamp() }),
+          : { createdAt: FieldValue.serverTimestamp() }),
       }
       transaction.set(submissionRef, submission, { merge: existingSubmission.exists })
       transaction.update(draftRef, {
         status: 'completed',
-        completedAt: admin.firestore.FieldValue.serverTimestamp(),
+        completedAt: FieldValue.serverTimestamp(),
       })
       if (!existingSubmission.exists) {
         transaction.update(assignmentDoc.ref, {
-          submissionCount: admin.firestore.FieldValue.increment(1),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          submissionCount: FieldValue.increment(1),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       }
     })
@@ -676,7 +678,7 @@ export const cancelMyAssignmentSubmission = onCall(
     if (!sessionId || sessionId.includes('/')) {
       throw new HttpsError('invalid-argument', 'A valid sessionId is required')
     }
-    const draftRef = admin.firestore().collection('assignmentSubmissionDrafts').doc(sessionId)
+    const draftRef = getFirestore().collection('assignmentSubmissionDrafts').doc(sessionId)
     const draftDoc = await draftRef.get()
     const draft = draftDoc.data()
     if (!draftDoc.exists || draft?.studentUid !== uid) {
@@ -687,10 +689,10 @@ export const cancelMyAssignmentSubmission = onCall(
     }
 
     const prefix = `assignment-submissions/${draft.studentId}/${draft.assignmentId}/${sessionId}/`
-    await admin.storage().bucket().deleteFiles({ prefix, force: true })
+    await getStorage().bucket().deleteFiles({ prefix, force: true })
     await draftRef.update({
       status: 'cancelled',
-      cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
+      cancelledAt: FieldValue.serverTimestamp(),
     })
     return { success: true }
   }
@@ -705,16 +707,16 @@ export const cleanupExpiredAssignmentSubmissionDrafts = onSchedule(
     timeoutSeconds: 300,
   },
   async () => {
-    const db = admin.firestore()
+    const db = getFirestore()
     const expired = await db
       .collection('assignmentSubmissionDrafts')
       .where('status', '==', 'uploading')
-      .where('expiresAt', '<=', admin.firestore.Timestamp.now())
+      .where('expiresAt', '<=', Timestamp.now())
       .limit(200)
       .get()
     if (expired.empty) return
 
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     await Promise.all(expired.docs.map(async (draftDoc) => {
       const draft = draftDoc.data()
       const prefix = `assignment-submissions/${draft.studentId}/${draft.assignmentId}/${draftDoc.id}/`
@@ -722,7 +724,7 @@ export const cleanupExpiredAssignmentSubmissionDrafts = onSchedule(
         await bucket.deleteFiles({ prefix, force: true })
         await draftDoc.ref.update({
           status: 'expired',
-          expiredAt: admin.firestore.FieldValue.serverTimestamp(),
+          expiredAt: FieldValue.serverTimestamp(),
         })
       } catch (error) {
         logger.error('[StudentPortal] Failed to clean expired assignment upload', {
@@ -752,7 +754,7 @@ export const gradeAssignmentSubmission = onCall(
       throw new HttpsError('invalid-argument', 'Submission, score, or remarks are invalid')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const userDoc = await db.collection('users').doc(uid).get()
     const user = userDoc.data()
     const role = String(request.auth?.token.role || user?.role || '')
@@ -792,9 +794,9 @@ export const gradeAssignmentSubmission = onCall(
         remarks,
         feedback: remarks,
         status: 'graded',
-        gradedAt: admin.firestore.FieldValue.serverTimestamp(),
+        gradedAt: FieldValue.serverTimestamp(),
         gradedBy: uid,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
     })
 
@@ -820,7 +822,7 @@ export async function resolveAssignmentStaff(
   uid: string,
   token: Record<string, unknown>
 ): Promise<AssignmentStaffIdentity> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
   const collegeId = String(token.collegeId || user?.collegeId || '')
@@ -836,7 +838,7 @@ export async function resolveAssignmentStaff(
 
 function assignmentDate(value: unknown, field: string): Date {
   const text = String(value || '')
-  const parsed = value instanceof admin.firestore.Timestamp
+  const parsed = value instanceof Timestamp
     ? value.toDate()
     : new Date(/^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T23:59:59+05:30` : text)
   if (Number.isNaN(parsed.getTime())) {
@@ -849,7 +851,7 @@ async function sanitizeAssignmentAuthoringInput(
   value: unknown,
   collegeId: string,
   requireFutureDeadline: boolean
-): Promise<admin.firestore.DocumentData> {
+): Promise<DocumentData> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new HttpsError('invalid-argument', 'Assignment data is required')
   }
@@ -921,7 +923,7 @@ async function sanitizeAssignmentAuthoringInput(
     if (studentIds.length === 0) {
       throw new HttpsError('invalid-argument', 'Choose at least one student')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const docs = await db.getAll(...studentIds.map((id) => db.collection('students').doc(id)))
     if (docs.some((student) => !student.exists || student.data()?.collegeId !== collegeId)) {
       throw new HttpsError('invalid-argument', 'One or more selected students are invalid')
@@ -939,7 +941,7 @@ async function sanitizeAssignmentAuthoringInput(
     targetType,
     ...(cohort ? { cohort } : {}),
     ...(studentIds ? { studentIds } : {}),
-    deadline: admin.firestore.Timestamp.fromDate(deadline),
+    deadline: Timestamp.fromDate(deadline),
     allowResubmission: Boolean(input.allowResubmission),
     // Optional linkage — only persisted when the faculty chose it in the UI.
     ...(curriculumId ? { curriculumId } : {}),
@@ -962,7 +964,7 @@ export const createFacultyAssignment = onCall(
     const collegeId = staff.role === 'superadmin' ? requestedCollege : staff.collegeId
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
     const assignment = await sanitizeAssignmentAuthoringInput(request.data, collegeId, false)
-    const assignmentRef = admin.firestore().collection('assignments').doc()
+    const assignmentRef = getFirestore().collection('assignments').doc()
     await assignmentRef.create({
       ...assignment,
       collegeId,
@@ -970,8 +972,8 @@ export const createFacultyAssignment = onCall(
       facultyName: staff.name,
       status: 'draft',
       submissionCount: 0,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     return { id: assignmentRef.id, status: 'draft' }
   }
@@ -985,7 +987,7 @@ export const updateFacultyAssignment = onCall(
     const staff = await resolveAssignmentStaff(uid, request.auth?.token || {})
     const assignmentId = String(request.data?.assignmentId || '')
     if (!assignmentId || assignmentId.includes('/')) throw new HttpsError('invalid-argument', 'A valid assignmentId is required')
-    const ref = admin.firestore().collection('assignments').doc(assignmentId)
+    const ref = getFirestore().collection('assignments').doc(assignmentId)
     const current = await ref.get()
     const data = current.data()
     if (!current.exists || !data) throw new HttpsError('not-found', 'Assignment not found')
@@ -1003,7 +1005,7 @@ export const updateFacultyAssignment = onCall(
       String(data.collegeId),
       false
     )
-    await ref.update({ ...updates, updatedAt: admin.firestore.FieldValue.serverTimestamp() })
+    await ref.update({ ...updates, updatedAt: FieldValue.serverTimestamp() })
     return { success: true }
   }
 )
@@ -1027,9 +1029,9 @@ export const transitionFacultyAssignment = onCall(
     if (!assignmentId || assignmentId.includes('/') || !['published', 'ongoing', 'closed', 'graded'].includes(nextStatus)) {
       throw new HttpsError('invalid-argument', 'Assignment or next status is invalid')
     }
-    const ref = admin.firestore().collection('assignments').doc(assignmentId)
-    let assignmentData: admin.firestore.DocumentData | undefined
-    await admin.firestore().runTransaction(async (transaction) => {
+    const ref = getFirestore().collection('assignments').doc(assignmentId)
+    let assignmentData: DocumentData | undefined
+    await getFirestore().runTransaction(async (transaction) => {
       const current = await transaction.get(ref)
       const data = current.data()
       if (!current.exists || !data) throw new HttpsError('not-found', 'Assignment not found')
@@ -1053,9 +1055,9 @@ export const transitionFacultyAssignment = onCall(
       transaction.update(ref, {
         status: nextStatus,
         ...(nextStatus === 'published'
-          ? { publishedAt: admin.firestore.FieldValue.serverTimestamp() }
+          ? { publishedAt: FieldValue.serverTimestamp() }
           : {}),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
     })
     // Notify students when an assignment is published — includes deadline and
@@ -1079,11 +1081,11 @@ export const transitionFacultyAssignment = onCall(
 // notifications.ts (branch/batch/division/semester) but is scoped to the
 // assignment's cohort; specific-student assignments target those ids.
 async function createAssignmentPublishedNotification(
-  assignment: admin.firestore.DocumentData,
+  assignment: DocumentData,
   assignmentId: string,
   facultyName: string
 ): Promise<void> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const collegeId = String(assignment.collegeId || '')
   if (!collegeId) return
   const title = `New Assignment: ${String(assignment.title || 'Untitled').slice(0, 80)}`
@@ -1198,7 +1200,7 @@ async function createAssignmentPublishedNotification(
     ...(assignment.moduleTitle ? { moduleTitle: String(assignment.moduleTitle).slice(0, 200) } : {}),
     recipientCount,
     readCount: 0,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   })
 }
 
@@ -1211,8 +1213,8 @@ export const deleteFacultyAssignmentDraft = onCall(
     const staff = await resolveAssignmentStaff(uid, request.auth?.token || {})
     const assignmentId = String(request.data?.assignmentId || '')
     if (!assignmentId || assignmentId.includes('/')) throw new HttpsError('invalid-argument', 'A valid assignmentId is required')
-    const ref = admin.firestore().collection('assignments').doc(assignmentId)
-    await admin.firestore().runTransaction(async (transaction) => {
+    const ref = getFirestore().collection('assignments').doc(assignmentId)
+    await getFirestore().runTransaction(async (transaction) => {
       const current = await transaction.get(ref)
       const data = current.data()
       if (!current.exists || !data) throw new HttpsError('not-found', 'Assignment not found')
@@ -1242,7 +1244,7 @@ export const getAssignmentSubmissionDownload = onCall(
     if (!submissionId || submissionId.includes('/') || !storagePath.startsWith('assignment-submissions/')) {
       throw new HttpsError('invalid-argument', 'Submission and file path are required')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const submissionDoc = await db.collection('submissions').doc(submissionId).get()
     const submission = submissionDoc.data()
     if (!submissionDoc.exists || !submission) throw new HttpsError('not-found', 'Submission not found')
@@ -1258,9 +1260,9 @@ export const getAssignmentSubmissionDownload = onCall(
     const files = Array.isArray(submission.files)
       ? submission.files
       : Array.isArray(submission.attachments) ? submission.attachments : []
-    const file = files.find((candidate: admin.firestore.DocumentData) => candidate.storagePath === storagePath)
+    const file = files.find((candidate: DocumentData) => candidate.storagePath === storagePath)
     if (!file) throw new HttpsError('permission-denied', 'File is not part of this submission')
-    const bucketFile = admin.storage().bucket().file(storagePath)
+    const bucketFile = getStorage().bucket().file(storagePath)
     const [exists] = await bucketFile.exists()
     if (!exists) throw new HttpsError('not-found', 'Submitted file no longer exists')
     const [url] = await bucketFile.getSignedUrl({
@@ -1302,7 +1304,7 @@ export interface MentorDirectoryEntry {
 
 export function mentorDirectoryEntry(
   fallbackId: string,
-  data: admin.firestore.DocumentData
+  data: DocumentData
 ): MentorDirectoryEntry | null {
   const nameParts = [data.firstName, data.lastName]
     .filter((part) => typeof part === 'string' && part.trim())
@@ -1352,8 +1354,7 @@ export const listMentorDirectory = onCall(
           'college (Access Control → Identity repair).'
       )
     }
-    const snapshot = await admin
-      .firestore()
+    const snapshot = await getFirestore()
       .collection('faculty')
       .where('collegeId', '==', collegeId)
       .limit(300)

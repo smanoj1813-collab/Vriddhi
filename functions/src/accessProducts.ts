@@ -28,7 +28,7 @@
 //
 // Pure core (dates + aggregation) is exported for unit tests.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, Firestore, Query, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { verifyCaller } from './identityShared'
 
@@ -373,7 +373,7 @@ export function docToAccessProduct(id: string, data: Record<string, unknown>): A
 
 /** Load a product by id, or null when it does not exist / is archived. */
 export async function loadActiveProduct(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   productId: unknown,
 ): Promise<AccessProductDoc | null> {
   const id = String(productId ?? '').trim()
@@ -442,7 +442,7 @@ export const bulkUpdateStudentAccess = onCall(
       throw new HttpsError('invalid-argument', `Update at most ${MAX_STUDENTS} students at a time`)
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const clear = input.clearAccess === true
     const today = todayInIst()
 
@@ -470,7 +470,7 @@ export const bulkUpdateStudentAccess = onCall(
     const snapshots = await db.getAll(...refs)
     const existing = snapshots.filter((snapshot) => snapshot.exists)
     const missingIds = snapshots.filter((snapshot) => !snapshot.exists).map((snapshot) => snapshot.id)
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
 
     let updated = 0
     for (let offset = 0; offset < existing.length; offset += WRITE_CHUNK_SIZE) {
@@ -482,7 +482,7 @@ export const bulkUpdateStudentAccess = onCall(
         if (fields) {
           Object.assign(updates, fields)
         } else {
-          for (const name of ACCESS_FIELD_NAMES) updates[name] = admin.firestore.FieldValue.delete()
+          for (const name of ACCESS_FIELD_NAMES) updates[name] = FieldValue.delete()
         }
         write.update(snapshot.ref, updates)
 
@@ -530,13 +530,13 @@ export const getAccessMis = onCall(
     const collegeId = String(raw.collegeId ?? '').trim()
     const today = todayInIst()
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const rows: AccessRow[] = []
-    let cursor: admin.firestore.QueryDocumentSnapshot | null = null
+    let cursor: QueryDocumentSnapshot | null = null
 
     // Paged server-side scan; only the fields the summary needs are returned.
     for (;;) {
-      let query: admin.firestore.Query = db
+      let query: Query = db
         .collection('students')
         .select(
           'name',

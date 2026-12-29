@@ -13,7 +13,7 @@
 // one immediately.
 // ------------------------------------------------------------------
 import * as express from 'express';
-import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore'
 import { db } from '../config/firebase';
 import {
   buildIntakeApplication,
@@ -84,8 +84,8 @@ router.post('/ingest', intakeLimiter, async (req: express.Request, res: express.
     const countRejection = async () => {
       await configRef
         .update({
-          rejectedCount: admin.firestore.FieldValue.increment(1),
-          lastSubmissionAt: admin.firestore.FieldValue.serverTimestamp(),
+          rejectedCount: FieldValue.increment(1),
+          lastSubmissionAt: FieldValue.serverTimestamp(),
         })
         .catch(() => undefined);
     };
@@ -156,8 +156,8 @@ router.post('/ingest', intakeLimiter, async (req: express.Request, res: express.
 
     await configRef
       .update({
-        submissionCount: admin.firestore.FieldValue.increment(1),
-        lastSubmissionAt: iso(body.submittedAt) || admin.firestore.FieldValue.serverTimestamp(),
+        submissionCount: FieldValue.increment(1),
+        lastSubmissionAt: iso(body.submittedAt) || FieldValue.serverTimestamp(),
       })
       .catch(() => undefined);
 

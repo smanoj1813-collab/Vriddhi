@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import * as admin from 'firebase-admin'
+import { Timestamp } from 'firebase-admin/firestore'
 import {
   buildScheduleAssignmentDoc,
   buildSessionDoc,
@@ -62,7 +62,7 @@ describe('parseSlotDeadline', () => {
       parseSlotDeadline('2026-09-21T14:00:00.000Z')?.toISOString(),
       '2026-09-21T14:00:00.000Z'
     )
-    const ts = admin.firestore.Timestamp.fromDate(new Date('2026-09-21T05:00:00Z'))
+    const ts = Timestamp.fromDate(new Date('2026-09-21T05:00:00Z'))
     assert.equal(parseSlotDeadline(ts)?.toISOString(), '2026-09-21T05:00:00.000Z')
   })
 
@@ -129,7 +129,7 @@ describe('buildScheduleAssignmentDoc', () => {
 
   it('stores the deadline as a Firestore Timestamp (end-of-day for date-only)', () => {
     const doc = buildScheduleAssignmentDoc(SLOT, config, 'uid') as { deadline: unknown }
-    assert.ok(doc.deadline instanceof admin.firestore.Timestamp)
+    assert.ok(doc.deadline instanceof Timestamp)
     assert.equal(doc.deadline.toDate().getTime(), new Date('2026-09-21T23:59:59+05:30').getTime())
   })
 

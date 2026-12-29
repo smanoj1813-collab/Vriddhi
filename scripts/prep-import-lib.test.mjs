@@ -154,6 +154,18 @@ test('readZipEntryData rejects unsupported compression methods', () => {
   assert.throws(() => readZipEntryData(zip, { ...entries[0], method: 99 }), /Unsupported ZIP compression/)
 })
 
+test('readZipEntryData refuses entries that inflate past the safety cap (zip bomb)', () => {
+  const zip = makeZip([{ name: 'bomb.pdf', data: 'x'.repeat(100_000), method: 8 }])
+  const { entries } = readZipEntries(zip)
+  const entry = entries[0]
+  // Honest header: the declared size alone trips the cap.
+  assert.throws(() => readZipEntryData(zip, entry, { maxOutputLength: 1024 }), /declares 100000 bytes/)
+  // Lying header: the inflater cap must catch the expansion.
+  assert.throws(() => readZipEntryData(zip, { ...entry, size: 10 }, { maxOutputLength: 1024 }), /zip bomb/)
+  // Within the cap the entry still unpacks byte-for-byte.
+  assert.equal(readZipEntryData(zip, entry, { maxOutputLength: 200_000 }).length, 100_000)
+})
+
 test('isCandidateEntry skips junk but keeps documents and nested zips', () => {
   assert.equal(isCandidateEntry('a/b.pdf'), true)
   assert.equal(isCandidateEntry('a/b.docx'), true)

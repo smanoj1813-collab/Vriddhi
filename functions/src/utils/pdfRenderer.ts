@@ -188,10 +188,21 @@ export async function resolveChromePath(deps: ChromePathDeps = {}): Promise<Chro
 
 type SetContentOptions = NonNullable<Parameters<Page['setContent']>[1]>
 
+/** The slice of Puppeteer's `HTTPRequest` the renderer's blocklist uses. */
+export interface RendererRequest {
+  url: () => string
+  abort: () => Promise<unknown> | unknown
+  continue: () => Promise<unknown> | unknown
+}
+
 /** The slice of Puppeteer's `Page` the renderer needs (so tests can stub it). */
 export interface RendererPage {
   setContent: (html: string, options?: SetContentOptions) => Promise<void>
   pdf: (options?: PDFOptions) => Promise<Uint8Array>
+  /** Optional so lightweight test stubs stay valid; real pages implement all three. */
+  setJavaScriptEnabled?(enabled: boolean): Promise<unknown> | unknown
+  setRequestInterception?(enabled: boolean): Promise<unknown> | unknown
+  on?(event: 'request', handler: (request: RendererRequest) => void): unknown
 }
 
 /** The slice of Puppeteer's `Browser` the renderer needs (so tests can stub it). */
@@ -202,6 +213,35 @@ export interface RendererBrowser {
 }
 
 export type BrowserLauncher = (options: LaunchOptions) => Promise<RendererBrowser>
+
+/**
+ * Lock a fresh page down before any HTML reaches it.
+ *
+ * The templates this renderer serves (resume print HTML) are static: inline
+ * CSS, system fonts, no scripts, no external subresources. So:
+ *   - JavaScript is disabled outright — document content can never execute
+ *     code in the renderer, whatever a template bug or a future field adds;
+ *   - request interception aborts every network fetch except `data:` /
+ *     `about:` / `blob:` — the renderer sits inside Cloud Functions with
+ *     metadata-server reach, and an unrestricted page is an SSRF oracle for
+ *     any URL a document manages to reference.
+ * Failures here propagate and fail the render (the caller falls back to
+ * client-side rendering) rather than rendering unhardened.
+ */
+async function hardenPage(page: RendererPage): Promise<void> {
+  await page.setJavaScriptEnabled?.(false)
+  if (page.setRequestInterception && page.on) {
+    await page.setRequestInterception(true)
+    page.on('request', (request) => {
+      const url = request.url()
+      if (/^(data|about|blob):/i.test(url)) {
+        void request.continue()
+      } else {
+        void request.abort()
+      }
+    })
+  }
+}
 
 async function defaultLauncher(options: LaunchOptions): Promise<RendererBrowser> {
   // Lazy so the (heavy) Puppeteer module is only loaded by requests that
@@ -294,6 +334,7 @@ export async function renderPdfToBuffer(
     const bytes = await withTimeout(
       (async () => {
         const page = await browser.newPage()
+        await hardenPage(page)
         await page.setContent(html, { waitUntil: options.waitUntil ?? 'load', timeout: renderTimeoutMs })
         return page.pdf({ format: 'A4', printBackground: true, ...options.pdf })
       })(),

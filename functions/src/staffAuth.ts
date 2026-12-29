@@ -17,7 +17,8 @@
 // never worked.
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   findAuthUserByEmail,
@@ -188,12 +189,12 @@ async function ensureCollegeAuthUser(opts: {
       withAuthQuotaRetry(
         `reclaim ${email}`,
         () =>
-          admin.auth().updateUser(existing.uid, { email, password, displayName: name, disabled: false }),
+          getAuth().updateUser(existing.uid, { email, password, displayName: name, disabled: false }),
         { note: noteThrottle }
       ),
       withAuthQuotaRetry(
         `claims ${email}`,
-        () => admin.auth().setCustomUserClaims(existing.uid, {
+        () => getAuth().setCustomUserClaims(existing.uid, {
           role,
           collegeId,
           ...(department ? { department } : {}),
@@ -206,12 +207,12 @@ async function ensureCollegeAuthUser(opts: {
 
   const created = await withAuthQuotaRetry(
     `create ${email}`,
-    () => admin.auth().createUser({ email, password, displayName: name }),
+    () => getAuth().createUser({ email, password, displayName: name }),
     { note: noteThrottle }
   )
   await withAuthQuotaRetry(
     `claims ${email}`,
-    () => admin.auth().setCustomUserClaims(created.uid, {
+    () => getAuth().setCustomUserClaims(created.uid, {
       role,
       collegeId,
       ...(department ? { department } : {}),
@@ -273,7 +274,7 @@ export const bulkProvisionStaff = onCall(
     const caller = await verifyCaller(request, ['superadmin'])
 
     // ── Load college data ──
-    const collegeRef = admin.firestore().collection('colleges').doc(collegeId)
+    const collegeRef = getFirestore().collection('colleges').doc(collegeId)
     const collegeSnap = await collegeRef.get()
     if (!collegeSnap.exists) {
       throw new HttpsError('not-found', `College ${collegeId} not found`)
@@ -363,8 +364,7 @@ export const bulkProvisionStaff = onCall(
         // A faculty ID is the profile document key. Never allow a new email to
         // overwrite somebody else's profile merely because the operator typed
         // an existing ID in the single-create form or CSV.
-        const idProfile = await admin
-          .firestore()
+        const idProfile = await getFirestore()
           .collection(STAFF_PROFILE_COLLECTION)
           .doc(facultyId)
           .get()
@@ -383,13 +383,12 @@ export const bulkProvisionStaff = onCall(
         //              already works, we simply cannot hand out its password.
         //              The importer gets a "send reset link" action instead.
         //    'reset' → reclaim: new credential + claims re-issued.
-        const existingProfile = await admin
-          .firestore()
+        const existingProfile = await getFirestore()
           .collection(STAFF_PROFILE_COLLECTION)
           .where('email', '==', email)
           .limit(1)
           .get()
-        let existingProfileDoc: admin.firestore.QueryDocumentSnapshot | null = null
+        let existingProfileDoc: QueryDocumentSnapshot | null = null
         if (!existingProfile.empty) {
           const candidate = existingProfile.docs[0]
           if (String(candidate.data().collegeId || '') === collegeId) {
@@ -445,8 +444,7 @@ export const bulkProvisionStaff = onCall(
         let resetLink: string | undefined
         if (deliveryMode === 'reset-email') {
           try {
-            resetLink = await admin
-              .auth()
+            resetLink = await getAuth()
               .generatePasswordResetLink(email, continueUrl ? { url: continueUrl } : undefined)
           } catch (linkErr: any) {
             logger.error('[StaffAuth] password reset link failed', {
@@ -457,7 +455,7 @@ export const bulkProvisionStaff = onCall(
           }
         }
 
-        const now = admin.firestore.FieldValue.serverTimestamp()
+        const now = FieldValue.serverTimestamp()
 
         const profileData = {
           id: facultyId,
@@ -511,7 +509,7 @@ export const bulkProvisionStaff = onCall(
           updatedAt: now,
         }
 
-        const db = admin.firestore()
+        const db = getFirestore()
         const batch = db.batch()
 
         // Legacy imports stored the plaintext password on the profile document.
@@ -585,7 +583,7 @@ export const bulkProvisionStaff = onCall(
           updatedAt: now,
           ...(profilePreexistedInCollege
             ? {}
-            : { facultyCount: admin.firestore.FieldValue.increment(1) }),
+            : { facultyCount: FieldValue.increment(1) }),
         })
 
         await batch.commit()
@@ -633,7 +631,7 @@ export const bulkProvisionStaff = onCall(
 
     // ── Audit log ──
     try {
-      await admin.firestore().collection('logs').add({
+      await getFirestore().collection('logs').add({
         action: 'BULK_STAFF_IMPORT',
         collegeId,
         performedBy: caller.uid,
@@ -642,7 +640,7 @@ export const bulkProvisionStaff = onCall(
         created: createdCount,
         reclaimed: reclaimedCount,
         failed: failedCount,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
         elapsedMs: Date.now() - startTime,
       })
     } catch (logError) {

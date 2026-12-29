@@ -32,13 +32,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentSnapshot, FieldValue } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import { IDENTITY_API_VERSION, verifyCaller } from './identityShared'
 
 // Resolved lazily so the pure helpers in this file can be unit-tested without
 // an initialised Admin app.
-const getDb = () => admin.firestore()
+const getDb = () => getFirestore()
 
 export interface RelinkCandidate {
   facultyDocId: string
@@ -150,7 +151,7 @@ export const relinkFacultyToCollege = onCall(
     let scanned = 0
 
     const consider = (
-      snap: admin.firestore.DocumentSnapshot,
+      snap: DocumentSnapshot,
       explicit: boolean
     ) => {
       if (!snap.exists || seen.has(snap.id)) return
@@ -221,7 +222,7 @@ export const relinkFacultyToCollege = onCall(
     let usersDocsUpdated = 0
     let hodDocsMoved = 0
     const touchedPreviousColleges = new Set<string>()
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
 
     for (const c of candidates) {
       try {
@@ -249,7 +250,7 @@ export const relinkFacultyToCollege = onCall(
         let uid = c.uid
         if (!uid && c.email) {
           try {
-            uid = (await admin.auth().getUserByEmail(c.email)).uid
+            uid = (await getAuth().getUserByEmail(c.email)).uid
           } catch {
             uid = null
           }
@@ -299,7 +300,7 @@ export const relinkFacultyToCollege = onCall(
         // to an hour. Revoking refresh tokens forces a fresh token.
         if (uid) {
           try {
-            const user = await admin.auth().getUser(uid)
+            const user = await getAuth().getUser(uid)
             const claims = user.customClaims || {}
             // Keep the department claim in step with the link (HOD relinks
             // carry the college's department) so rules scoping stays correct.
@@ -311,12 +312,12 @@ export const relinkFacultyToCollege = onCall(
                   : null
             const departmentChanged = nextDepartment !== null && claims.department !== nextDepartment
             if (claims.collegeId !== collegeId || departmentChanged) {
-              await admin.auth().setCustomUserClaims(uid, {
+              await getAuth().setCustomUserClaims(uid, {
                 ...claims,
                 collegeId,
                 ...(nextDepartment !== null ? { department: nextDepartment } : {}),
               })
-              await admin.auth().revokeRefreshTokens(uid)
+              await getAuth().revokeRefreshTokens(uid)
               claimsUpdated++
             }
           } catch (err: any) {

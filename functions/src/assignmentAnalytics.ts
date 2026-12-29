@@ -13,7 +13,7 @@
 // itself lives in pure exported functions so the unit tests can pin the
 // percentages without a Firestore round-trip.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, Timestamp } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { resolveAssignmentStaff } from './studentPortal'
@@ -306,7 +306,7 @@ export function buildAssignmentAnalytics(
 // ─── Document parsing ────────────────────────────────────────────────────────
 
 function toEpoch(value: unknown): number | null {
-  if (value instanceof admin.firestore.Timestamp) return value.toMillis()
+  if (value instanceof Timestamp) return value.toMillis()
   if (value instanceof Date) return value.getTime()
   if (typeof value === 'object' && value !== null && 'toDate' in value) {
     const converted = (value as { toDate: () => Date }).toDate()
@@ -325,7 +325,7 @@ function parseDeadline(value: unknown): Date | null {
   return ms === null ? null : new Date(ms)
 }
 
-export function parseAnalyticsAssignment(id: string, data: admin.firestore.DocumentData): AnalyticsAssignment {
+export function parseAnalyticsAssignment(id: string, data: DocumentData): AnalyticsAssignment {
   const cohort = data.cohort && typeof data.cohort === 'object' ? (data.cohort as Record<string, unknown>) : {}
   const targetType = String(data.targetType || 'cohort') === 'specific' ? 'specific' : 'cohort'
   return {
@@ -349,7 +349,7 @@ export function parseAnalyticsAssignment(id: string, data: admin.firestore.Docum
   }
 }
 
-export function parseAnalyticsSubmission(id: string, data: admin.firestore.DocumentData): AnalyticsSubmission {
+export function parseAnalyticsSubmission(id: string, data: DocumentData): AnalyticsSubmission {
   return {
     id,
     assignmentId: String(data.assignmentId || ''),
@@ -359,7 +359,7 @@ export function parseAnalyticsSubmission(id: string, data: admin.firestore.Docum
   }
 }
 
-export function parseAnalyticsStudent(id: string, data: admin.firestore.DocumentData): AnalyticsStudent {
+export function parseAnalyticsStudent(id: string, data: DocumentData): AnalyticsStudent {
   return {
     id,
     collegeId: String(data.collegeId || ''),
@@ -385,7 +385,7 @@ export const getAssignmentAnalytics = onCall(
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const staff = await resolveAssignmentStaff(uid, request.auth?.token || {})
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // Faculty see their own assignments; everyone else sees the college. Both
     // queries use indexes that already ship in firestore.indexes.json

@@ -1,6 +1,7 @@
 // Server-side account provisioning. Clients must not assign roles.
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   generateRandomPassword,
@@ -32,13 +33,13 @@ export const provisionUser = onCall(
       throw new HttpsError('unauthenticated', 'Authentication required')
     }
 
-    let callerDoc = await admin.firestore().doc(`users/${request.auth.uid}`).get()
+    let callerDoc = await getFirestore().doc(`users/${request.auth.uid}`).get()
     let callerIsLegacySuperadmin = false
     if (!callerDoc.exists) {
       // Legacy superadmins may only have a superadmins/{uid} profile doc
       // (no users/{uid} doc and no custom claims). Accept it as proof of
       // identity, otherwise they cannot provision anyone.
-      callerDoc = await admin.firestore().doc(`superadmins/${request.auth.uid}`).get()
+      callerDoc = await getFirestore().doc(`superadmins/${request.auth.uid}`).get()
       callerIsLegacySuperadmin = callerDoc.exists
     }
     const caller = callerDoc.data()
@@ -89,7 +90,7 @@ export const provisionUser = onCall(
       ? String(providedPassword)
       : generatePassword()
 
-    const userRecord = await admin.auth().createUser({
+    const userRecord = await getAuth().createUser({
       email: String(email).trim().toLowerCase(),
       password,
       displayName: String(name).trim(),
@@ -108,14 +109,14 @@ export const provisionUser = onCall(
       )
     }
 
-    await admin.auth().setCustomUserClaims(userRecord.uid, {
+    await getAuth().setCustomUserClaims(userRecord.uid, {
       role: targetRole,
       collegeId: tenantCollegeId || null,
       mustChangePassword: true,
     })
 
-    const now = admin.firestore.FieldValue.serverTimestamp()
-    await admin.firestore().collection('users').doc(userRecord.uid).set({
+    const now = FieldValue.serverTimestamp()
+    await getFirestore().collection('users').doc(userRecord.uid).set({
       uid: userRecord.uid,
       email: String(email).trim().toLowerCase(),
       name: String(name).trim(),

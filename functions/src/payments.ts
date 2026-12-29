@@ -10,10 +10,10 @@
 
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue } from 'firebase-admin/firestore'
 import crypto from 'crypto'
 
-const db = admin.firestore()
+const db = getFirestore()
 // Finance staff may act on any fee row of their college; everyone else only on
 // their own. HODs/admins no longer hold finance access (accounts team does).
 const STAFF_ROLES = ['superadmin', 'principal', 'accounts']
@@ -61,7 +61,7 @@ async function loadOwnedPayment(
   request: { auth?: { uid: string; token?: Record<string, unknown> } },
   collegeId: string,
   paymentId: string,
-): Promise<admin.firestore.DocumentData> {
+): Promise<DocumentData> {
   const uid = request.auth!.uid
   const role = String(request.auth?.token?.role ?? '').toLowerCase()
   const snap = await db.doc(`colleges/${collegeId}/feePayments/${paymentId}`).get()
@@ -76,7 +76,7 @@ async function loadOwnedPayment(
 }
 
 /** Net amount still owed, mirroring the client's discount-aware balance. */
-function netOwed(payment: admin.firestore.DocumentData): number {
+function netOwed(payment: DocumentData): number {
   const total = Number(payment.amount ?? 0) || 0
   const discount = Number(payment.discountTotal ?? 0) || 0
   return Math.max(0, total - Math.max(0, discount))
@@ -121,7 +121,7 @@ async function creditFeePayment(
       receiptNo,
       collectedBy: by,
       ...(meta.bankReference ? { bankReference: meta.bankReference } : {}),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     t.set(ref.collection('transactions').doc(), {
       type: 'payment',
@@ -132,7 +132,7 @@ async function creditFeePayment(
       paidOn: meta.paidOn || todayStr,
       submissionStatus: 'recorded',
       performedBy: by,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     })
   })
 }
@@ -169,8 +169,8 @@ export const createFeePaymentOrder = onCall(async request => {
     amount,
     currency: order.currency,
     status: 'created',
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   })
 
   return { configured: true, orderId: order.id, amount, currency: order.currency, keyId: cfg.keyId }
@@ -210,8 +210,8 @@ export const verifyFeePayment = onCall(async request => {
   await orderRef.update({
     status: 'paid',
     gatewayPaymentId: String(gatewayPaymentId),
-    paidAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    paidAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   })
   void payment
   return { status: 'paid' }
@@ -245,7 +245,7 @@ export const razorpayWebhook = onRequest(async (req, res) => {
         if (doc0 && doc0.data()?.status !== 'paid') {
           const { collegeId, paymentId, amount } = doc0.data()
           await creditFeePayment(String(collegeId), String(paymentId), Number(amount), String(gatewayPaymentId))
-          await doc0.ref.update({ status: 'paid', gatewayPaymentId: String(gatewayPaymentId), updatedAt: admin.firestore.FieldValue.serverTimestamp() })
+          await doc0.ref.update({ status: 'paid', gatewayPaymentId: String(gatewayPaymentId), updatedAt: FieldValue.serverTimestamp() })
         }
       }
     }

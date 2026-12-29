@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import admin from 'firebase-admin'
+import { stubAdminSdk } from './helpers/adminSdkStubs'
 import { academicFixture } from './helpers/academicFixture'
 
 // Exercise the actual callable handlers against an atomic in-memory Firestore
@@ -70,21 +70,14 @@ const fakeDb = {
 let packs: typeof import('../src/schemePacks')
 let grades: typeof import('../src/gradeRecords')
 let onboarding: typeof import('../src/collegeOnboarding')
-const original = admin.firestore
-const originalDescriptor = Object.getOwnPropertyDescriptor(admin, 'firestore')
+let restoreAdminSdk: () => void
 before(async () => {
-  Object.defineProperty(admin, 'firestore', {
-    configurable: true,
-    value: Object.assign(() => fakeDb, { FieldValue: original.FieldValue, Timestamp: original.Timestamp }),
-  })
+  restoreAdminSdk = stubAdminSdk({ firestore: () => fakeDb })
   packs = await import('../src/schemePacks')
   grades = await import('../src/gradeRecords')
   onboarding = await import('../src/collegeOnboarding')
 })
-after(() => {
-  if (originalDescriptor) Object.defineProperty(admin, 'firestore', originalDescriptor)
-  else delete (admin as any).firestore
-})
+after(() => restoreAdminSdk?.())
 beforeEach(() => {
   auto = 0
   data = new Map([

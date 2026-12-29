@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import admin from 'firebase-admin'
+import { stubAdminSdk } from './helpers/adminSdkStubs'
 import { makeRiskStore } from './helpers/riskStore'
 import { academicFixture } from './helpers/academicFixture'
 import { DEFAULT_RISK_SETTINGS } from '../src/riskCore'
@@ -8,18 +8,15 @@ import { DEFAULT_RISK_SETTINGS } from '../src/riskCore'
 const store = makeRiskStore()
 const NOW = Date.parse('2026-11-13T13:00:00Z')
 const originalNow = Date.now
-const descriptors = new Map(['firestore', 'auth', 'messaging'].map(k => [k, Object.getOwnPropertyDescriptor(admin, k)]))
 let api: typeof import('../src/riskAlerts')
 let service: typeof import('../src/riskService')
+let restoreAdminSdk: () => void
 before(async () => {
-  const original = admin.firestore
-  Object.defineProperty(admin, 'firestore', { configurable: true, value: Object.assign(() => store.db, { FieldValue: original.FieldValue, Timestamp: original.Timestamp, FieldPath: original.FieldPath }) })
-  Object.defineProperty(admin, 'auth', { configurable: true, value: () => store.auth })
-  Object.defineProperty(admin, 'messaging', { configurable: true, value: () => store.messaging })
+  restoreAdminSdk = stubAdminSdk({ firestore: () => store.db, auth: () => store.auth, messaging: () => store.messaging })
   api = await import('../src/riskAlerts')
   service = await import('../src/riskService')
 })
-after(() => { for (const [key, descriptor] of descriptors) if (descriptor) Object.defineProperty(admin, key, descriptor); Date.now = originalNow })
+after(() => { restoreAdminSdk?.(); Date.now = originalNow })
 const request = (uid: string | null = 'faculty-uid', data: unknown = {}, token: Record<string, any> = {}): any => ({ auth: uid ? { uid, token } : undefined, data })
 function account(uid: string, role: string, collegeId = 'college-a', department?: string) {
   store.accounts.set(uid, { uid, displayName: uid, disabled: false, customClaims: { role, collegeId, ...(department ? { department } : {}) } })

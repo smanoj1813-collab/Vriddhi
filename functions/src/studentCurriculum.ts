@@ -23,7 +23,7 @@
 // unit tests; Firestore is only touched inside the callable.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, Firestore } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { addDays, isTopicCovered, normalizeSessionDate, normalizeTopicKey, todayKey } from './classSchedule'
@@ -216,7 +216,7 @@ interface StudentIdentity {
 }
 
 async function resolveStudent(uid: string, token: Record<string, unknown>): Promise<StudentIdentity> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, students] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -394,7 +394,7 @@ export function classifyTopics(modules: PlannedModule[], evidence: CoverageEvide
   return out
 }
 
-function topicsOfSession(s: admin.firestore.DocumentData): string[] {
+function topicsOfSession(s: DocumentData): string[] {
   const toTitles = (v: unknown): string[] =>
     Array.isArray(v)
       ? v
@@ -410,7 +410,7 @@ function topicsOfSession(s: admin.firestore.DocumentData): string[] {
   return single ? [single] : []
 }
 
-function summarizeSession(id: string, s: admin.firestore.DocumentData): StudentSessionSummary {
+function summarizeSession(id: string, s: DocumentData): StudentSessionSummary {
   const date = normalizeSessionDate(s.date)
   return {
     id,
@@ -452,7 +452,7 @@ export const getMyCurriculum = onCall(
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const student = await resolveStudent(uid, request.auth?.token || {})
-    const db = admin.firestore()
+    const db = getFirestore()
 
     const today = todayKey()
     const horizon = addDays(today, HORIZON_DAYS)
@@ -493,7 +493,7 @@ export const getMyCurriculum = onCall(
     const curriculumSnaps = curriculumIds.length
       ? await db.getAll(...curriculumIds.map((id) => db.collection('curriculum').doc(id)))
       : []
-    const curriculumById = new Map<string, admin.firestore.DocumentData>()
+    const curriculumById = new Map<string, DocumentData>()
     curriculumSnaps.forEach((s) => s.exists && curriculumById.set(s.id, s.data() || {}))
 
     // 3. Evidence: sessions for this cohort (recent + upcoming) and the
@@ -636,7 +636,7 @@ export const getMyCurriculum = onCall(
 )
 
 async function loadUpcomingClasses(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   student: StudentIdentity,
   from: string,
   to: string

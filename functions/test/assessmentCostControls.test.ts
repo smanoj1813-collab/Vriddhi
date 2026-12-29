@@ -1,30 +1,20 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import admin from 'firebase-admin'
+import { stubAdminSdk } from './helpers/adminSdkStubs'
 import { makeCostStore } from './helpers/costStore'
 
 const store = makeCostStore()
-const originalFirestore = admin.firestore
-const descriptor = Object.getOwnPropertyDescriptor(admin, 'firestore')!
-const originalAuth = admin.auth
-const authDescriptor = Object.getOwnPropertyDescriptor(admin, 'auth')!
 let api: typeof import('../src/studentAssessments')
 let attendance: typeof import('../src/attendanceSummary')
 let journey: typeof import('../src/studentJourney')
+let restoreAdminSdk: () => void
 before(async () => {
-  const original = originalFirestore
-  Object.defineProperty(admin, 'firestore', { configurable: true, value: Object.assign(() => store.db, {
-    FieldValue: original.FieldValue, Timestamp: original.Timestamp, FieldPath: original.FieldPath,
-  }) })
-  Object.defineProperty(admin, 'auth', { configurable: true, value: () => store.auth })
+  restoreAdminSdk = stubAdminSdk({ firestore: () => store.db, auth: () => store.auth })
   api = await import('../src/studentAssessments')
   attendance = await import('../src/attendanceSummary')
   journey = await import('../src/studentJourney')
 })
-after(() => {
-  if (descriptor) Object.defineProperty(admin, 'firestore', descriptor); else delete (admin as any).firestore
-  if (authDescriptor) Object.defineProperty(admin, 'auth', authDescriptor)
-})
+after(() => restoreAdminSdk?.())
 beforeEach(() => {
   store.reset()
   store.seed('users/staff', { role: 'faculty', collegeId: 'college-a', name: 'Faculty' })

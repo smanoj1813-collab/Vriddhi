@@ -43,8 +43,7 @@
 // Firestore.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as admin from 'firebase-admin'
-import { Timestamp } from 'firebase-admin/firestore'
+import { getFirestore, Timestamp, Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { resolveSchedulingStaff } from './classSchedule'
 import { batchFieldsIntersect, batchKeysMatch, cohortLetters, divisionScopesOverlap } from './cohortBatch'
@@ -806,7 +805,7 @@ function normalizeSubjectList(value: unknown): string[] {
     .filter(Boolean)
 }
 
-function toAutoMapFaculty(snap: admin.firestore.QueryDocumentSnapshot): AutoMapFaculty | null {
+function toAutoMapFaculty(snap: QueryDocumentSnapshot): AutoMapFaculty | null {
   const d = snap.data() as Record<string, unknown>
   if (String(d.status ?? 'active') === 'inactive') return null
   const uid = String(d.uid ?? '').trim()
@@ -849,7 +848,7 @@ function toAutoMapFaculty(snap: admin.firestore.QueryDocumentSnapshot): AutoMapF
   }
 }
 
-function toExistingMapping(snap: admin.firestore.QueryDocumentSnapshot): AutoMapExistingMapping {
+function toExistingMapping(snap: QueryDocumentSnapshot): AutoMapExistingMapping {
   const d = snap.data() as Record<string, unknown>
   return {
     curriculumId: String(d.curriculumId ?? ''),
@@ -891,7 +890,7 @@ function toAutoMapCourses(curriculum: Record<string, unknown>): {
 
 /** Shared read path for preview + apply: one curriculum doc, one roster, one mapping scan. */
 async function loadCollegeContext(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   payload: AutoMapPayload,
 ): Promise<{
   curriculum: Record<string, unknown>
@@ -974,7 +973,7 @@ export const autoMapCurriculum = onCall(AUTO_MAP_REGION, async (request) => {
   const staff = await resolveSchedulingStaff(uid, request.auth?.token || {})
   const payload = validateAutoMapPayload(request.data, staff.role, staff.collegeId)
 
-  const db = admin.firestore()
+  const db = getFirestore()
   const { curriculum, faculty, existing, teachingGroups } = await loadCollegeContext(db, payload)
   const { branch, courses } = toAutoMapCourses(curriculum)
 
@@ -1007,7 +1006,7 @@ export const applyAutoMapping = onCall(
     const staff = await resolveSchedulingStaff(uid, request.auth?.token || {})
     const payload = validateAutoMapPayload(request.data, staff.role, staff.collegeId)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const { curriculum, faculty, existing, teachingGroups } = await loadCollegeContext(db, payload)
     const { branch, courses } = toAutoMapCourses(curriculum)
 

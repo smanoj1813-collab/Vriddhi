@@ -32,7 +32,7 @@
 //                 programme HOD; approval is required before publication.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { resolveSchedulingStaff, isValidDateKey, daysBetween, MAX_GENERATE_RANGE_DAYS } from './classSchedule'
 import { hoursPerWeek, DEFAULT_SEMESTER_WEEKS, DEFAULT_CAPACITY_WEEKLY_HOURS } from './autoCurriculumMapping'
@@ -1444,7 +1444,7 @@ export const autoGenerateWeeklySchedule = onCall(
       throw new HttpsError('permission-denied', 'Only Operations can submit timetable drafts for HOD approval')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // 1. Curriculum (branch/semester authority + tenancy check)
     const curSnap = await db.collection('curriculum').doc(payload.curriculumId).get()

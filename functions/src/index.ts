@@ -12,8 +12,8 @@ import * as dotenv from 'dotenv'
 dotenv.config()
 
 // ─── Initialize Firebase Admin ───
-import * as admin from 'firebase-admin'
-admin.initializeApp()
+import { initializeApp } from 'firebase-admin/app'
+initializeApp()
 
 // ─── Import routes ───
 import { router as aiQuestionsRouter } from './routes/ai-questions'
@@ -24,6 +24,7 @@ import { router as papersRouter } from './routes/papers'
 import { router as configRouter } from './routes/config'
 import { router as resumeRouter } from './routes/resume'
 import { generalLimiter } from './middleware/rateLimit'
+import { corsPolicyOptions } from './corsPolicy'
 import { router as admissionIntakeRouter } from './routes/admissionIntake'
 import { router as questionImportRouter } from './routes/questionImport'
 
@@ -174,17 +175,13 @@ const app = express()
 // and CORP is disabled so ordinary CORS-mode fetch clients are unaffected.
 app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
 
-// API is protected by Firebase auth tokens, so reflect the caller's origin
-// rather than hard-coding a host list. This keeps the Firebase Hosting app,
-// local development and preview environments all working.
-app.use(cors({
-  origin: true,
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-College-Id'],
-}))
+// CORS: allowlist policy shared with the PDF app (see corsPolicy.ts).
+// Reflecting any origin with credentials would let every website read API
+// responses with a leaked token; the web app only runs on its Hosting
+// origins, so only those (plus local dev outside deployed runtimes) pass.
+app.use(cors(corsPolicyOptions))
 
-app.options('*', cors())
+app.options('*', cors(corsPolicyOptions))
 app.use(express.json({ limit: '10mb' }))
 app.use(generalLimiter)
 

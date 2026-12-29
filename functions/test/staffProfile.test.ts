@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, beforeEach, describe, it } from 'node:test'
-import admin from 'firebase-admin'
+import { stubAdminSdk } from './helpers/adminSdkStubs'
 
 // Actual callable handlers, with only the Admin SDK I/O boundary replaced.
 // The fake enforces atomic batches and snapshot preconditions, not permissions;
@@ -62,11 +62,9 @@ const fakeDb = {
   },
 }
 let api: typeof import('../src/staffProfile')
-const firestoreDescriptor = Object.getOwnPropertyDescriptor(admin, 'firestore')!
-const authDescriptor = Object.getOwnPropertyDescriptor(admin, 'auth')!
+let restoreAdminSdk: () => void
 before(async () => {
-  Object.defineProperty(admin, 'firestore', { configurable: true, value: Object.assign(() => fakeDb, { FieldValue: admin.firestore.FieldValue }) })
-  Object.defineProperty(admin, 'auth', { configurable: true, value: () => ({
+  restoreAdminSdk = stubAdminSdk({ firestore: () => fakeDb, auth: () => ({
     async updateUser(uid: string, input: { displayName: string }) {
       authCalls.push({ uid, displayName: input.displayName })
       await authUpdate?.(uid, input.displayName)
@@ -75,12 +73,7 @@ before(async () => {
   }) })
   api = await import('../src/staffProfile')
 })
-after(() => {
-  if (firestoreDescriptor) Object.defineProperty(admin, 'firestore', firestoreDescriptor)
-  else delete (admin as any).firestore
-  if (authDescriptor) Object.defineProperty(admin, 'auth', authDescriptor)
-  else delete (admin as any).auth
-})
+after(() => restoreAdminSdk?.())
 beforeEach(() => {
   rows = new Map(); revisions = new Map(); revision = 0; writes = []; authCalls = []; authName = 'Original'
   failCommit = false; beforeCommit = undefined; authUpdate = undefined
