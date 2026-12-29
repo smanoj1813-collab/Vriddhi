@@ -10,5 +10,12 @@ export {
 } from './languages';
 export type { AppLanguage, LanguageDefinition } from './languages';
 
-export { dictionaries, translate, interpolate, en } from './translations';
+export {
+  dictionaries,
+  translate,
+  interpolate,
+  en,
+  loadDictionary,
+  isDictionaryLoaded,
+} from './translations';
 export type { TranslationKey } from './translations';

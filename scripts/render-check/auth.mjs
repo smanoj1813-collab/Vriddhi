@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React, { act } from 'react';
+import { loadAllDictionaries } from './dictionaries.mjs';
 import { createRoot } from 'react-dom/client';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -25,7 +26,7 @@ const server = await createServer({
 });
 const { AppThemeProvider } = await server.ssrLoadModule('/src/shared/contexts/ThemeProvider.tsx');
 const { LanguageProvider } = await server.ssrLoadModule('/src/shared/contexts/LanguageProvider.tsx');
-const { dictionaries } = await server.ssrLoadModule('/src/shared/i18n/translations.ts');
+const dictionaries = await loadAllDictionaries(server);
 const { LANGUAGE_STORAGE_KEY } = await server.ssrLoadModule('/src/shared/i18n/languages.ts');
 const { IDLE_SIGNOUT_FLAG } = await server.ssrLoadModule('/src/shared/utils/idleTimeout.ts');
 const views = new Set();
