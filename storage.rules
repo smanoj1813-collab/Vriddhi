@@ -148,7 +148,7 @@ service firebase.storage {
         );
     }
 
-    // Raster images only — `image/.*` would also admit image/svg+xml, whose
+    // Raster images only -- `image/.*` would also admit image/svg+xml, whose
     // embedded script executes when the file is opened directly. SVG has no
     // legitimate use in assignment uploads (photos of handwritten work).
     function validAssignmentFile() {
@@ -323,7 +323,7 @@ service firebase.storage {
         && (request.resource == null || (
           request.resource.size <= 3 * 1024 * 1024
           && request.resource.contentType != null
-          && request.resource.contentType.matches('image/png|image/jpeg|image/webp|image/gif|image/svg\\+xml')));
+          && request.resource.contentType.matches('image/png|image/jpeg|image/webp|image/gif|image/svg[+]xml')));
     }
 
     // No implicit authenticated-user access. Additional product workflows
