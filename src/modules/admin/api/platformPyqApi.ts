@@ -4,11 +4,13 @@ import {
   doc,
   getDoc,
   getDocs,
+  type QueryConstraint,
   query,
   where,
   orderBy,
   limit,
 } from 'firebase/firestore';
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import {
   db,
 } from '@/Firebase/data';
@@ -71,7 +73,7 @@ export const getPYQQuestions = async (
   collegeId: string,
   filters: { examYear?: string; examName?: string; subject?: string } = {}
 ): Promise<Question[]> => {
-  const constraints: any[] = [
+  const constraints: QueryConstraint[] = [
     where('collegeId', '==', collegeId),
     where('isPYQ', '==', true),
     orderBy('examYear', 'desc')
@@ -140,7 +142,7 @@ export const getPYQExamYears = async (collegeId: string): Promise<string[]> => {
 };
 
 export const getPYQExamNames = async (collegeId: string, examYear?: string): Promise<string[]> => {
-  const constraints: any[] = [
+  const constraints: QueryConstraint[] = [
     where('collegeId', '==', collegeId),
     where('isPYQ', '==', true)
   ];

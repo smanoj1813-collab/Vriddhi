@@ -6,10 +6,12 @@ import {
   getDocs,
   updateDoc,
   query,
+  type QueryConstraint,
   where,
   orderBy,
   limit,
 } from 'firebase/firestore';
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import {
   db,
 } from '@/Firebase/data';
@@ -32,7 +34,7 @@ export const questionMetadataApi = {
     pagination: PaginationParams
   ): Promise<ApiResponse<UniversalPaginatedResult<QuestionMetadata>>> {
     try {
-      const constraints: any[] = [];
+      const constraints: QueryConstraint[] = [];
       if (filter.subjectId) constraints.push(where('subjectId', '==', filter.subjectId));
       if (filter.topicId) constraints.push(where('topicId', '==', filter.topicId));
       if (filter.subTopicId) constraints.push(where('subTopicId', '==', filter.subTopicId));
@@ -65,15 +67,15 @@ export const questionMetadataApi = {
       try {
         const q = query(collection(db, 'questionBank_meta'), ...constraints);
         snapshot = await getDocs(q);
-      } catch (idxErr: any) {
-        const msg = String(idxErr?.message || '');
-        const isIndex = msg.includes('requires an index') || idxErr?.code === 'failed-precondition';
+      } catch (idxErr: unknown) {
+        const msg = errorMessage(idxErr);
+        const isIndex = msg.includes('requires an index') || errorCode(idxErr) === 'failed-precondition';
         if (!isIndex) throw idxErr;
         // Fallback: minimal indexed query (status only) and filter the rest in memory.
         // This keeps the UI functional while the composite index builds, at the cost of
         // reading up to 100 docs server-side and discarding non-matches.
         console.warn('[questionMetadataApi.search] composite index missing, falling back:', msg);
-        const fbConstraints: any[] = [];
+        const fbConstraints: QueryConstraint[] = [];
         if (filter.status) fbConstraints.push(where('status', '==', filter.status));
         fbConstraints.push(orderBy('createdAt', 'desc'));
         fbConstraints.push(limit(100));
@@ -84,15 +86,15 @@ export const questionMetadataApi = {
         docs = docs.filter((m) => {
           if (filter.subjectId && m.subjectId !== filter.subjectId) return false;
           if (filter.topicId && m.topicId !== filter.topicId) return false;
-          if (filter.subTopicId && (m as any).subTopicId !== filter.subTopicId) return false;
+          if (filter.subTopicId && (m as unknown as { subTopicId?: string }).subTopicId !== filter.subTopicId) return false;
           if (filter.difficulty && m.difficulty !== filter.difficulty) return false;
           if (filter.questionType && m.questionType !== filter.questionType) return false;
           if (filter.tags?.length && !filter.tags.some((t) => (m.tags || []).includes(t))) return false;
           return true;
         });
         // Visibility + search gates
-        const viewerId = (filter as any).collegeId as string | null | undefined;
-        const isSuper = Boolean((filter as any).viewerIsSuperadmin);
+        const viewerId = (filter as { collegeId?: string | null }).collegeId as string | null | undefined;
+        const isSuper = Boolean((filter as { viewerIsSuperadmin?: boolean }).viewerIsSuperadmin);
         docs = docs.filter((m) => isVisibleToCollegeGate(m, viewerId, isSuper));
         if (filter.searchQuery?.trim()) {
           docs = docs.filter((m) => matchesSearch(m, filter.searchQuery!));
@@ -122,8 +124,8 @@ export const questionMetadataApi = {
       // Client-side visibility gate — closes the cross-tenant leak where any staff could
       // read every college's college_only/shared_with rows. Rules allow the read; this
       // gate decides what the UI actually surfaces. Superadmin bypasses it.
-      const viewerId = (filter as any).collegeId as string | null | undefined;
-      const isSuper = Boolean((filter as any).viewerIsSuperadmin);
+      const viewerId = (filter as { collegeId?: string | null }).collegeId as string | null | undefined;
+      const isSuper = Boolean((filter as { viewerIsSuperadmin?: boolean }).viewerIsSuperadmin);
       const beforeGate = data.length;
       let filtered = data.filter((m) => isVisibleToCollegeGate(m, viewerId, isSuper));
 

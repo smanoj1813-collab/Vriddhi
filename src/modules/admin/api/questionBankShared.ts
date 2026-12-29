@@ -7,9 +7,9 @@ export const QUESTIONS_COLLECTION = 'questions';
 export const PAPERS_COLLECTION = 'papers';
 
 // Helper to strip undefined values — Firestore rejects undefined
-export function cleanUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
-  const cleaned: Record<string, any> = {};
-  for (const [k, v] of Object.entries(obj)) {
+export function cleanUndefined<T extends object>(obj: T): Partial<T> {
+  const cleaned: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
     if (v !== undefined) cleaned[k] = v;
   }
   return cleaned as Partial<T>;
@@ -45,14 +45,14 @@ export function matchesSearch(meta: QuestionMetadata, searchQuery: string): bool
   const tokens = q.split(/\s+/).filter(Boolean);
   // Search across denormalised fields that are always present without reading content.
   const haystack = [
-    (meta as any).previewText || '',
+    (meta as unknown as { previewText?: string }).previewText || '',
     meta.subjectId || '',
     meta.topicId || '',
-    (meta as any).subTopicId || '',
+    (meta as unknown as { subTopicId?: string }).subTopicId || '',
     meta.questionType || '',
     meta.difficulty || '',
     (meta.tags || []).join(' '),
-    (meta as any).searchKeywords ? (meta as any).searchKeywords.join(' ') : '',
+    (meta as unknown as { searchKeywords?: string[] }).searchKeywords?.join(' ') ?? '',
   ]
     .join(' ')
     .toLowerCase();

@@ -7,10 +7,12 @@ import {
   addDoc,
   updateDoc,
   query,
+  type QueryConstraint,
   where,
   orderBy,
   limit,
 } from 'firebase/firestore';
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import {
   db,
 } from '@/Firebase/data';
@@ -55,7 +57,7 @@ export const paperApi = {
     pagination: PaginationParams
   ): Promise<ApiResponse<UniversalPaginatedResult<UniversalPaper>>> {
     try {
-      const constraints: any[] = [];
+      const constraints: QueryConstraint[] = [];
       if (filter.subjectId) constraints.push(where('subjectId', '==', filter.subjectId));
       if (filter.topicId) constraints.push(where('topicIds', 'array-contains', filter.topicId));
       if (filter.createdBy) constraints.push(where('createdBy.userId', '==', filter.createdBy));

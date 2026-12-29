@@ -1,3 +1,5 @@
+import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+
 // ═══════════════════════════════════════════════════════════════════════
 // QUESTION BANK TYPES — COMPLETE (covers all project usages)
 // ═══════════════════════════════════════════════════════════════════════
@@ -313,7 +315,7 @@ export interface PaginatedResult<T> {
   page: number;
   limit: number;
   hasMore: boolean;
-  lastDoc?: any;
+  lastDoc?: DocumentSnapshot<DocumentData> | null;
   totalPages?: number;
 }
 

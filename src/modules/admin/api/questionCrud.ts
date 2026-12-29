@@ -7,6 +7,9 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  type QueryConstraint,
+  type DocumentData,
+  type DocumentSnapshot,
   query,
   where,
   orderBy,
@@ -16,6 +19,7 @@ import {
   writeBatch,
   arrayRemove,
 } from 'firebase/firestore';
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import {
   db,
 } from '@/Firebase/data';
@@ -30,6 +34,9 @@ import {
   QuestionFilters,
   PaginatedResult,
   BulkImportResult,
+  type DifficultyLevel,
+  type QuestionStatus,
+  type QuestionType,
 } from '../../admin/types/questionBank';
 import { fetchPlatformPyqQuestions } from './platformPyqApi';
 import { PAPERS_COLLECTION, QUESTIONS_COLLECTION, cleanUndefined } from './questionBankShared';
@@ -60,15 +67,70 @@ export const getBatchBranchConfig = async (collegeId: string): Promise<BatchBran
   };
 };
 
+
+/** Raw question document shape as stored in Firestore (legacy field aliases included). */
+interface RawQuestionDoc {
+  createdBy?: string;
+  generatedBy?: string;
+  facultyId?: string;
+  createdByName?: string;
+  generatedByName?: string;
+  facultyName?: string;
+  status?: QuestionStatus;
+  text?: string;
+  questionText?: string;
+  content?: string;
+  type?: QuestionType;
+  questionType?: string;
+  marks?: number;
+  marksPerQuestion?: number;
+  tags?: string[];
+  tagList?: string[];
+  subject?: string;
+  course?: string;
+  difficulty?: DifficultyLevel;
+  batch?: string;
+  branch?: string;
+  isPYQ?: boolean;
+  searchKeywords?: string[];
+  createdAt?: { toDate?: () => Date } | Date | string | number;
+  [key: string]: unknown;
+}
+
+/** Normalize a raw Firestore question doc (legacy aliases) into a Question. */
+function normalizeQuestion(id: string, data: RawQuestionDoc): Question {
+  return {
+    ...data,
+    id,
+    createdBy: data.createdBy || data.generatedBy || data.facultyId || 'unknown',
+    createdByName: data.createdByName || data.generatedByName || data.facultyName || 'Unknown',
+    status: data.status || 'active',
+    text: data.text || data.questionText || data.content || '',
+    type: data.type || (data.questionType as QuestionType | undefined) || 'mcq',
+    marks: data.marks ?? data.marksPerQuestion ?? 1,
+    tags: data.tags || data.tagList || [],
+    subject: data.subject || data.course || '',
+    difficulty: data.difficulty || 'medium',
+  } as Question;
+}
+
+/** Epoch ms for sorting raw docs by createdAt (Timestamp, Date, or string). */
+function docCreatedAtMs(data: RawQuestionDoc): number {
+  const fromTimestamp = (data.createdAt as { toDate?: () => Date } | undefined)?.toDate?.().getTime();
+  if (fromTimestamp) return fromTimestamp;
+  const parsed = new Date(data.createdAt as string).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 // ==================== ENHANCED QUESTION FETCHING ====================
 
 export const getQuestions = async (
   collegeId: string,
   filters: QuestionFilters = {},
   pageSize: number = 20,
-  lastDoc?: any
+  lastDoc?: DocumentSnapshot<DocumentData> | null
 ): Promise<PaginatedResult<Question>> => {
-  const constraints: any[] = [
+  const constraints: QueryConstraint[] = [
     where('collegeId', '==', collegeId),
   ];
 
@@ -126,13 +188,13 @@ export const getQuestions = async (
   try {
     const q = query(collection(db, QUESTIONS_COLLECTION), ...constraints);
     snapshot = await getDocs(q);
-  } catch (err: any) {
-    if (err?.message?.includes('requires an index') || err?.code === 'failed-precondition') {
-      console.warn('[getQuestions] Index missing/building, falling back to simple collegeId query:', err.message);
+  } catch (err: unknown) {
+    if (errorMessage(err).includes('requires an index') || errorCode(err) === 'failed-precondition') {
+      console.warn('[getQuestions] Index missing/building, falling back to simple collegeId query:', errorMessage(err));
       const fallbackQ = query(collection(db, QUESTIONS_COLLECTION), where('collegeId', '==', collegeId), limit(100));
       snapshot = await getDocs(fallbackQ);
       let filteredDocs = snapshot.docs.filter(docSnap => {
-        const data = docSnap.data() as any;
+        const data = docSnap.data() as RawQuestionDoc;
         if (filters.subject?.trim() && data.subject !== filters.subject.trim()) return false;
         if (filters.difficulty && data.difficulty !== filters.difficulty) return false;
         if (filters.type && data.type !== filters.type) return false;
@@ -149,30 +211,13 @@ export const getQuestions = async (
         }
         return true;
       });
-      filteredDocs = filteredDocs.sort((a, b) => {
-        const aData = a.data() as any;
-        const bData = b.data() as any;
-        const aTime = aData.createdAt?.toDate?.()?.getTime() || new Date(aData.createdAt).getTime() || 0;
-        const bTime = bData.createdAt?.toDate?.()?.getTime() || new Date(bData.createdAt).getTime() || 0;
-        return bTime - aTime;
-      });
+      filteredDocs = filteredDocs.sort((a, b) =>
+        docCreatedAtMs(b.data() as RawQuestionDoc) - docCreatedAtMs(a.data() as RawQuestionDoc),
+      );
       const paged = filteredDocs.slice(0, pageSize);
-      const questions: Question[] = paged.map(docSnap => {
-        const data = docSnap.data();
-        return {
-          ...data,
-          id: docSnap.id,
-          createdBy: (data as any).createdBy || (data as any).generatedBy || (data as any).facultyId || 'unknown',
-          createdByName: (data as any).createdByName || (data as any).generatedByName || (data as any).facultyName || 'Unknown',
-          status: (data as any).status || 'active',
-          text: (data as any).text || (data as any).questionText || (data as any).content || '',
-          type: (data as any).type || (data as any).questionType || 'mcq',
-          marks: (data as any).marks ?? (data as any).marksPerQuestion ?? 1,
-          tags: (data as any).tags || (data as any).tagList || [],
-          subject: (data as any).subject || (data as any).course || '',
-          difficulty: (data as any).difficulty || 'medium',
-        } as Question;
-      });
+      const questions: Question[] = paged.map((docSnap) =>
+        normalizeQuestion(docSnap.id, docSnap.data() as RawQuestionDoc),
+      );
       return {
         data: questions,
         total: filteredDocs.length,
@@ -188,21 +233,7 @@ export const getQuestions = async (
 
   const questions: Question[] = [];
   snapshot.forEach((docSnap) => {
-    const data = docSnap.data();
-    const normalized = {
-      ...data,
-      id: docSnap.id,
-      createdBy: data.createdBy || data.generatedBy || data.facultyId || 'unknown',
-      createdByName: data.createdByName || data.generatedByName || data.facultyName || 'Unknown',
-      status: data.status || 'active',
-      text: data.text || data.questionText || data.content || '',
-      type: data.type || data.questionType || 'mcq',
-      marks: data.marks ?? data.marksPerQuestion ?? 1,
-      tags: data.tags || data.tagList || [],
-      subject: data.subject || data.course || '',
-      difficulty: data.difficulty || 'medium',
-    };
-    questions.push(normalized as Question);
+    questions.push(normalizeQuestion(docSnap.id, docSnap.data() as RawQuestionDoc));
   });
 
   // PYQ tab bridge: platform-pool questions (imported papers / seeded bank) are
@@ -244,40 +275,16 @@ export const getAllQuestions = async (
     const snapshot = await getDocs(q);
     return snapshot.docs.map((docSnap) => {
       const data = docSnap.data();
-      return {
-        ...data,
-        id: docSnap.id,
-        createdBy: data.createdBy || data.generatedBy || 'unknown',
-        createdByName: data.createdByName || data.generatedByName || 'Unknown',
-        status: data.status || 'active',
-        text: data.text || data.questionText || data.content || '',
-        type: data.type || data.questionType || 'mcq',
-        marks: data.marks ?? data.marksPerQuestion ?? 1,
-        tags: data.tags || data.tagList || [],
-        subject: data.subject || data.course || '',
-        difficulty: data.difficulty || 'medium',
-      } as Question;
+      return normalizeQuestion(docSnap.id, data as RawQuestionDoc);
     });
-  } catch (err: any) {
-    if (err?.message?.includes('requires an index') || err?.code === 'failed-precondition') {
+  } catch (err: unknown) {
+    if (errorMessage(err).includes('requires an index') || errorCode(err) === 'failed-precondition') {
       console.warn('[getAllQuestions] Index missing, fallback');
       const fallbackQ = query(collection(db, QUESTIONS_COLLECTION), where('collegeId', '==', collegeId), limit(pageSize));
       const snapshot = await getDocs(fallbackQ);
       return snapshot.docs.map((docSnap) => {
         const data = docSnap.data();
-        return {
-          ...data,
-          id: docSnap.id,
-          createdBy: data.createdBy || data.generatedBy || 'unknown',
-          createdByName: data.createdByName || data.generatedByName || 'Unknown',
-          status: data.status || 'active',
-          text: data.text || data.questionText || data.content || '',
-          type: data.type || data.questionType || 'mcq',
-          marks: data.marks ?? data.marksPerQuestion ?? 1,
-          tags: data.tags || data.tagList || [],
-          subject: data.subject || data.course || '',
-          difficulty: data.difficulty || 'medium',
-        } as Question;
+        return normalizeQuestion(docSnap.id, data as RawQuestionDoc);
       });
     }
     throw err;
@@ -289,19 +296,7 @@ export const getQuestionById = async (questionId: string): Promise<Question | nu
   const docSnap = await getDoc(docRef);
   if (docSnap.exists()) {
     const data = docSnap.data();
-    return {
-      ...data,
-      id: docSnap.id,
-      createdBy: data.createdBy || data.generatedBy || 'unknown',
-      createdByName: data.createdByName || data.generatedByName || 'Unknown',
-      status: data.status || 'active',
-      text: data.text || data.questionText || data.content || '',
-      type: data.type || data.questionType || 'mcq',
-      marks: data.marks ?? data.marksPerQuestion ?? 1,
-      tags: data.tags || data.tagList || [],
-      subject: data.subject || data.course || '',
-      difficulty: data.difficulty || 'medium',
-    } as Question;
+    return normalizeQuestion(docSnap.id, data as RawQuestionDoc);
   }
   return null;
 };
@@ -322,7 +317,7 @@ export const createQuestion = async (
     ...(questionData.tags?.map((t: string) => t.toLowerCase()) || [])
   ].filter(Boolean);
 
-  const cleanedData = cleanUndefined(questionData as any);
+  const cleanedData = cleanUndefined(questionData);
   const docRef = await addDoc(collection(db, QUESTIONS_COLLECTION), {
     ...cleanedData,
     collegeId,
@@ -350,7 +345,7 @@ export const updateQuestion = async (
 ): Promise<void> => {
   const docRef = doc(db, QUESTIONS_COLLECTION, questionId);
 
-  const updateData: any = { ...updates, updatedAt: Timestamp.now() };
+  const updateData: Record<string, unknown> = { ...updates, updatedAt: Timestamp.now() };
 
   if (updates.text || updates.subject || updates.topic || updates.tags || updates.chapter) {
     const currentDoc = await getDoc(docRef);
@@ -423,7 +418,7 @@ export const bulkImportQuestions = async (
         ].filter(Boolean);
 
         const docRef = doc(collection(db, QUESTIONS_COLLECTION));
-        const cleanedQuestionData = cleanUndefined(questionData as any);
+        const cleanedQuestionData = cleanUndefined(questionData);
         batch.set(docRef, {
           ...cleanedQuestionData,
           collegeId,
@@ -436,11 +431,11 @@ export const bulkImportQuestions = async (
 
         chunkResults.push(docRef.id);
         results.success++;
-      } catch (error: any) {
+      } catch (error: unknown) {
         results.failed++;
         chunkErrors.push({
           row: globalRow,
-          message: error.message,
+          message: errorMessage(error),
           question: questionData.text?.substring(0, 100) || 'Unknown'
         });
       }
@@ -450,12 +445,12 @@ export const bulkImportQuestions = async (
       await batch.commit();
       results.importedIds.push(...chunkResults);
       results.createdIds.push(...chunkResults);
-    } catch (error: any) {
+    } catch (error: unknown) {
       results.failed += chunkResults.length;
       results.success -= chunkResults.length;
       chunkErrors.push({
         row: Math.floor(i / BATCH_SIZE) + 1,
-        message: error.message,
+        message: errorMessage(error),
         question: `Batch ${Math.floor(i / BATCH_SIZE) + 1}`
       });
     }
@@ -486,19 +481,7 @@ export const findDuplicateQuestions = async (
 
   snapshot.forEach((doc) => {
     const data = doc.data();
-    candidates.push({
-      ...data,
-      id: doc.id,
-      createdBy: data.createdBy || data.generatedBy || 'unknown',
-      createdByName: data.createdByName || data.generatedByName || 'Unknown',
-      status: data.status || 'active',
-      text: data.text || data.questionText || data.content || '',
-      type: data.type || data.questionType || 'mcq',
-      marks: data.marks ?? data.marksPerQuestion ?? 1,
-      tags: data.tags || data.tagList || [],
-      subject: data.subject || data.course || '',
-      difficulty: data.difficulty || 'medium',
-    } as Question);
+    candidates.push(normalizeQuestion(doc.id, data as RawQuestionDoc));
   });
 
   const textWords = new Set((text || '').toLowerCase().split(/\s+/));
