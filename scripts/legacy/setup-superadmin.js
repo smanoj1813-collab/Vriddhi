@@ -6,7 +6,12 @@ const admin = require('firebase-admin');
 
 const SERVICE_ACCOUNT_PATH = './serviceAccountKey.json';  // Download from Firebase Console → Project Settings → Service Accounts
 const SUPER_ADMIN_EMAIL = 'superadmin@vriddhi.edu';
-const SUPER_ADMIN_PASSWORD = 'superadmin123';  // ⚠️ CHANGE THIS!
+// No credential belongs in source control, and none is needed here: this
+// legacy script only ever wrote a Firestore profile document. It used to
+// hard-code `superadmin123` and store it in a plaintext `password` field —
+// both removed (Firestore rules' noPasswordField now forbids the field).
+// Create/repair the Auth account and claims through the supported paths
+// (`provisionUser` / Access Control → Identity repair) instead.
 const SUPER_ADMIN_NAME = 'Super Admin';
 const COLLEGE_ID = 'NhARL0kWJof1JbnLGijV';
 
@@ -82,7 +87,6 @@ async function createSuperAdmin() {
   // Create in superAdmins collection
   const superAdminData = {
     email: SUPER_ADMIN_EMAIL.toLowerCase().trim(),
-    password: SUPER_ADMIN_PASSWORD,
     status: 'active',
     name: SUPER_ADMIN_NAME,
     collegeId: COLLEGE_ID,
@@ -208,7 +212,7 @@ async function main() {
       console.log('  1. Download service account key from Firebase Console');
       console.log('     → Project Settings → Service Accounts → Generate new private key');
       console.log('  2. Save it as "serviceAccountKey.json" in this directory');
-      console.log('  3. Update SUPER_ADMIN_PASSWORD in this script');
+      console.log('  3. Create the Auth account + claims via provisionUser / Identity repair');
       break;
   }
 

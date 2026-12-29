@@ -5,6 +5,7 @@ import { onRequest } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 
 // ─── Load .env BEFORE anything else ───
 import * as dotenv from 'dotenv'
@@ -166,6 +167,12 @@ import {
 } from './admissions'
 
 const app = express()
+
+// Security headers for the JSON API surface (nosniff, frame/referrer policy,
+// no DNS prefetch). CSP is left to Firebase Hosting's headers for the web
+// app — every response here is JSON, and the PDF function sets its own —
+// and CORP is disabled so ordinary CORS-mode fetch clients are unaffected.
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
 
 // API is protected by Firebase auth tokens, so reflect the caller's origin
 // rather than hard-coding a host list. This keeps the Firebase Hosting app,

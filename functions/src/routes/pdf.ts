@@ -20,11 +20,12 @@
 // places for the 503-and-fall-back-to-client contract to drift.
 
 import cors from 'cors'
+import helmet from 'helmet'
 import express, { type Request, type Response, type NextFunction } from 'express'
 import { onRequest } from 'firebase-functions/v2/https'
 import { logger } from 'firebase-functions'
 
-import { generalLimiter, reportPdfLimiter } from '../middleware/rateLimit'
+import { generalLimiter, reportPdfLimiter, resumePdfLimiter } from '../middleware/rateLimit'
 import { verifyAuth, requireRole } from '../middleware/auth'
 import { renderPaperPdf } from './papers'
 import { exportQuestionsPdf } from './questions'
@@ -43,6 +44,9 @@ const STUDENT_ROLES = ['student'] as const
 const REPORT_ROLES = ['superadmin', 'admin', 'principal', 'hod', 'faculty', 'mentor'] as const
 
 export const pdfApp = express()
+
+// Same header posture as the api app (see functions/src/index.ts).
+pdfApp.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
 
 pdfApp.use(
   cors({
@@ -70,10 +74,13 @@ pdfApp.get('/api/papers/:id/pdf', verifyAuth, requireRole(...PAPER_READ_ROLES), 
 pdfApp.get('/papers/:id/pdf', verifyAuth, requireRole(...PAPER_READ_ROLES), renderPaperPdf)
 pdfApp.post('/api/questions/export/pdf', verifyAuth, requireRole(...QUESTION_DRAFT_ROLES), exportQuestionsPdf)
 pdfApp.post('/questions/export/pdf', verifyAuth, requireRole(...QUESTION_DRAFT_ROLES), exportQuestionsPdf)
-// The resume route keeps its own rate limiter (resumePdfLimiter) inside the
-// handler's registration in routes/resume.ts; this mount only adds auth roles.
-pdfApp.post('/api/resume/pdf', requireRole(...STUDENT_ROLES), resumePdfHandler)
-pdfApp.post('/resume/pdf', requireRole(...STUDENT_ROLES), resumePdfHandler)
+// The resume mount needs the full chain the api router has (routes/resume.ts
+// applies verifyAuth router-wide and adds resumePdfLimiter per route):
+// importing the bare handler here without verifyAuth left req.user unset, so
+// requireRole 401'd every request — and without the limiter a fixed mount
+// would have let clients spin Chrome renders past the per-minute budget.
+pdfApp.post('/api/resume/pdf', verifyAuth, requireRole(...STUDENT_ROLES), resumePdfLimiter, resumePdfHandler)
+pdfApp.post('/resume/pdf', verifyAuth, requireRole(...STUDENT_ROLES), resumePdfLimiter, resumePdfHandler)
 // The attendance register (item 4.3). New route, so it exists only here — there
 // is no older bundle that calls it on the `api` function.
 pdfApp.post('/api/attendance/register/pdf', verifyAuth, requireRole(...REPORT_ROLES), reportPdfLimiter, exportAttendanceRegisterPdf)
