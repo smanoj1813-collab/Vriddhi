@@ -144,8 +144,8 @@ try {
         }
       }
       check('Super Admin sidebar: all 23 intended destinations remain reachable without additional callable requests', () => {
-        const layout = readFileSync(path.join(root, 'src/shared/components/Layout.tsx'), 'utf8');
-        const flatSource = layout.slice(layout.indexOf('const navItems:'), layout.indexOf('interface SidebarLeaf'));
+        const layout = readFileSync(path.join(root, 'src/shared/components/layout/navConfig.tsx'), 'utf8');
+        const flatSource = layout.slice(layout.indexOf('export const navItems'), layout.indexOf('export interface SidebarLeaf'));
         const declared = [...flatSource.matchAll(/\{\s*label:\s*"[^"]+",\s*path:\s*"([^"]+)"[^\n]*roles:\s*\[[^\]]*"superadmin"[^\]]*\]/g)].map(match => match[1]);
         assert.equal(visited.length, 23); assert.equal(new Set(visited).size, 23);
         assert.deepEqual([...new Set(declared)].sort(), [...visited].sort());

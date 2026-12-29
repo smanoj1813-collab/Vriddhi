@@ -22,10 +22,25 @@ import {
   Download as DownloadIcon,
 } from '@mui/icons-material'
 import type { Question } from '../../types/questionBank'
-import { downloadQuestionsPDF } from '../../../../shared/utils/pdfDownloader'
+import { downloadQuestionsPDF, type QuestionPDF } from '../../../../shared/utils/pdfDownloader'
+
+/** Rows shown/exported here: college Questions and universal metadata rows
+ *  both carry a subset of these fields (meta rows only have previewText). */
+export interface ExportQuestionView {
+  id: string
+  text?: string
+  previewText?: string
+  questionText?: string
+  subject?: string
+  subjectId?: string
+  type?: string
+  questionType?: string
+  difficulty?: string
+  marks?: number
+}
 
 interface QuestionPDFExportProps {
-  questions: Question[]
+  questions: ExportQuestionView[]
   title?: string
 }
 
@@ -82,7 +97,15 @@ const QuestionPDFExport: React.FC<QuestionPDFExportProps> = ({
       const selectedIds = Array.from(selected)
       // The selected question objects are passed so the in-browser renderer
       // can take over if the server answers 503 { fallback: 'client' }.
-      const result = await downloadQuestionsPDF(selectedIds, title, undefined, { questions })
+      const pdfQuestions: QuestionPDF[] = questions.map((q) => ({
+        id: q.id,
+        text: q.text || q.previewText || q.questionText || '',
+        type: q.type || q.questionType,
+        difficulty: q.difficulty,
+        subject: q.subject || q.subjectId,
+        marks: q.marks,
+      }))
+      const result = await downloadQuestionsPDF(selectedIds, title, undefined, { questions: pdfQuestions })
       if (result.renderedBy === 'client' && result.notice) {
         setNotice(result.notice)
       } else {
@@ -131,9 +154,9 @@ const QuestionPDFExport: React.FC<QuestionPDFExportProps> = ({
 
           <List sx={{ maxHeight: 400, overflow: 'auto' }}>
             {questions.map((q) => {
-              const text = (q as any).text || (q as any).previewText || (q as any).questionText || '';
-              const subject = (q as any).subject || (q as any).subjectId || 'Subject';
-              const type = (q as any).type || (q as any).questionType || 'mcq';
+              const text = q.text || q.previewText || q.questionText || '';
+              const subject = q.subject || q.subjectId || 'Subject';
+              const type = q.type || q.questionType || 'mcq';
               return (
                 <ListItem key={q.id} dense disablePadding>
                   <Checkbox

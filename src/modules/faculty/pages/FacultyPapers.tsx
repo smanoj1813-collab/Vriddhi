@@ -11,9 +11,46 @@ import { useAuth } from '../../auth/context/AuthContext'
 import { getPapers } from '../../admin/services/paperAPI'
 import { downloadPaperPDF } from '../../../shared/utils/pdfDownloader'
 import type { Paper as BankPaper } from '../../admin/types/questionBank'
+import type { Paper as ServicePaper, PaperSection as ServicePaperSection } from '../../admin/types/paper'
 import PaperUploadEditor, { type EditablePaper } from '@/shared/components/question-paper/PaperUploadEditor'
 import { paperBadges } from '@/shared/utils/paperReadiness'
 import { getBatchBranchConfig } from '../../admin/api/questionBankApi'
+/** Stored paper doc fields beyond the service Paper type (generators/uploads write them). */
+type StoredPaper = ServicePaper & {
+  verificationStatus?: string
+  linkedQuestionIds?: string[]
+  semester?: string
+  fileUrl?: string
+  filePath?: string
+  answerKeyUrl?: string
+  answerKeyName?: string
+  answerKeyPath?: string
+  requiresApproval?: boolean
+  printReady?: boolean
+  onlineReady?: boolean
+  bankReady?: boolean
+  isAIGenerated?: boolean
+  source?: string
+  approvalRemarks?: string
+}
+
+/** Embedded question inside a stored section (looser than the strict service type). */
+interface SectionQuestionView {
+  number?: number
+  topic?: string
+  chapter?: string
+  type?: string
+  marks?: number
+  text?: string
+  questionText?: string
+  options?: unknown[]
+}
+
+type StoredSection = ServicePaperSection & {
+  title?: string
+  questions?: SectionQuestionView[]
+}
+
 interface PaperQuestion {
   number: number
   topic: string
@@ -63,6 +100,7 @@ interface TestPaper {
   printReady?: boolean
   onlineReady?: boolean
   bankReady?: boolean
+  verifiedBy?: string
 }
 interface PaperVerificationRequest {
   id: string
@@ -328,6 +366,16 @@ export default function FacultyPapers() {
         // its result was never read and any denial on one of its per-id
         // getDocs (e.g. a stale questionId) aborted the WHOLE list — the
         // page silently showed "No papers found".
+        const sp = p as StoredPaper
+        const storedSections = (sp.sections || []) as StoredSection[]
+        const mapQuestion = (q: SectionQuestionView, i: number, marksPerQuestion: number): PaperQuestion => ({
+          number: q.number || i + 1,
+          topic: q.topic || q.chapter || '',
+          type: q.type || 'long_answer',
+          marks: q.marks || marksPerQuestion || 1,
+          text: q.text || q.questionText || '',
+          options: Array.isArray(q.options) ? q.options : undefined,
+        })
         const paper: TestPaper = {
           id: p.id,
           title: p.title || '',
@@ -337,50 +385,36 @@ export default function FacultyPapers() {
           totalMarks: p.totalMarks || 0,
           duration: p.duration || 0,
           fileName: `${(p.title || 'paper').replace(/\s+/g, '_')}.pdf`,
-          verificationStatus: (p as any).verificationStatus || (p.status === 'published' ? 'approved-by-hod' : p.status || 'draft'),
-          questions: (p.sections || []).flatMap((s: any) => (s.questions || []).map((q: any, i: number) => ({
-            number: q.number || i + 1,
-            topic: q.topic || q.chapter || '',
-            type: q.type || 'long_answer',
-            marks: q.marks || s.marksPerQuestion || 1,
-            text: q.text || q.questionText || '',
-            options: Array.isArray(q.options) ? q.options : undefined,
-          }))),
-          sections: (p.sections || []).map((s: any) => ({
+          verificationStatus: sp.verificationStatus || (p.status === 'published' ? 'approved-by-hod' : p.status || 'draft'),
+          questions: storedSections.flatMap((s) => (s.questions || []).map((q, i) => mapQuestion(q, i, s.marksPerQuestion))),
+          sections: storedSections.map((s) => ({
             id: s.id,
             name: s.name || s.title,
-            questions: (s.questions || []).map((q: any, i: number) => ({
-              number: q.number || i + 1,
-              topic: q.topic || q.chapter || '',
-              type: q.type || 'long_answer',
-              marks: q.marks || s.marksPerQuestion || 1,
-              text: q.text || q.questionText || '',
-              options: Array.isArray(q.options) ? q.options : undefined,
-            })),
+            questions: (s.questions || []).map((q, i) => mapQuestion(q, i, s.marksPerQuestion)),
           })),
-          questionIds: Array.isArray((p as any).questionIds) ? (p as any).questionIds.map(String) : [],
-          linkedQuestionIds: Array.isArray((p as any).linkedQuestionIds) ? (p as any).linkedQuestionIds.map(String) : [],
-          branch: (p as any).branch || '',
-          batch: (p as any).batch || '',
-          semester: (p as any).semester || '',
-          examType: (p as any).examType || '',
-          date: (p as any).date || '',
-          instructions: typeof (p as any).instructions === 'string' ? (p as any).instructions : ((p as any).instructions || []).join('\n'),
-          fileUrl: (p as any).fileUrl || '',
-          filePath: (p as any).filePath || '',
-          answerKeyUrl: (p as any).answerKeyUrl || '',
-          answerKeyName: (p as any).answerKeyName || '',
-          answerKeyPath: (p as any).answerKeyPath || '',
-          requiresApproval: (p as any).requiresApproval ?? false,
-          printReady: (p as any).printReady,
-          onlineReady: (p as any).onlineReady,
-          bankReady: (p as any).bankReady,
+          questionIds: Array.isArray(sp.questionIds) ? sp.questionIds.map(String) : [],
+          linkedQuestionIds: Array.isArray(sp.linkedQuestionIds) ? sp.linkedQuestionIds.map(String) : [],
+          branch: sp.branch || '',
+          batch: sp.batch || '',
+          semester: sp.semester || '',
+          examType: sp.examType || '',
+          date: sp.date || '',
+          instructions: typeof sp.instructions === 'string' ? sp.instructions : (sp.instructions || []).join('\n'),
+          fileUrl: sp.fileUrl || '',
+          filePath: sp.filePath || '',
+          answerKeyUrl: sp.answerKeyUrl || '',
+          answerKeyName: sp.answerKeyName || '',
+          answerKeyPath: sp.answerKeyPath || '',
+          requiresApproval: sp.requiresApproval ?? false,
+          printReady: sp.printReady,
+          onlineReady: sp.onlineReady,
+          bankReady: sp.bankReady,
           createdBy: p.createdByName || p.createdBy || '',
           createdByUid: p.createdBy || '',
           createdAt: p.createdAt || '',
           submittedAt: p.updatedAt || '',
-          aiGenerated: (p as any).isAIGenerated === true || (p as any).source === 'ai',
-          approvalRemarks: (p as any).approvalRemarks,
+          aiGenerated: sp.isAIGenerated === true || sp.source === 'ai',
+          approvalRemarks: sp.approvalRemarks,
         }
         mapped.push(paper)
       }
@@ -394,7 +428,7 @@ export default function FacultyPapers() {
             paperTitle: p.title,
             subject: p.subject,
             className: p.className,
-            verifiedBy: user?.name || (p as any).verifiedBy || 'HOD',
+            verifiedBy: user?.name || p.verifiedBy || 'HOD',
             status: p.verificationStatus === 'approved-by-hod' ? 'verified' : 'modification-requested',
             requestedChanges: p.verificationStatus === 'modification-requested'
               ? { topic: p.approvalRemarks || '', questionNumbers: '', remarks: p.approvalRemarks || '' }
@@ -653,7 +687,7 @@ export default function FacultyPapers() {
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
               activeTab === tab.id
                 ? 'bg-teal-100 dark:bg-teal-900/30 text-teal-400 border border-teal-500/30'
