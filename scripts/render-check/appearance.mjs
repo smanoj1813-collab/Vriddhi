@@ -5,6 +5,7 @@ import { createServer } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React, { act } from 'react';
+import { loadAllDictionaries } from './dictionaries.mjs';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -237,7 +238,7 @@ try {
 
   reset('superadmin');
   view = await mount(PAGE);
-  const { dictionaries } = await server.ssrLoadModule('/src/shared/i18n/translations.ts');
+  const dictionaries = await loadAllDictionaries(server);
   const { SUPPORTED_LANGUAGES } = await server.ssrLoadModule('/src/shared/i18n/index.ts');
   for (const language of SUPPORTED_LANGUAGES) {
     await view.click(view.all('button').find(button => button.textContent.startsWith(language.nativeName)));

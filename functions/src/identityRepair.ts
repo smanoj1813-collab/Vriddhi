@@ -45,7 +45,8 @@
 //     new credential (or reset link) is issued instead.
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, Query, QueryDocumentSnapshot, QuerySnapshot } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   COLLECTION_ROLE,
@@ -189,8 +190,8 @@ export const auditAndRepairIdentities = onCall(
     let stoppedAfter: string | null = null
 
     const caller = await verifyCaller(request, ['superadmin'])
-    const db = admin.firestore()
-    const auth = admin.auth()
+    const db = getFirestore()
+    const auth = getAuth()
 
     const noteThrottle = (message: string) => logger.warn(`[identityRepair] ${message}`)
     const items: RepairItem[] = []
@@ -249,7 +250,7 @@ export const auditAndRepairIdentities = onCall(
     const processProfileDocument = async (
       collection: string,
       defaultRole: string,
-      docSnap: admin.firestore.QueryDocumentSnapshot,
+      docSnap: QueryDocumentSnapshot,
       opts: { ownsIdentity: boolean }
     ): Promise<void> => {
       if (Date.now() > softDeadline) {
@@ -289,7 +290,7 @@ export const auditAndRepairIdentities = onCall(
         findings.push(finding)
         bump(finding)
       }
-      let authUser: admin.auth.UserRecord | null = null
+      let authUser: UserRecord | null = null
 
       if (!email || !isValidEmail(email)) {
         addFinding('NO_EMAIL')
@@ -314,8 +315,8 @@ export const auditAndRepairIdentities = onCall(
       // a cache that can be stale or point at somebody else entirely. The previous
       // order here — "trust the linked uid first" — is exactly what let a password
       // reset aimed at one faculty member land on another human being's account.
-      let emailUser: admin.auth.UserRecord | null = null
-      let uidUser: admin.auth.UserRecord | null = null
+      let emailUser: UserRecord | null = null
+      let uidUser: UserRecord | null = null
       try {
         try {
           emailUser = await auth.getUserByEmail(email)
@@ -444,7 +445,7 @@ export const auditAndRepairIdentities = onCall(
           // because a link looks wrong would be the worse trade.
           await db.collection(collection).doc(docSnap.id).update({
             ...secretDeletes,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
             repairedBy: caller.uid,
           })
           secretsStripped += Object.keys(secretDeletes).length
@@ -524,7 +525,7 @@ export const auditAndRepairIdentities = onCall(
           if (Object.keys(secretDeletes).length) {
             await db.collection(collection).doc(docSnap.id).update({
               ...secretDeletes,
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               repairedBy: caller.uid,
             })
             secretsStripped += Object.keys(secretDeletes).length
@@ -606,7 +607,7 @@ export const auditAndRepairIdentities = onCall(
 
         // ── 3. Firestore documents ─────────────────────────────────────
         const batch = db.batch()
-        const now = admin.firestore.FieldValue.serverTimestamp()
+        const now = FieldValue.serverTimestamp()
 
         // Re-link the profile to the real uid (both spellings for students,
         // because older code reads `uid` and the portal reads `userId`).
@@ -731,11 +732,11 @@ export const auditAndRepairIdentities = onCall(
     const units: Array<{
       collection: string
       defaultRole: string
-      doc: admin.firestore.QueryDocumentSnapshot
+      doc: QueryDocumentSnapshot
     }> = []
     for (const collection of collections) {
       let defaultRole: string
-      let snapshot: admin.firestore.QuerySnapshot
+      let snapshot: QuerySnapshot
       try {
         if (collection === 'officeStaff') {
           // The office roster is a SUBCOLLECTION of each college, not a
@@ -751,7 +752,7 @@ export const auditAndRepairIdentities = onCall(
             : await db.collectionGroup('officeStaff').limit(limit).get()
         } else {
           defaultRole = COLLECTION_ROLE[collection]
-          let query: admin.firestore.Query = db.collection(collection).limit(limit)
+          let query: Query = db.collection(collection).limit(limit)
           if (input.collegeId && collection !== 'superadmins') {
             query = db.collection(collection).where('collegeId', '==', input.collegeId).limit(limit)
           }
@@ -975,7 +976,7 @@ export const auditAndRepairIdentities = onCall(
                   role: claimRole,
                   collegeId: claimCollege,
                   status: 'active',
-                  createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                  createdAt: FieldValue.serverTimestamp(),
                   repairedBy: caller.uid,
                 },
                 { merge: true }
@@ -1011,7 +1012,7 @@ export const auditAndRepairIdentities = onCall(
         partial,
         stoppedAfter,
         performedBy: caller.uid,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
         elapsedMs: Date.now() - startedAt,
       })
     } catch (logError) {

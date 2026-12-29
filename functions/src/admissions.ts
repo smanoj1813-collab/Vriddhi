@@ -19,7 +19,7 @@
 // write path and no new auth role.
 // ------------------------------------------------------------------
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore'
 import * as crypto from 'crypto'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 
@@ -284,7 +284,7 @@ interface AdmissionStaff {
 const STAFF_ROLES = ['superadmin', 'admin', 'principal', 'hod']
 
 async function resolveStaff(uid: string, token: Record<string, unknown>): Promise<AdmissionStaff> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
   const collegeId = String(token.collegeId || user?.collegeId || '')
@@ -302,7 +302,7 @@ async function resolveCollegeId(staff: AdmissionStaff, requested: unknown): Prom
 
 function iso(value: unknown): string | null {
   if (!value) return null
-  if (value instanceof admin.firestore.Timestamp) return value.toDate().toISOString()
+  if (value instanceof Timestamp) return value.toDate().toISOString()
   if (value instanceof Date) return value.toISOString()
   if (typeof value === 'object' && value !== null && 'toDate' in value) {
     const converted = (value as { toDate: () => Date }).toDate()
@@ -324,7 +324,7 @@ function optionalNumber(value: unknown, min: number, max: number): number | null
 }
 
 export async function loadWeights(collegeId: string): Promise<MeritWeights> {
-  const doc = await admin.firestore().collection('colleges').doc(collegeId).collection('config').doc('admission').get()
+  const doc = await getFirestore().collection('colleges').doc(collegeId).collection('config').doc('admission').get()
   const data = doc.data()
   if (!data) return { ...DEFAULT_MERIT_WEIGHTS }
   const weights = {
@@ -340,7 +340,7 @@ const STATUSES: string[] = [...ADMISSION_STAGES, ...ADMISSION_OUTCOMES]
 
 // ─── Serialisation ──────────────────────────────────────────────────────────
 
-function serialize(id: string, data: admin.firestore.DocumentData) {
+function serialize(id: string, data: DocumentData) {
   const meritInput: MeritInput = {
     qualifyingPercentage: optionalNumber(data.qualifyingPercentage, 0, 100),
     entranceScore: optionalNumber(data.entranceScore, 0, 100000),
@@ -407,7 +407,7 @@ export type SerializedApplication = ReturnType<typeof serialize>
 
 // ─── Callables ──────────────────────────────────────────────────────────────
 
-export async function nextApplicationNo(db: admin.firestore.Firestore, collegeId: string, year: number): Promise<string> {
+export async function nextApplicationNo(db: Firestore, collegeId: string, year: number): Promise<string> {
   const snap = await db
     .collection('admissionApplications')
     .where('collegeId', '==', collegeId)
@@ -428,13 +428,13 @@ export const saveAdmissionApplication = onCall(
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const staff = await resolveStaff(uid, request.auth?.token || {})
     const input = (request.data || {}) as Record<string, unknown>
-    const db = admin.firestore()
+    const db = getFirestore()
     const collegeId = await resolveCollegeId(staff, input.collegeId)
 
     const applicantName = text(input.applicantName)
     if (!applicantName) throw new HttpsError('invalid-argument', 'Applicant name is required')
 
-    const payload: admin.firestore.DocumentData = {
+    const payload: DocumentData = {
       applicantName,
       email: text(input.email, 160).toLowerCase(),
       phone: text(input.phone, 32),
@@ -465,7 +465,7 @@ export const saveAdmissionApplication = onCall(
       interviewRating: optionalNumber(input.interviewRating, 0, 10),
       feeAmount: optionalNumber(input.feeAmount, 0, 10000000),
       feePaid: optionalNumber(input.feePaid, 0, 10000000),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }
 
     const applicationId = text(input.applicationId, 200)
@@ -481,15 +481,15 @@ export const saveAdmissionApplication = onCall(
       const note = text(input.note, 1000)
       if (note) {
         await ref.update({
-          notes: admin.firestore.FieldValue.arrayUnion({
-            at: admin.firestore.FieldValue.serverTimestamp(),
+          notes: FieldValue.arrayUnion({
+            at: FieldValue.serverTimestamp(),
             by: staff.name,
             text: note,
           }),
         })
       }
       const updated = await ref.get()
-      return { application: serialize(ref.id, updated.data() as admin.firestore.DocumentData) }
+      return { application: serialize(ref.id, updated.data() as DocumentData) }
     }
 
     const cycleYear = new Date().getFullYear()
@@ -507,14 +507,14 @@ export const saveAdmissionApplication = onCall(
       feePaid: 0,
       notes: [],
       stageHistory: [
-        { stage: 'enquiry', at: admin.firestore.FieldValue.serverTimestamp(), by: staff.name },
+        { stage: 'enquiry', at: FieldValue.serverTimestamp(), by: staff.name },
       ],
       createdBy: uid,
       createdByName: staff.name,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     })
     const created = await ref.get()
-    return { application: serialize(ref.id, created.data() as admin.firestore.DocumentData) }
+    return { application: serialize(ref.id, created.data() as DocumentData) }
   }
 )
 
@@ -525,7 +525,7 @@ export const transitionAdmissionStage = onCall(
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const staff = await resolveStaff(uid, request.auth?.token || {})
     const input = (request.data || {}) as Record<string, unknown>
-    const db = admin.firestore()
+    const db = getFirestore()
     const collegeId = await resolveCollegeId(staff, input.collegeId)
 
     const applicationId = text(input.applicationId, 200)
@@ -538,7 +538,7 @@ export const transitionAdmissionStage = onCall(
     const ref = db.collection('admissionApplications').doc(applicationId)
     const doc = await ref.get()
     if (!doc.exists) throw new HttpsError('not-found', 'Application not found')
-    const data = doc.data() as admin.firestore.DocumentData
+    const data = doc.data() as DocumentData
     if (staff.role !== 'superadmin' && data.collegeId !== collegeId) {
       throw new HttpsError('permission-denied', 'This application belongs to another college')
     }
@@ -563,20 +563,20 @@ export const transitionAdmissionStage = onCall(
       }
     }
 
-    const update: admin.firestore.DocumentData = {
+    const update: DocumentData = {
       status: to,
-      stageHistory: admin.firestore.FieldValue.arrayUnion({
+      stageHistory: FieldValue.arrayUnion({
         stage: to,
-        at: admin.firestore.FieldValue.serverTimestamp(),
+        at: FieldValue.serverTimestamp(),
         by: staff.name,
       }),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }
-    if (to === 'offer') update.offerIssuedAt = admin.firestore.FieldValue.serverTimestamp()
+    if (to === 'offer') update.offerIssuedAt = FieldValue.serverTimestamp()
     const reason = text(input.reason, 500)
     if (reason) {
-      update.notes = admin.firestore.FieldValue.arrayUnion({
-        at: admin.firestore.FieldValue.serverTimestamp(),
+      update.notes = FieldValue.arrayUnion({
+        at: FieldValue.serverTimestamp(),
         by: staff.name,
         text: `${from} → ${to}: ${reason}`,
       })
@@ -584,7 +584,7 @@ export const transitionAdmissionStage = onCall(
 
     await ref.update(update)
     const updated = await ref.get()
-    return { application: serialize(ref.id, updated.data() as admin.firestore.DocumentData) }
+    return { application: serialize(ref.id, updated.data() as DocumentData) }
   }
 )
 
@@ -597,8 +597,7 @@ export const listAdmissionApplications = onCall(
     const input = (request.data || {}) as Record<string, unknown>
     const collegeId = await resolveCollegeId(staff, input.collegeId)
 
-    const snap = await admin
-      .firestore()
+    const snap = await getFirestore()
       .collection('admissionApplications')
       .where('collegeId', '==', collegeId)
       .limit(1000)
@@ -648,7 +647,7 @@ export const deleteAdmissionApplication = onCall(
     if (!applicationId || applicationId.includes('/')) {
       throw new HttpsError('invalid-argument', 'A valid applicationId is required')
     }
-    const ref = admin.firestore().collection('admissionApplications').doc(applicationId)
+    const ref = getFirestore().collection('admissionApplications').doc(applicationId)
     const doc = await ref.get()
     if (!doc.exists) throw new HttpsError('not-found', 'Application not found')
     if (staff.role !== 'superadmin' && doc.data()?.collegeId !== collegeId) {
@@ -678,8 +677,7 @@ export const exportAdmittedApplicants = onCall(
       throw new HttpsError('invalid-argument', 'Unknown status filter')
     }
 
-    const snap = await admin
-      .firestore()
+    const snap = await getFirestore()
       .collection('admissionApplications')
       .where('collegeId', '==', collegeId)
       .where('status', '==', wantedStatus)
@@ -725,7 +723,7 @@ export const markAdmissionExported = onCall(
       : []
     if (ids.length === 0) throw new HttpsError('invalid-argument', 'No applications selected')
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const refs = ids.map((id) => db.collection('admissionApplications').doc(id))
     const docs = await db.getAll(...refs)
 
@@ -735,9 +733,9 @@ export const markAdmissionExported = onCall(
       if (!doc.exists) return
       if (staff.role !== 'superadmin' && doc.data()?.collegeId !== collegeId) return
       batch.update(doc.ref, {
-        exportedAt: admin.firestore.FieldValue.serverTimestamp(),
+        exportedAt: FieldValue.serverTimestamp(),
         exportedBy: staff.name,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       marked += 1
     })
@@ -938,9 +936,8 @@ function intakeEndpoint(): string {
   return `${base}/admissions/ingest`
 }
 
-async function loadAdmissionConfig(collegeId: string): Promise<admin.firestore.DocumentData> {
-  const doc = await admin
-    .firestore()
+async function loadAdmissionConfig(collegeId: string): Promise<DocumentData> {
+  const doc = await getFirestore()
     .collection('colleges')
     .doc(collegeId)
     .collection('config')
@@ -1010,8 +1007,8 @@ export const saveAdmissionConfig = onCall(
     const input = (request.data || {}) as Record<string, unknown>
     const collegeId = await resolveCollegeId(staff, input.collegeId)
 
-    const update: admin.firestore.DocumentData = {
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    const update: DocumentData = {
+      updatedAt: FieldValue.serverTimestamp(),
       updatedBy: staff.name,
     }
 
@@ -1045,8 +1042,7 @@ export const saveAdmissionConfig = onCall(
     if (input.intakeDefaults !== undefined) update.intakeDefaults = serializeDefaults(input.intakeDefaults)
     if (input.intakeEnabled !== undefined) update.intakeEnabled = input.intakeEnabled === true
 
-    const ref = admin
-      .firestore()
+    const ref = getFirestore()
       .collection('colleges')
       .doc(collegeId)
       .collection('config')
@@ -1057,13 +1053,12 @@ export const saveAdmissionConfig = onCall(
     // carry the weights they were scored under. Re-stamp them so the score
     // shown for an applicant is always computed from the current policy.
     if (update.qualifyingWeight !== undefined) {
-      const snap = await admin
-        .firestore()
+      const snap = await getFirestore()
         .collection('admissionApplications')
         .where('collegeId', '==', collegeId)
         .limit(1000)
         .get()
-      const batch = admin.firestore().batch()
+      const batch = getFirestore().batch()
       snap.docs.forEach((doc) => {
         batch.update(doc.ref, {
           meritWeights: {
@@ -1089,7 +1084,7 @@ export const rotateAdmissionIngestToken = onCall(
     const input = (request.data || {}) as Record<string, unknown>
     const collegeId = await resolveCollegeId(staff, input.collegeId)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const config = await loadAdmissionConfig(collegeId)
 
     // Revoke the previous token so a leaked one stops working immediately.
@@ -1104,7 +1099,7 @@ export const rotateAdmissionIngestToken = onCall(
       collegeId,
       createdBy: uid,
       createdByName: staff.name,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
       revoked: false,
     })
 
@@ -1113,7 +1108,7 @@ export const rotateAdmissionIngestToken = onCall(
       {
         activeTokenHash: tokenHash,
         intakeEnabled: true,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
         updatedBy: staff.name,
       },
       { merge: true }
@@ -1137,7 +1132,7 @@ export const disableAdmissionIntake = onCall(
     const staff = await resolveStaff(uid, request.auth?.token || {})
     const collegeId = await resolveCollegeId(staff, (request.data as Record<string, unknown>)?.collegeId)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const config = await loadAdmissionConfig(collegeId)
     const previousHash = String(config.activeTokenHash || '')
     if (previousHash) {
@@ -1150,9 +1145,9 @@ export const disableAdmissionIntake = onCall(
       .doc('admission')
       .set(
         {
-          activeTokenHash: admin.firestore.FieldValue.delete(),
+          activeTokenHash: FieldValue.delete(),
           intakeEnabled: false,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
           updatedBy: staff.name,
         },
         { merge: true }
@@ -1174,8 +1169,8 @@ export const disableAdmissionIntake = onCall(
 export function buildIntakeApplication(
   applicant: Record<string, unknown>,
   context: { collegeId: string; applicationNo: string; cycleYear: number; weights: MeritWeights; source: string }
-): admin.firestore.DocumentData {
-  const now = admin.firestore.FieldValue.serverTimestamp()
+): DocumentData {
+  const now = FieldValue.serverTimestamp()
   return {
     collegeId: context.collegeId,
     applicationNo: context.applicationNo,

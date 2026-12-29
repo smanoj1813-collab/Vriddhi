@@ -100,11 +100,32 @@ export function readZipDirectory(buffer: Buffer): { entries: ZipEntry[]; zip64: 
   return { entries, zip64: zip64Marker }
 }
 
+/**
+ * Hard ceiling on one entry's inflated size when a caller does not pass its
+ * own. 64 MiB is far above any document the import pipeline accepts
+ * (IMPORT_MAX_FILE_BYTES is 25 MiB) while keeping a hostile archive from
+ * allocating unbounded memory in the function: the central directory's
+ * declared size is attacker-controlled and can lie small, so the cap must
+ * also bind the inflater itself (`maxOutputLength`), not just pre-checks.
+ */
+export const ZIP_MAX_ENTRY_BYTES = 64 * 1024 * 1024
+
+export interface ReadZipEntryOptions {
+  /** Inflated-size ceiling for this entry; defaults to ZIP_MAX_ENTRY_BYTES. */
+  maxOutputLength?: number
+}
+
 /** One entry's uncompressed bytes (stored or deflated). */
-export function readZipEntry(buffer: Buffer, entry: ZipEntry): Buffer {
+export function readZipEntry(buffer: Buffer, entry: ZipEntry, options: ReadZipEntryOptions = {}): Buffer {
   const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer)
   if (entry.isDir) return Buffer.alloc(0)
   if (entry.zip64) throw new Error(`ZIP64 entries are not supported ("${entry.name}").`)
+  const maxOutputLength = options.maxOutputLength ?? ZIP_MAX_ENTRY_BYTES
+  if (entry.size > maxOutputLength) {
+    throw new Error(
+      `Entry "${entry.name}" declares ${entry.size} bytes — over the ${maxOutputLength}-byte safety limit.`,
+    )
+  }
   if (entry.localOffset + 30 > buf.length || buf.readUInt32LE(entry.localOffset) !== SIG_LOCAL) {
     throw new Error(`Corrupt local header for "${entry.name}".`)
   }
@@ -112,8 +133,29 @@ export function readZipEntry(buffer: Buffer, entry: ZipEntry): Buffer {
   const extraLen = buf.readUInt16LE(entry.localOffset + 28)
   const start = entry.localOffset + 30 + nameLen + extraLen
   const raw = buf.subarray(start, start + entry.compSize)
-  if (entry.method === 0) return Buffer.from(raw)
-  if (entry.method === 8) return inflateRawSync(raw)
+  if (entry.method === 0) {
+    if (raw.length > maxOutputLength) {
+      throw new Error(
+        `Entry "${entry.name}" exceeds the ${maxOutputLength}-byte safety limit; refusing to unpack it.`,
+      )
+    }
+    return Buffer.from(raw)
+  }
+  if (entry.method === 8) {
+    try {
+      return inflateRawSync(raw, { maxOutputLength })
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code === 'ERR_BUFFER_TOO_LARGE') {
+        // The declared size lied: the stream inflates past the ceiling (the
+        // classic zip-bomb shape — gigabytes of zeros in a few KB). Refuse
+        // with the entry named, never a bare zlib RangeError.
+        throw new Error(
+          `Entry "${entry.name}" inflates past the ${maxOutputLength}-byte safety limit (possible zip bomb); refusing to unpack it.`,
+        )
+      }
+      throw err
+    }
+  }
   throw new Error(`Unsupported ZIP compression method ${entry.method} for "${entry.name}".`)
 }
 

@@ -18,7 +18,8 @@
 // identity documents — never from anything the client sends.
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, Firestore } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import { OFFICE_ROLES, generateRandomPassword } from './identityShared'
 
 type Action = 'deactivate' | 'reactivate' | 'resetPassword'
@@ -37,7 +38,7 @@ export function decideOfficeStaffAccess(input: {
 
 const clean = (v: unknown, max = 160) => String(v ?? '').trim().slice(0, max)
 
-async function isSuperadmin(db: admin.firestore.Firestore, uid: string, tokenRole: string): Promise<boolean> {
+async function isSuperadmin(db: Firestore, uid: string, tokenRole: string): Promise<boolean> {
   if (tokenRole === 'superadmin') return true
   const user = await db.doc(`users/${uid}`).get()
   if (user.exists && String(user.data()?.role || '').toLowerCase() === 'superadmin') return true
@@ -48,7 +49,7 @@ export const manageOfficeStaff = onCall(
   { region: 'asia-south1', memory: '256MiB', timeoutSeconds: 60 },
   async (request) => {
     if (!request.auth) throw new HttpsError('unauthenticated', 'Authentication required')
-    const db = admin.firestore()
+    const db = getFirestore()
     const tokenRole = String((request.auth.token as Record<string, unknown>).role || '').toLowerCase()
     const callerRole = (await isSuperadmin(db, request.auth.uid, tokenRole)) ? 'superadmin' : tokenRole
 
@@ -58,7 +59,7 @@ export const manageOfficeStaff = onCall(
     if (action === 'deactivate' || action === 'reactivate' || action === 'resetPassword') {
       const uid = clean(data.uid, 128)
       if (!uid) throw new HttpsError('invalid-argument', 'uid is required')
-      const target = await admin.auth().getUser(uid).catch(() => null)
+      const target = await getAuth().getUser(uid).catch(() => null)
       if (!target) throw new HttpsError('not-found', 'Account not found')
       const targetRole = String(target.customClaims?.role || '').toLowerCase()
       const targetCollege = target.customClaims?.collegeId ? String(target.customClaims.collegeId) : null
@@ -66,23 +67,23 @@ export const manageOfficeStaff = onCall(
       const decision = decideOfficeStaffAccess({ callerRole, targetCollegeId: targetCollege })
       if (!decision.ok) throw new HttpsError('permission-denied', decision.reason)
 
-      const now = admin.firestore.FieldValue.serverTimestamp()
+      const now = FieldValue.serverTimestamp()
       const rosterRef = db.doc(`colleges/${decision.collegeId}/officeStaff/${uid}`)
       if (action === 'resetPassword') {
         const password = generateRandomPassword()
-        await admin.auth().updateUser(uid, { password })
+        await getAuth().updateUser(uid, { password })
         // Force every signed-in session to re-authenticate with the new
         // credential — same contract as resetUserPassword. Without this, a
         // device that still holds a refresh token keeps a live session after
         // the password it no longer knows was rotated.
-        await admin.auth().revokeRefreshTokens(uid)
-        await admin.auth().setCustomUserClaims(uid, { ...(target.customClaims || {}), mustChangePassword: true })
+        await getAuth().revokeRefreshTokens(uid)
+        await getAuth().setCustomUserClaims(uid, { ...(target.customClaims || {}), mustChangePassword: true })
         await rosterRef.set({ updatedAt: now, passwordResetAt: now }, { merge: true })
         return { ok: true, uid, temporaryPassword: password }
       }
       const disabled = action === 'deactivate'
-      await admin.auth().updateUser(uid, { disabled })
-      if (disabled) await admin.auth().revokeRefreshTokens(uid)
+      await getAuth().updateUser(uid, { disabled })
+      if (disabled) await getAuth().revokeRefreshTokens(uid)
       const status = disabled ? 'inactive' : 'active'
       await Promise.all([
         rosterRef.set({ status, updatedAt: now }, { merge: true }),

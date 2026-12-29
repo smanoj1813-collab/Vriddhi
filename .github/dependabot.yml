@@ -1,0 +1,40 @@
+# Weekly dependency updates for both locked trees (frontend + Cloud
+# Functions) and for GitHub Actions. Patches/minors group into one PR per
+# ecosystem so the weekly noise stays reviewable; majors arrive on their
+# own — several (react, vite, firebase-admin) need a deliberate migration,
+# which is exactly what a separate PR forces. See AUDIT_2026-12-29.md.
+#
+# NOTE: version updates are enabled by this file, but Dependabot *alerts*
+# (GHSA notifications) are a repository setting (Settings → Security →
+# Code security) and were found disabled at audit time. Enable
+# "Dependabot alerts" there as well.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /functions
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3

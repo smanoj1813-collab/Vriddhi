@@ -1,8 +1,8 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { HttpsError } from 'firebase-functions/v2/https'
 import { sanitizeScheduleProposalSlot } from './academicWorkflowCore'
 
-const db = () => admin.firestore()
+const db = () => getFirestore()
 const clean = (value: unknown) => String(value ?? '').trim()
 const normalizeScope = (value: unknown) => clean(value).toLowerCase().replace(/[^a-z0-9]/g, '')
 
@@ -64,8 +64,8 @@ export async function createScheduleProposals(input: {
     targetWeeklyScheduleId: null,
     status: 'pending_hod',
     createdBy: input.createdBy,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   }))
   await proposalBatch.commit()
 
@@ -83,7 +83,7 @@ export async function createScheduleProposals(input: {
       path: '/admin/schedule-workflow',
       sourceId: ref.id,
       read: false,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     }))
     await taskBatch.commit()
   } catch (error) {

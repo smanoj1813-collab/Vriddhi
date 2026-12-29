@@ -148,11 +148,14 @@ service firebase.storage {
         );
     }
 
+    // Raster images only -- `image/.*` would also admit image/svg+xml, whose
+    // embedded script executes when the file is opened directly. SVG has no
+    // legitimate use in assignment uploads (photos of handwritten work).
     function validAssignmentFile() {
       return request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType != null
         && request.resource.contentType.matches(
-          'application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|text/plain|image/.*'
+          'application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|text/plain|image/png|image/jpeg|image/webp|image/gif'
         );
     }
 
@@ -274,7 +277,7 @@ service firebase.storage {
         && request.resource.size <= 50 * 1024 * 1024
         && request.resource.contentType != null
         && request.resource.contentType.matches(
-          'application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-powerpoint|application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation|image/.*|video/mp4|video/quicktime|video/webm'
+          'application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-powerpoint|application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation|image/png|image/jpeg|image/webp|image/gif|video/mp4|video/quicktime|video/webm'
         );
       allow delete: if isSuperadmin()
         || (isStaff() && tenantCollege() == collegeId);
@@ -302,7 +305,7 @@ service firebase.storage {
       allow create, update: if canAccessProof()
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType != null
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.contentType.matches('image/png|image/jpeg|image/webp|image/gif');
       allow delete: if isSuperadmin()
         || (isStaff() && tenantCollege() == collegeId);
     }
@@ -310,6 +313,9 @@ service firebase.storage {
     // College branding: logo and campus/cover image. Everyone in the college
     // (students included — digital ID cards show the logo) may read; the
     // principal / admin (or superadmin) may upload. Images only, 3 MB cap.
+    // SVG is allowed ONLY here: college logos are commonly vector, the
+    // uploaders are tenant-manager trusted, and the app renders branding via
+    // <img> (where SVG script is inert). Everywhere else SVG is refused.
     match /colleges/{collegeId}/branding/{fileName} {
       allow read: if isSignedIn() && (isSuperadmin() || tenantCollege() == collegeId);
       allow create, update, delete: if isSignedIn()
@@ -317,7 +323,7 @@ service firebase.storage {
         && (request.resource == null || (
           request.resource.size <= 3 * 1024 * 1024
           && request.resource.contentType != null
-          && request.resource.contentType.matches('image/.*')));
+          && request.resource.contentType.matches('image/png|image/jpeg|image/webp|image/gif|image/svg[+]xml')));
     }
 
     // No implicit authenticated-user access. Additional product workflows

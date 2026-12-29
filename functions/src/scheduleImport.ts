@@ -26,7 +26,7 @@
 // (faculty/room) and duplicates remain blocked because they are not schedulable.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as admin from 'firebase-admin'
+import { getFirestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import {
   HARD_CLASH_KINDS,
@@ -567,7 +567,7 @@ export function validateScheduleImportPayload(
   }
 }
 
-function toExistingSchedule(snap: admin.firestore.QueryDocumentSnapshot): ImportExistingSchedule {
+function toExistingSchedule(snap: QueryDocumentSnapshot): ImportExistingSchedule {
   const d = snap.data() as Record<string, unknown>
   return {
     id: snap.id,
@@ -587,7 +587,7 @@ function toExistingSchedule(snap: admin.firestore.QueryDocumentSnapshot): Import
   }
 }
 
-function toMappingRef(snap: admin.firestore.QueryDocumentSnapshot): ImportMappingRef {
+function toMappingRef(snap: QueryDocumentSnapshot): ImportMappingRef {
   const d = snap.data() as Record<string, unknown>
   return {
     curriculumId: String(d.curriculumId ?? ''),
@@ -622,7 +622,7 @@ export const bulkImportWeeklySchedules = onCall(
       throw new HttpsError('permission-denied', 'Only Operations can submit timetable drafts for HOD approval')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const [schedulesSnap, facultySnap, mappingsSnap] = await Promise.all([
       db
         .collection('weeklySchedules')

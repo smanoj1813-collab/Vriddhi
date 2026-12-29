@@ -13,13 +13,13 @@
 // MAIL_FROM + provider keys are set (see mailCore.parseMailConfig),
 // messages are recorded and skipped — nothing else breaks.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { buildMailMessage, isValidEmail, parseMailConfig, MAIL_KINDS, type MailConfig, type MailKind, type MailMessage } from './mailCore'
 
-const getDb = () => admin.firestore()
+const getDb = () => getFirestore()
 const QUEUE_ROLES = ['superadmin', 'principal', 'admin', 'hod', 'accounts', 'operations', 'employee', 'faculty', 'mentor']
 const MAX_RECIPIENTS_PER_CALL = 500
 
@@ -50,7 +50,7 @@ export async function enqueueMail(input: EnqueueMailInput): Promise<string | nul
     ...(input.source ? { source: input.source } : {}),
     status: 'queued',
     attempts: 0,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   })
   return ref.id
 }
@@ -92,7 +92,7 @@ export const onMailQueued = onDocumentCreated(
     if (data.status !== 'queued') return
     const cfg = mailConfig()
     if (!cfg) {
-      await snap.ref.update({ status: 'skipped_unconfigured', attemptedAt: admin.firestore.FieldValue.serverTimestamp() })
+      await snap.ref.update({ status: 'skipped_unconfigured', attemptedAt: FieldValue.serverTimestamp() })
       logger.info('[Mail] skipped (no provider configured)', { collegeId: event.params.collegeId, kind: data.kind })
       return
     }
@@ -102,16 +102,16 @@ export const onMailQueued = onDocumentCreated(
       const messageId = await deliverMail(cfg, { to: String(data.to), subject: String(data.subject), text: String(data.text), html: String(data.html) }, collegeName)
       await snap.ref.update({
         status: 'sent', provider: cfg.provider, providerMessageId: messageId,
-        attempts: admin.firestore.FieldValue.increment(1),
-        attemptedAt: admin.firestore.FieldValue.serverTimestamp(),
-        sentAt: admin.firestore.FieldValue.serverTimestamp(),
+        attempts: FieldValue.increment(1),
+        attemptedAt: FieldValue.serverTimestamp(),
+        sentAt: FieldValue.serverTimestamp(),
       })
     } catch (error) {
       logger.error('[Mail] delivery failed', { collegeId: event.params.collegeId, error: String(error).slice(0, 300) })
       await snap.ref.update({
         status: 'failed', provider: cfg.provider, error: String(error).slice(0, 500),
-        attempts: admin.firestore.FieldValue.increment(1),
-        attemptedAt: admin.firestore.FieldValue.serverTimestamp(),
+        attempts: FieldValue.increment(1),
+        attemptedAt: FieldValue.serverTimestamp(),
       }).catch(() => {})
     }
   }

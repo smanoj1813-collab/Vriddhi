@@ -12,7 +12,11 @@
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { resolveIdentityTarget, type IdentityLookupFacts } from '../src/selfIdentity.ts'
+import {
+  profileLookupAnchors,
+  resolveIdentityTarget,
+  type IdentityLookupFacts,
+} from '../src/selfIdentity.ts'
 
 const COLLEGE_A = 'college-a'
 
@@ -297,5 +301,32 @@ describe('resolveIdentityTarget — college office roster', () => {
     } as IdentityLookupFacts)
     assert.equal(target.role, 'accounts')
     assert.equal(target.collegeId, COLLEGE_A)
+  })
+})
+
+describe('profileLookupAnchors — email anchor gate', () => {
+  it('always offers the uid anchors', () => {
+    assert.deepEqual(profileLookupAnchors('uid-1', null, false), [
+      { field: 'uid', value: 'uid-1' },
+      { field: 'userId', value: 'uid-1' },
+    ])
+  })
+
+  it('offers the email anchor only for a verified Auth email', () => {
+    // An unverified email can be registered by anyone who types it first, so
+    // it must never tie a stranger's account to a staff profile.
+    assert.deepEqual(profileLookupAnchors('uid-1', 'staff@college.edu', false), [
+      { field: 'uid', value: 'uid-1' },
+      { field: 'userId', value: 'uid-1' },
+    ])
+    assert.deepEqual(profileLookupAnchors('uid-1', 'staff@college.edu', true), [
+      { field: 'uid', value: 'uid-1' },
+      { field: 'userId', value: 'uid-1' },
+      { field: 'email', value: 'staff@college.edu' },
+    ])
+  })
+
+  it('never offers an email anchor without an email', () => {
+    assert.equal(profileLookupAnchors('uid-1', null, true).length, 2)
   })
 })

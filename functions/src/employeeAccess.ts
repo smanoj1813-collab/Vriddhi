@@ -7,7 +7,8 @@
 // claim (and revokes refresh tokens) instead of widening the claim to a list.
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import { describeCollegeResolutionFailure, resolveCollegeReference } from './collegeResolve'
 import {
   EMPLOYEE_ROLE,
@@ -22,7 +23,7 @@ import {
   type PlatformEmployeeRecord,
 } from './employeeAccessCore'
 
-const db = admin.firestore()
+const db = getFirestore()
 const REGION = { region: 'asia-south1', memory: '512MiB', timeoutSeconds: 60 } as const
 
 /**
@@ -92,9 +93,9 @@ export const assignEmployeeColleges = onCall(REGION, async (request) => {
     throw new HttpsError('invalid-argument', 'Either uid or email is required')
   }
 
-  let authUser: admin.auth.UserRecord
+  let authUser: UserRecord
   try {
-    authUser = uidInput ? await admin.auth().getUser(uidInput) : await admin.auth().getUserByEmail(email)
+    authUser = uidInput ? await getAuth().getUser(uidInput) : await getAuth().getUserByEmail(email)
   } catch {
     throw new HttpsError(
       'not-found',
@@ -115,7 +116,7 @@ export const assignEmployeeColleges = onCall(REGION, async (request) => {
   const existing = await loadEmployee(authUser.uid)
   const assignedCollegeIds = colleges.map((college) => college.id)
   const activeCollegeId = nextActiveCollegeId(assignedCollegeIds, existing?.activeCollegeId)
-  const now = admin.firestore.FieldValue.serverTimestamp()
+  const now = FieldValue.serverTimestamp()
   const record: Omit<PlatformEmployeeRecord, 'uid'> = {
     email: authUser.email || email,
     name: name || existing?.name || authUser.displayName || (authUser.email || '').split('@')[0],
@@ -131,10 +132,10 @@ export const assignEmployeeColleges = onCall(REGION, async (request) => {
   }
 
   const claims = employeeClaims(record, authUser.customClaims || {})
-  await admin.auth().setCustomUserClaims(authUser.uid, claims)
+  await getAuth().setCustomUserClaims(authUser.uid, claims)
   // The token in the employee's browser carries the old assignment until it is
   // refreshed; revoking forces a mint that carries the new one.
-  await admin.auth().revokeRefreshTokens(authUser.uid)
+  await getAuth().revokeRefreshTokens(authUser.uid)
 
   await db.collection(PLATFORM_EMPLOYEES_COLLECTION).doc(authUser.uid).set(record, { merge: true })
   // The self-heal (syncMyIdentity) rebuilds claims from users/{uid}, so the
@@ -201,9 +202,9 @@ export const setEmployeeActiveCollege = onCall(REGION, async (request) => {
     throw new HttpsError('permission-denied', 'That college is not assigned to this employee.')
   }
 
-  const authRecord = await admin.auth().getUser(uid)
+  const authRecord = await getAuth().getUser(uid)
   const existingClaims = authRecord.customClaims || {}
-  await admin.auth().setCustomUserClaims(uid, {
+  await getAuth().setCustomUserClaims(uid, {
     ...existingClaims,
     role: EMPLOYEE_ROLE,
     collegeId,
@@ -214,7 +215,7 @@ export const setEmployeeActiveCollege = onCall(REGION, async (request) => {
   // immediately force-refreshes (getIdToken(true)) — which re-mints the token
   // with the new collegeId claim. Revoking instead would invalidate the very
   // refresh token that refresh needs and sign them out mid-switch.
-  const now = admin.firestore.FieldValue.serverTimestamp()
+  const now = FieldValue.serverTimestamp()
   await db.doc(`users/${uid}`).set({ collegeId, employeeStatus: 'active', updatedAt: now }, { merge: true })
   if (employee) {
     await db.collection(PLATFORM_EMPLOYEES_COLLECTION).doc(uid).set(
@@ -244,7 +245,7 @@ export const setEmployeeActiveCollege = onCall(REGION, async (request) => {
         ...(existingFaculty.department ? { department: existingFaculty.department } : {}),
         isPlatformEmployee: true,
         status: 'active',
-        delegationExpiresAt: admin.firestore.Timestamp.fromMillis(Date.now() + DELEGATION_DAYS * 24 * 60 * 60 * 1000),
+        delegationExpiresAt: Timestamp.fromMillis(Date.now() + DELEGATION_DAYS * 24 * 60 * 60 * 1000),
         delegatedBy: employee?.createdBy || request.auth.uid,
         confirmedBy: uid,
         updatedAt: now,
@@ -313,10 +314,10 @@ export const suspendPlatformEmployee = onCall(REGION, async (request) => {
 
   const suspend = (request.data || {}).suspend !== false
   const record = { ...employee, status: suspend ? ('suspended' as const) : ('active' as const) }
-  const authUser = await admin.auth().getUser(uid)
-  await admin.auth().setCustomUserClaims(uid, employeeClaims(record, authUser.customClaims || {}))
-  await admin.auth().revokeRefreshTokens(uid)
-  const now = admin.firestore.FieldValue.serverTimestamp()
+  const authUser = await getAuth().getUser(uid)
+  await getAuth().setCustomUserClaims(uid, employeeClaims(record, authUser.customClaims || {}))
+  await getAuth().revokeRefreshTokens(uid)
+  const now = FieldValue.serverTimestamp()
   await db.collection(PLATFORM_EMPLOYEES_COLLECTION).doc(uid).set(
     { status: record.status, updatedAt: now, updatedBy: request.auth.uid },
     { merge: true },

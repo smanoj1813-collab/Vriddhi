@@ -20,7 +20,8 @@
 // "students were created in Firestore but not in Authentication" symptom.
 
 import { HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as crypto from 'crypto'
 
 /**
@@ -192,49 +193,117 @@ export function normalizeRole(value: unknown, fallback = ''): string {
   return canonical[raw] ?? (PROVISIONABLE_ROLES.includes(raw) ? raw : fallback)
 }
 
+export interface CallerIdentityFacts {
+  /** Role carried by the caller's ID token, or null when the token has none. */
+  claimRole: string | null
+  /** College carried by the caller's ID token, or null when absent. */
+  claimCollegeId: string | null
+  /** Data of `users/{uid}`, or null when the document does not exist. */
+  usersDoc: Record<string, unknown> | null
+  /** Whether a `superadmins/{uid}` marker document exists. */
+  hasSuperadminMarker: boolean
+}
+
+export interface CallerIdentity {
+  role: string
+  collegeId?: string
+  name?: string
+}
+
+/**
+ * Pure decision behind `verifyCaller`.
+ *
+ * Claim-first, because the Firestore rules enforce the ID-token claims: a
+ * caller check that reads the `users/{uid}` document role instead can
+ * disagree with the rules in BOTH directions — authorising a callable for a
+ * token the rules treat as a plain student, or refusing one the rules would
+ * allow. The document role survives only as the fallback for accounts whose
+ * tokens predate the claims work (no role claim at all); `superadmins/{uid}`
+ * membership remains the last resort. Returns null when nothing resolves.
+ *
+ * Pure so the precedence table is unit-testable (test/accountManagement.test.ts).
+ */
+export function resolveCallerIdentity(facts: CallerIdentityFacts): CallerIdentity | null {
+  const docRole = facts.usersDoc
+    ? normalizeRole(facts.usersDoc.role, String(facts.usersDoc.role || '').toLowerCase())
+    : ''
+  const role = facts.claimRole || docRole
+  if (role) {
+    // Trimmed: this value is compared against profile collegeId fields by
+    // the provisioning/identity callables, and legacy imports have stored
+    // those with invisible trailing characters.
+    const docCollege =
+      facts.usersDoc && typeof facts.usersDoc.collegeId === 'string'
+        ? facts.usersDoc.collegeId.trim()
+        : ''
+    const collegeId = facts.claimCollegeId || docCollege
+    return {
+      role,
+      collegeId: collegeId || undefined,
+      name:
+        facts.usersDoc && typeof facts.usersDoc.name === 'string' && facts.usersDoc.name
+          ? facts.usersDoc.name
+          : undefined,
+    }
+  }
+  if (facts.hasSuperadminMarker) {
+    return { role: 'superadmin', collegeId: undefined }
+  }
+  return null
+}
+
 /**
  * Resolve the caller's authoritative identity.
  *
- * The role comes from the ID-token custom claim when present. Accounts that
- * predate the claims work are recognised through `superadmins/{uid}` only —
- * never through an arbitrary profile document, because those documents are
- * client-writable and would let a caller mint privileges for themselves.
+ * The ID-token custom claims win when present; the `users/{uid}` document
+ * is the legacy fallback for token-less (pre-claims) accounts, and
+ * `superadmins/{uid}` membership the final one — never an arbitrary profile
+ * document, because those are client-writable and would let a caller mint
+ * privileges for themselves. See `resolveCallerIdentity` for the table.
  */
 export async function verifyCaller(
-  request: { auth?: { uid: string } },
+  request: { auth?: { uid: string; token?: Record<string, unknown> } },
   allowedRoles: string[] = STAFF_CREATOR_ROLES
 ): Promise<{ uid: string; role: string; collegeId?: string; name?: string }> {
   if (!request.auth?.uid) {
     throw new HttpsError('unauthenticated', 'User must be authenticated')
   }
-  const db = admin.firestore()
-  const userDoc = await db.doc(`users/${request.auth.uid}`).get()
-  const userData = userDoc.data() as Record<string, unknown> | undefined
-  if (!userData) {
-    const superadminDoc = await db.doc(`superadmins/${request.auth.uid}`).get()
-    if (!superadminDoc.exists) {
-      throw new HttpsError(
-        'permission-denied',
-        'Caller identity could not be resolved. Ask a superadmin to run Access Control → Identity audit for this account.'
-      )
-    }
-    return { uid: request.auth.uid, role: 'superadmin', collegeId: undefined }
+  const db = getFirestore()
+  const uid = request.auth.uid
+  const token = request.auth.token || {}
+  const claimRole = normalizeRole(token.role) || null
+  const claimCollegeId =
+    typeof token.collegeId === 'string' && token.collegeId.trim() ? token.collegeId.trim() : null
+
+  const userDoc = await db.doc(`users/${uid}`).get()
+  const usersDoc = (userDoc.data() as Record<string, unknown> | undefined) ?? null
+
+  // The marker read only happens when neither the token nor the users
+  // document can resolve the caller — the common case costs one read.
+  let hasSuperadminMarker = false
+  if (!usersDoc && !claimRole) {
+    hasSuperadminMarker = (await db.doc(`superadmins/${uid}`).get()).exists
   }
 
-  const role = normalizeRole(userData.role, String(userData.role || '').toLowerCase())
-  if (!allowedRoles.includes(role)) {
-    throw new HttpsError('permission-denied', `Role "${role || 'unknown'}" cannot perform this operation`)
+  const identity = resolveCallerIdentity({
+    claimRole,
+    claimCollegeId,
+    usersDoc,
+    hasSuperadminMarker,
+  })
+  if (!identity) {
+    throw new HttpsError(
+      'permission-denied',
+      'Caller identity could not be resolved. Ask a superadmin to run Access Control → Identity audit for this account.'
+    )
   }
-  // Trimmed: this value is compared against profile collegeId fields by the
-  // provisioning/identity callables, and legacy imports have stored those
-  // with invisible trailing characters.
-  const callerCollege = typeof userData.collegeId === 'string' ? userData.collegeId.trim() : ''
-  return {
-    uid: request.auth.uid,
-    role,
-    collegeId: callerCollege || undefined,
-    name: (userData.name as string | undefined) || undefined,
+  if (!allowedRoles.includes(identity.role)) {
+    throw new HttpsError(
+      'permission-denied',
+      `Role "${identity.role || 'unknown'}" cannot perform this operation`
+    )
   }
+  return { uid, ...identity }
 }
 
 export interface AuthVerification {
@@ -260,8 +329,8 @@ export async function verifyAuthAccount(opts: {
   expectedRole?: string
   expectedCollegeId?: string | null
 }): Promise<AuthVerification> {
-  const auth = admin.auth()
-  let record: admin.auth.UserRecord | null = null
+  const auth = getAuth()
+  let record: UserRecord | null = null
   try {
     record = opts.uid ? await auth.getUser(opts.uid) : await auth.getUserByEmail(opts.email)
   } catch (err: any) {
@@ -312,9 +381,9 @@ export async function verifyAuthAccount(opts: {
 /** Look up an Auth user by email, returning null instead of throwing. */
 export async function findAuthUserByEmail(
   email: string
-): Promise<admin.auth.UserRecord | null> {
+): Promise<UserRecord | null> {
   try {
-    return await admin.auth().getUserByEmail(email)
+    return await getAuth().getUserByEmail(email)
   } catch (err: any) {
     if (err?.code === 'auth/user-not-found') return null
     throw err
@@ -605,11 +674,11 @@ export async function withAuthQuotaRetry<T>(
 
 export function secretFieldDeletes(
   data: Record<string, unknown> | undefined
-): Record<string, admin.firestore.FieldValue> {
-  const deletes: Record<string, admin.firestore.FieldValue> = {}
+): Record<string, FieldValue> {
+  const deletes: Record<string, FieldValue> = {}
   if (!data) return deletes
   for (const field of SECRET_PROFILE_FIELDS) {
-    if (field in data) deletes[field] = admin.firestore.FieldValue.delete()
+    if (field in data) deletes[field] = FieldValue.delete()
   }
   return deletes
 }

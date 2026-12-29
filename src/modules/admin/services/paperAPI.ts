@@ -73,11 +73,13 @@ export const getPapers = async (collegeId: string): Promise<Paper[]> => {
   snapshot.forEach((doc) => {
     papers.push({ id: doc.id, ...doc.data() } as Paper);
   });
-  return papers.sort((a: any, b: any) => {
-    const aTime = a.createdAt?.toDate?.()?.getTime() || new Date(a.createdAt).getTime() || 0;
-    const bTime = b.createdAt?.toDate?.()?.getTime() || new Date(b.createdAt).getTime() || 0;
-    return bTime - aTime;
-  });
+  const createdAtMs = (value: Paper['createdAt']): number => {
+    const fromTimestamp = (value as unknown as { toDate?: () => Date })?.toDate?.().getTime();
+    if (fromTimestamp) return fromTimestamp;
+    const parsed = new Date(value).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
+  };
+  return papers.sort((a, b) => createdAtMs(b.createdAt) - createdAtMs(a.createdAt));
 };
 
 export const duplicatePaper = async (paperId: string, collegeId: string): Promise<Paper> => {

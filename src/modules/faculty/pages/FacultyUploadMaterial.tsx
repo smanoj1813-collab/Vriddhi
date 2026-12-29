@@ -522,7 +522,7 @@ export default function FacultyUploadMaterial() {
                     accept={
                       uploadType === 'pdf' ? '.pdf' :
                       uploadType === 'video' ? 'video/*' :
-                      uploadType === 'image' ? 'image/*' :
+                      uploadType === 'image' ? 'image/png,image/jpeg,image/webp,image/gif' :
                       uploadType === 'document' ? '.doc,.docx' :
                       '.ppt,.pptx'
                     }

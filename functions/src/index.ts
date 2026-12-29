@@ -5,14 +5,15 @@ import { onRequest } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 
 // ─── Load .env BEFORE anything else ───
 import * as dotenv from 'dotenv'
 dotenv.config()
 
 // ─── Initialize Firebase Admin ───
-import * as admin from 'firebase-admin'
-admin.initializeApp()
+import { initializeApp } from 'firebase-admin/app'
+initializeApp()
 
 // ─── Import routes ───
 import { router as aiQuestionsRouter } from './routes/ai-questions'
@@ -23,6 +24,7 @@ import { router as papersRouter } from './routes/papers'
 import { router as configRouter } from './routes/config'
 import { router as resumeRouter } from './routes/resume'
 import { generalLimiter } from './middleware/rateLimit'
+import { corsPolicyOptions } from './corsPolicy'
 import { router as admissionIntakeRouter } from './routes/admissionIntake'
 import { router as questionImportRouter } from './routes/questionImport'
 
@@ -167,17 +169,28 @@ import {
 
 const app = express()
 
-// API is protected by Firebase auth tokens, so reflect the caller's origin
-// rather than hard-coding a host list. This keeps the Firebase Hosting app,
-// local development and preview environments all working.
-app.use(cors({
-  origin: true,
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-College-Id'],
+// Security headers for the JSON API surface (nosniff, frame/referrer policy,
+// no DNS prefetch). CSP is left to Firebase Hosting's headers for the web
+// app — every response here is JSON, and the PDF function sets its own —
+// and CORP is disabled so ordinary CORS-mode fetch clients are unaffected.
+app.use(helmet({
+  // These apps serve JSON/binary only — no documents — so a deny-all CSP is
+  // both safe and explicit (previously CSP was disabled outright).
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
 }))
 
-app.options('*', cors())
+// CORS: allowlist policy shared with the PDF app (see corsPolicy.ts).
+// Reflecting any origin with credentials would let every website read API
+// responses with a leaked token; the web app only runs on its Hosting
+// origins, so only those (plus local dev outside deployed runtimes) pass.
+app.use(cors(corsPolicyOptions))
+
+app.options('*', cors(corsPolicyOptions))
 app.use(express.json({ limit: '10mb' }))
 app.use(generalLimiter)
 

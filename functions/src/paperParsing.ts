@@ -33,7 +33,8 @@
 //     never read here.
 //   • Parsing is not seeded into the bank; the bank is written on Confirm.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { extractRawText } from 'mammoth'
@@ -289,7 +290,7 @@ const PAPER_STRUCTURE_SCHEMA: ResponseSchema = {
   required: ['meta', 'sections'],
 }
 
-export function buildParsePrompt(extractedText: string, paper: admin.firestore.DocumentData): string {
+export function buildParsePrompt(extractedText: string, paper: DocumentData): string {
   const context = [
     `Subject (from the paper record): ${paper.subject || 'not set'}`,
     `Exam type (from the paper record): ${paper.examType || 'not set'}`,
@@ -949,7 +950,7 @@ export const parsePaperFile = onCall(
       throw new HttpsError('invalid-argument', 'Paper and college identifiers are required')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const snapshot = await ref.get()
     const paper = snapshot.data()
@@ -966,7 +967,7 @@ export const parsePaperFile = onCall(
     if (!path) {
       throw new HttpsError('failed-precondition', 'Attach a paper file first, save the paper, then parse it')
     }
-    const bucket = admin.storage().bucket()
+    const bucket = getStorage().bucket()
     const file = bucket.file(path)
     let metadata: Record<string, unknown>
     try {
@@ -1028,7 +1029,7 @@ export const parsePaperFile = onCall(
         config: { fileKind: extracted.kind, textLength: text.length, coverage: Math.round(deterministic.coverage * 100) / 100 },
         generationTime: 0,
         savedIds: [],
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       })
       logger.info('[PaperParsing] Paper parsed deterministically (no AI, no writes)', {
         paperId,
@@ -1119,7 +1120,7 @@ export const parsePaperFile = onCall(
       config: { fileKind: extracted.kind, textLength: text.length, deterministicCoverage: Math.round(deterministic.coverage * 100) / 100 },
       generationTime: Date.now() - startedAt,
       savedIds: [],
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     })
 
     logger.info('[PaperParsing] Paper parsed (no writes)', {
@@ -1302,7 +1303,7 @@ export const confirmPaperStructure = onCall(
       throw new HttpsError('invalid-argument', 'Paper and college identifiers are required')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const before = await ref.get()
     const paper = before.data()
@@ -1367,7 +1368,7 @@ export const confirmPaperStructure = onCall(
       question: ConfirmSectionQuestion,
       section: ConfirmSection,
       order: number
-    ): admin.firestore.DocumentData => ({
+    ): DocumentData => ({
       text: question.text,
       questionText: question.text,
       type: question.type,
@@ -1398,21 +1399,21 @@ export const confirmPaperStructure = onCall(
       createdBy: uid,
       createdByName: staff.name,
       collegeId,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
 
     interface BankWriter {
-      create: (target: FirebaseFirestore.DocumentReference, data: admin.firestore.DocumentData) => void
-      update: (target: FirebaseFirestore.DocumentReference, data: admin.firestore.DocumentData) => void
+      create: (target: FirebaseFirestore.DocumentReference, data: DocumentData) => void
+      update: (target: FirebaseFirestore.DocumentReference, data: DocumentData) => void
       delete: (target: FirebaseFirestore.DocumentReference) => void
     }
     const writeBankDocs = (writer: BankWriter) => {
       owned.forEach((id) => writer.delete(db.collection('questions').doc(id)))
       shared.forEach((id) => {
         writer.update(db.collection('questions').doc(id), {
-          linkedPaperIds: admin.firestore.FieldValue.arrayRemove(paperId),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          linkedPaperIds: FieldValue.arrayRemove(paperId),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       })
       let order = 0
@@ -1427,7 +1428,7 @@ export const confirmPaperStructure = onCall(
     const auditRef = db.collection('paperReviewAudit').doc()
     const verificationStatus = String(paper.verificationStatus || paper.status || 'draft')
     const readiness = paperReadiness({ filePath: paper.filePath, sections, questionIds: newIds })
-    const paperUpdate: admin.firestore.DocumentData = {
+    const paperUpdate: DocumentData = {
       // The original file (print artefact) is untouched on purpose.
       sections,
       questionIds: newIds,
@@ -1438,7 +1439,7 @@ export const confirmPaperStructure = onCall(
       onlineReady: readiness.onlineReady,
       bankReady: readiness.bankReady,
       updatedBy: uid,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }
     const auditData = {
       paperId,
@@ -1447,7 +1448,7 @@ export const confirmPaperStructure = onCall(
       fromStatus: verificationStatus,
       toStatus: verificationStatus,
       performedBy: uid,
-      performedAt: admin.firestore.FieldValue.serverTimestamp(),
+      performedAt: FieldValue.serverTimestamp(),
     }
 
     if (atomic) {
@@ -1471,8 +1472,8 @@ export const confirmPaperStructure = onCall(
       shared.forEach((id) => {
         ops.push((batch) => {
           batch.update(db.collection('questions').doc(id), {
-            linkedPaperIds: admin.firestore.FieldValue.arrayRemove(paperId),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            linkedPaperIds: FieldValue.arrayRemove(paperId),
+            updatedAt: FieldValue.serverTimestamp(),
           })
         })
       })

@@ -1,6 +1,6 @@
 // Superadmin college creation/editing + reviewed scheme assignment are ONE
 // transaction. A failed academic configuration must never leave a half-onboarded college.
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { assertAcademicDocumentBudget } from './utils/firestoreBudget'
 import { collegeSchemeFields } from './academic/collegeSchemes'
@@ -45,12 +45,12 @@ export function validateCollegeDetails(value: unknown): Record<string, unknown> 
 export const saveCollegeWithSchemes = onCall({ region: 'asia-south1' }, async request => {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Authentication is required')
   const uid = request.auth.uid
-  const user = await admin.firestore().collection('users').doc(uid).get()
+  const user = await getFirestore().collection('users').doc(uid).get()
   if (!user.exists || String(request.auth.token.role || user.data()?.role || '').toLowerCase() !== 'superadmin') throw new HttpsError('permission-denied', 'Only a platform superadmin may onboard or edit colleges')
   const raw = (request.data || {}) as Record<string, unknown>
   const details = validateCollegeDetails(raw.details)
   const selection = raw.selection === undefined ? undefined : validateCollegeSchemeSelection(raw.selection)
-  const db = admin.firestore()
+  const db = getFirestore()
   const id = raw.collegeId === undefined ? '' : raw.collegeId
   if (typeof id !== 'string' || id.includes('/')) throw new HttpsError('invalid-argument', 'Invalid college identifier')
   const ref = id ? db.collection('colleges').doc(id) : db.collection('colleges').doc()
@@ -71,7 +71,7 @@ export const saveCollegeWithSchemes = onCall({ region: 'asia-south1' }, async re
     }
     if (selection && id) assertSchemeConfigurationRevision(raw.expectedConfigurationRevision, existing.data()!)
     const configuration = selection ? await pinCollegeSchemeSelection(ref.id, selection, transaction, existing.data()) : undefined
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     const data = { ...details, updatedAt: now,
       ...(configuration ? { ...collegeSchemeFields(configuration), schemePackAssignedAt: now, schemePackAssignedBy: uid } : {}) }
     const created = { plan: 'standard', billingCycle: 'monthly', status: 'active', ...data, createdAt: now, createdBy: uid, studentCount: 0, facultyCount: 0, adminCount: 0 }

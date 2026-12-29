@@ -1,5 +1,6 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, WriteBatch } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   IDENTITY_API_VERSION,
@@ -10,7 +11,7 @@ import {
 } from './identityShared'
 import { describeCollegeResolutionFailure, resolveCollegeReference } from './collegeResolve'
 
-const db = admin.firestore()
+const db = getFirestore()
 const ALLOWED_ROLES = ['superadmin', 'admin', 'principal', 'hod', 'mentor', 'faculty', 'student', 'parent', 'accounts', 'operations', 'employee'] as const
 type Role = typeof ALLOWED_ROLES[number]
 
@@ -93,18 +94,18 @@ export const grantUserRole = onCall(
       }
     }
 
-    let authUser: admin.auth.UserRecord
+    let authUser: UserRecord
     let created = false
     let generatedPassword: string | undefined
     try {
-      authUser = await admin.auth().getUserByEmail(email)
+      authUser = await getAuth().getUserByEmail(email)
     } catch (error: any) {
       if (error?.code !== 'auth/user-not-found') throw error
       if (!providedPassword && !name) {
         throw new HttpsError('not-found', 'No Auth user found. Supply a name and password to create one.')
       }
       generatedPassword = providedPassword || password()
-      authUser = await admin.auth().createUser({ email, password: generatedPassword, displayName: name || email.split('@')[0] })
+      authUser = await getAuth().createUser({ email, password: generatedPassword, displayName: name || email.split('@')[0] })
       created = true
     }
 
@@ -141,7 +142,7 @@ export const grantUserRole = onCall(
       )
     }
 
-    await admin.auth().setCustomUserClaims(authUser.uid, {
+    await getAuth().setCustomUserClaims(authUser.uid, {
       ...existingClaims, role, collegeId, mustChangePassword: created || existingClaims.mustChangePassword === true,
       // Department tag for admin/hod scoping (preserved from the previous
       // claims when the caller omits it, e.g. role toggles).
@@ -153,11 +154,11 @@ export const grantUserRole = onCall(
     // token expired (up to an hour). Revoking refresh tokens forces the next
     // request to mint a token that carries the claims just written.
     if (roleChanged) {
-      await admin.auth().revokeRefreshTokens(authUser.uid)
+      await getAuth().revokeRefreshTokens(authUser.uid)
     }
 
-    const now = admin.firestore.FieldValue.serverTimestamp()
-    const batch: admin.firestore.WriteBatch = db.batch()
+    const now = FieldValue.serverTimestamp()
+    const batch: WriteBatch = db.batch()
     batch.set(db.doc(`users/${authUser.uid}`), {
       uid: authUser.uid, email, name: resolvedName, role, collegeId,
       ...(department ? { department } : {}),
@@ -251,8 +252,8 @@ export const diagnoseIdentity = onCall(
     if (!(await callerIsSuperadmin(request.auth.uid))) throw new HttpsError('permission-denied', 'Only a superadmin can audit identities')
     const email = clean(request.data?.email, 254).toLowerCase()
     if (!email) throw new HttpsError('invalid-argument', 'email is required')
-    let authUser: admin.auth.UserRecord | null = null
-    try { authUser = await admin.auth().getUserByEmail(email) } catch (e: any) { if (e?.code !== 'auth/user-not-found') throw e }
+    let authUser: UserRecord | null = null
+    try { authUser = await getAuth().getUserByEmail(email) } catch (e: any) { if (e?.code !== 'auth/user-not-found') throw e }
     const uid = authUser?.uid
     const result: Record<string, unknown> = {
       apiVersion: IDENTITY_API_VERSION,

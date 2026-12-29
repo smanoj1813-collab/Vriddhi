@@ -26,8 +26,8 @@
 // with the token counts, exactly like paperParsing does.
 
 import express, { Response } from 'express'
-import * as admin from 'firebase-admin'
 import { FieldValue } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { logger } from 'firebase-functions'
 import { db } from '../config/firebase'
 import { geminiClient } from '../config/aiProviders'
@@ -91,7 +91,7 @@ function jobRef(jobId: string) {
 }
 
 function bucket() {
-  return admin.storage().bucket()
+  return getStorage().bucket()
 }
 
 /** Storage object path for one unpacked document, inside the job's own folder. */
@@ -405,7 +405,10 @@ async function unpackNextBatch(
         )
       }
       if (Date.now() > deadline) throw new Error('Timed out while unpacking — press Continue to resume from here.')
-      const data = readZipEntry(archive, entry)
+      // Bind the inflater to the same ceiling as the declared-size check
+      // above: a header can declare a small file whose deflate stream
+      // actually expands far past the limit (zip bomb).
+      const data = readZipEntry(archive, entry, { maxOutputLength: IMPORT_MAX_FILE_BYTES })
       const storagePath = documentStoragePath(job, index, entry.name)
       await bucket().file(storagePath).save(data, {
         contentType: guessContentType(entry.name),

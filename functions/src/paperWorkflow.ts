@@ -1,4 +1,5 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { COLLECTION_ROLE, normalizeRole, pickCollegeId } from './identityShared'
@@ -47,7 +48,7 @@ async function resolveLegacyPaperStaff(
   uid: string,
   email: string | null,
 ): Promise<{ role: string; collegeId: string; name: string } | null> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const anchors: Array<{ field: string; value: string }> = [
     { field: 'uid', value: uid },
     { field: 'userId', value: uid },
@@ -89,7 +90,7 @@ async function resolveLegacyPaperStaff(
 }
 
 export async function resolvePaperStaff(uid: string, token: Record<string, unknown>): Promise<PaperStaff> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   let role = normalizeRole(token.role, '') || normalizeRole(user?.role, '') || String(token.role || user?.role || '')
   let collegeId = String(token.collegeId || '') || pickCollegeId(user || null) || ''
@@ -288,7 +289,7 @@ async function validatedStorageFile(
   if (!path.startsWith(prefix) || path.length <= prefix.length) {
     throw new HttpsError('invalid-argument', 'Paper file path is invalid')
   }
-  const bucket = admin.storage().bucket()
+  const bucket = getStorage().bucket()
   const file = bucket.file(path)
   let metadata
   try {
@@ -436,7 +437,7 @@ export const savePaper = onCall(
     const paper = validatePaperInput(request.data?.paper)
     const canReview = REVIEW_ROLES.includes(staff.role)
     const state = derivePaperState(action, paper, canReview)
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const before = await ref.get()
     const existing = before.data()
@@ -482,7 +483,7 @@ export const savePaper = onCall(
       if (current.exists !== before.exists || (current.exists && current.updateTime?.isEqual(before.updateTime!) !== true)) {
         throw new HttpsError('aborted', 'Paper changed while it was being saved; reload and try again')
       }
-      const createdAt = existing?.createdAt || admin.firestore.FieldValue.serverTimestamp()
+      const createdAt = existing?.createdAt || FieldValue.serverTimestamp()
       transaction.set(ref, {
         ...paper,
         ...state,
@@ -512,15 +513,15 @@ export const savePaper = onCall(
         createdByName: existing?.createdByName || staff.name,
         createdAt,
         updatedBy: uid,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        ...(action === 'submitted' ? { submittedAt: admin.firestore.FieldValue.serverTimestamp() } : {}),
+        updatedAt: FieldValue.serverTimestamp(),
+        ...(action === 'submitted' ? { submittedAt: FieldValue.serverTimestamp() } : {}),
         ...(action === 'published' ? {
           reviewedBy: uid,
           reviewedByName: staff.name,
-          reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
-          publishedAt: admin.firestore.FieldValue.serverTimestamp(),
+          reviewedAt: FieldValue.serverTimestamp(),
+          publishedAt: FieldValue.serverTimestamp(),
         } : {}),
-        ...(action === 'save' ? { finalisedAt: admin.firestore.FieldValue.serverTimestamp() } : {}),
+        ...(action === 'save' ? { finalisedAt: FieldValue.serverTimestamp() } : {}),
       })
       transaction.create(auditRef, {
         paperId,
@@ -529,7 +530,7 @@ export const savePaper = onCall(
         fromStatus: existing?.verificationStatus || null,
         toStatus: state.verificationStatus,
         performedBy: uid,
-        performedAt: admin.firestore.FieldValue.serverTimestamp(),
+        performedAt: FieldValue.serverTimestamp(),
       })
     })
     return { id: paperId, status: state.status, verificationStatus: state.verificationStatus }
@@ -551,7 +552,7 @@ export const reviewPaper = onCall(
     const topic = boundedString(request.data?.topic, 'topic', 200)
     const questionNumbers = boundedString(request.data?.questionNumbers, 'questionNumbers', 200)
     const remarks = boundedString(request.data?.remarks, 'remarks', 2000, action !== 'approve')
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const auditRef = db.collection('paperReviewAudit').doc()
     await db.runTransaction(async (transaction) => {
@@ -574,11 +575,11 @@ export const reviewPaper = onCall(
         verificationStatus: nextStatus,
         reviewedBy: uid,
         reviewedByName: staff.name,
-        reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
+        reviewedAt: FieldValue.serverTimestamp(),
         approvalRemarks: remarks,
         requestedChanges: approved ? null : { topic, questionNumbers, remarks },
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        ...(approved ? { publishedAt: admin.firestore.FieldValue.serverTimestamp() } : {}),
+        updatedAt: FieldValue.serverTimestamp(),
+        ...(approved ? { publishedAt: FieldValue.serverTimestamp() } : {}),
       })
       transaction.create(auditRef, {
         paperId,
@@ -589,7 +590,7 @@ export const reviewPaper = onCall(
         remarks,
         requestedChanges: approved ? null : { topic, questionNumbers, remarks },
         performedBy: uid,
-        performedAt: admin.firestore.FieldValue.serverTimestamp(),
+        performedAt: FieldValue.serverTimestamp(),
       })
     })
     return { success: true }
@@ -630,7 +631,7 @@ export const submitPaperForReview = onCall(
     if (!paperId || paperId.includes('/') || paperId.length > 200) {
       throw new HttpsError('invalid-argument', 'Paper identifier is required')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const auditRef = db.collection('paperReviewAudit').doc()
     await db.runTransaction(async (transaction) => {
@@ -653,8 +654,8 @@ export const submitPaperForReview = onCall(
       transaction.update(ref, {
         status: 'draft',
         verificationStatus: 'submitted-for-approval',
-        submittedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        submittedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       transaction.create(auditRef, {
         paperId,
@@ -663,7 +664,7 @@ export const submitPaperForReview = onCall(
         fromStatus: currentStatus,
         toStatus: 'submitted-for-approval',
         performedBy: uid,
-        performedAt: admin.firestore.FieldValue.serverTimestamp(),
+        performedAt: FieldValue.serverTimestamp(),
       })
     })
     return { success: true }
@@ -707,7 +708,7 @@ export const reopenPaperForEditing = onCall(
     if (!paperId || paperId.includes('/') || paperId.length > 200) {
       throw new HttpsError('invalid-argument', 'Paper identifier is required')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const auditRef = db.collection('paperReviewAudit').doc()
     await db.runTransaction(async (transaction) => {
@@ -729,7 +730,7 @@ export const reopenPaperForEditing = onCall(
         verificationStatus: 'draft',
         publishedAt: null,
         submittedAt: null,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
       transaction.create(auditRef, {
         paperId,
@@ -738,7 +739,7 @@ export const reopenPaperForEditing = onCall(
         fromStatus: currentStatus,
         toStatus: 'draft',
         performedBy: uid,
-        performedAt: admin.firestore.FieldValue.serverTimestamp(),
+        performedAt: FieldValue.serverTimestamp(),
       })
     })
     return { success: true }
@@ -814,7 +815,7 @@ export const deletePaper = onCall(
       throw new HttpsError('invalid-argument', 'Paper and college identifiers are required')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const ref = db.collection('papers').doc(paperId)
     const before = await ref.get()
     const paper = before.data()
@@ -878,14 +879,14 @@ export const deletePaper = onCall(
       removedQuestions: owned.length,
       unlinkedQuestions: shared.length,
       performedBy: uid,
-      performedAt: admin.firestore.FieldValue.serverTimestamp(),
+      performedAt: FieldValue.serverTimestamp(),
     }
 
-    const unlinkShared = (writer: { update: (target: FirebaseFirestore.DocumentReference, data: admin.firestore.DocumentData) => void }) => {
+    const unlinkShared = (writer: { update: (target: FirebaseFirestore.DocumentReference, data: DocumentData) => void }) => {
       shared.forEach((id) => {
         writer.update(db.collection('questions').doc(id), {
-          linkedPaperIds: admin.firestore.FieldValue.arrayRemove(paperId),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          linkedPaperIds: FieldValue.arrayRemove(paperId),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       })
     }
@@ -915,8 +916,8 @@ export const deletePaper = onCall(
         const batch = db.batch()
         shared.slice(i, i + 450).forEach((id) => {
           batch.update(db.collection('questions').doc(id), {
-            linkedPaperIds: admin.firestore.FieldValue.arrayRemove(paperId),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            linkedPaperIds: FieldValue.arrayRemove(paperId),
+            updatedAt: FieldValue.serverTimestamp(),
           })
         })
         await batch.commit()
@@ -943,7 +944,7 @@ export const deletePaper = onCall(
     await Promise.all(
       storedPaths.map(async (path) => {
         try {
-          await admin.storage().bucket().file(path).delete({ ignoreNotFound: true })
+          await getStorage().bucket().file(path).delete({ ignoreNotFound: true })
         } catch (err) {
           logger.warn('[PaperWorkflow] Paper storage file could not be removed', { paperId, path, err })
         }
@@ -972,7 +973,7 @@ export const getPaperFileDownload = onCall(
     if (!paperId || paperId.includes('/') || !['paper', 'answer-key'].includes(kind)) {
       throw new HttpsError('invalid-argument', 'Paper download request is invalid')
     }
-    const snapshot = await admin.firestore().collection('papers').doc(paperId).get()
+    const snapshot = await getFirestore().collection('papers').doc(paperId).get()
     const paper = snapshot.data()
     if (!snapshot.exists || !paper) throw new HttpsError('not-found', 'Paper not found')
     if (staff.role !== 'superadmin' && paper.collegeId !== staff.collegeId) {
@@ -980,7 +981,7 @@ export const getPaperFileDownload = onCall(
     }
     const path = String(kind === 'answer-key' ? paper.answerKeyPath || '' : paper.filePath || '')
     if (!path) throw new HttpsError('not-found', 'The requested paper file is not attached')
-    const file = admin.storage().bucket().file(path)
+    const file = getStorage().bucket().file(path)
     const [exists] = await file.exists()
     if (!exists) throw new HttpsError('not-found', 'The requested paper file is unavailable')
     const expiresAt = Date.now() + 5 * 60 * 1000

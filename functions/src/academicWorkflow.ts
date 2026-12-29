@@ -1,8 +1,8 @@
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { sanitizeScheduleProposalSlot, canTransitionCurriculumApproval, canTransitionScheduleApproval } from './academicWorkflowCore'
 
-const db = () => admin.firestore()
+const db = () => getFirestore()
 const clean = (value: unknown) => String(value ?? '').trim()
 
 function identity(request: { auth?: { uid: string; token: Record<string, unknown> } | null }, requireCollege = true) {
@@ -58,7 +58,7 @@ async function enqueueRoleTask(input: {
       path: input.path,
       sourceId: input.sourceId,
       read: false,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     })
   })
   await batch.commit()
@@ -108,8 +108,8 @@ export const reviewCurriculumAssignment = onCall(
         approvalStatus: decision,
         approvalNote: note,
         approvedBy: who.uid,
-        approvedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        approvedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
     })
     if (decision === 'approved') {
@@ -126,7 +126,7 @@ export const reviewCurriculumAssignment = onCall(
         title: 'Curriculum assignment returned',
         message: note || 'The Principal returned the curriculum assignment for revision.',
         path: '/superadmin/curriculum', sourceId: curriculumId, read: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       })
     }
     return { curriculumId, decision }
@@ -173,8 +173,8 @@ export const submitScheduleProposal = onCall(
       targetWeeklyScheduleId: targetWeeklyScheduleId || null,
       status: 'pending_hod',
       createdBy: who.uid,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     })
     try {
       await db().collection('workflowTasks').doc().create({
@@ -186,7 +186,7 @@ export const submitScheduleProposal = onCall(
         path: '/admin/schedule-workflow',
         sourceId: ref.id,
         read: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       })
     } catch (error) { console.error('[AcademicWorkflow] HOD task enqueue failed', error) }
     return { proposalId: ref.id, status: 'pending_hod' }
@@ -215,7 +215,7 @@ export const reviewScheduleProposal = onCall(
       opsUid = clean(data?.createdBy)
       const targetId = clean(data?.targetWeeklyScheduleId)
       publishedId = `approved_${proposalId}`
-      let sessionsToRetire: admin.firestore.QueryDocumentSnapshot[] = []
+      let sessionsToRetire: QueryDocumentSnapshot[] = []
       if (decision === 'approved' && targetId) {
         const oldScheduleRef = db().collection('weeklySchedules').doc(targetId)
         const oldSchedule = await tx.get(oldScheduleRef)
@@ -232,18 +232,18 @@ export const reviewScheduleProposal = onCall(
         if (sessions.docs.length === 400) {
           throw new HttpsError('resource-exhausted', 'Too many dated sessions are attached to this schedule revision; ask an administrator to archive old sessions first.')
         }
-        tx.update(oldScheduleRef, { isActive: false, supersededBy: publishedId, supersededAt: admin.firestore.FieldValue.serverTimestamp() })
+        tx.update(oldScheduleRef, { isActive: false, supersededBy: publishedId, supersededAt: FieldValue.serverTimestamp() })
         sessionsToRetire.forEach((session) => tx.update(session.ref, {
           status: 'cancelled', cancellationReason: 'Schedule revised and approved',
-          cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
+          cancelledAt: FieldValue.serverTimestamp(),
         }))
       }
       tx.update(proposalRef, {
         status: decision,
         reviewNote: note,
         reviewedBy: who.uid,
-        reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        reviewedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
         ...(decision === 'approved' ? { publishedWeeklyScheduleId: publishedId } : {}),
       })
       if (decision === 'approved') {
@@ -253,11 +253,11 @@ export const reviewScheduleProposal = onCall(
           ...slot,
           approvalStatus: 'approved',
           approvedBy: who.uid,
-          approvedAt: admin.firestore.FieldValue.serverTimestamp(),
+          approvedAt: FieldValue.serverTimestamp(),
           workflowProposalId: proposalId,
           createdBy: clean(data?.createdBy),
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         }, { merge: true })
       }
     })
@@ -270,7 +270,7 @@ export const reviewScheduleProposal = onCall(
           title: decision === 'approved' ? 'Class schedule approved' : 'Schedule returned for changes',
           message: decision === 'approved' ? 'The HOD approved the schedule. Generate dated class sessions to make it visible in student class lists.' : note || 'The HOD requested changes to the schedule.',
           path: '/admin/schedule-workflow', sourceId: proposalId, read: false,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
         })
       } catch (error) { console.error('[AcademicWorkflow] Operations task enqueue failed', error) }
     }

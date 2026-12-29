@@ -1,7 +1,9 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getMessaging } from 'firebase-admin/messaging'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import { DEFAULT_RISK_SETTINGS, validateRiskSettings, text, type RiskRow } from './riskCore'
 import { RISK_PUSH_RECOVERY_SCHEDULE, RISK_SWEEP_REQUESTS, getManualRiskReviewStatus, manualRiskScope, queueManualRiskSweep, processRiskSweepRequest } from './riskSweep'
@@ -11,7 +13,7 @@ import {
 } from './riskService'
 
 const OPTIONS = { region: 'asia-south1', memory: '512MiB' as const, timeoutSeconds: 180, maxInstances: 20 }
-const firestore = () => admin.firestore()
+const firestore = () => getFirestore()
 const row = (d: FirebaseFirestore.DocumentSnapshot): RiskRow => ({ ...d.data(), id: d.id })
 const fail = (error: unknown): never => { throw new HttpsError('invalid-argument', error instanceof Error ? error.message : 'Invalid configuration') }
 
@@ -64,7 +66,7 @@ export const getAcademicRiskConfiguration = onCall(OPTIONS, async request => {
   ])
   const faculty: Array<{ uid: string; name: string }> = []
   for (let i = 0; i < Math.min(staff.size, 500); i += 100) {
-    const records = await admin.auth().getUsers(staff.docs.slice(i, i + 100).map(d => ({ uid: d.id })))
+    const records = await getAuth().getUsers(staff.docs.slice(i, i + 100).map(d => ({ uid: d.id })))
     for (const record of records.users) {
       const member = personFromAuth(record)
       if (member && member.collegeId === person.collegeId && ['faculty', 'mentor'].includes(member.role)) faculty.push({ uid: member.uid, name: member.name })
@@ -94,7 +96,7 @@ export const saveFacultyRiskWorkSchedule = onCall(OPTIONS, async request => {
   if (principal.role !== 'principal') throw new HttpsError('permission-denied', 'Only the Principal can assign the working schedule used for staff alerts')
   const uid = text(request.data?.facultyUid)
   if (!uid || uid.includes('/') || uid.length > 200) throw new HttpsError('invalid-argument', 'Choose a faculty member')
-  const faculty = personFromAuth(await admin.auth().getUser(uid))
+  const faculty = personFromAuth(await getAuth().getUser(uid))
   if (!faculty || faculty.collegeId !== principal.collegeId || !['faculty', 'mentor'].includes(faculty.role)) throw new HttpsError('permission-denied', 'Choose verified teaching staff from your college')
   const ref = firestore().collection('riskStaffSchedules').doc(riskHash(principal.collegeId, uid))
   const now = Date.now()
@@ -115,8 +117,8 @@ export const sweepAcademicRiskAlerts = onSchedule({ region: 'asia-south1', sched
 
 export const requestAcademicRiskReview = onCall({ ...OPTIONS, timeoutSeconds: 30, maxInstances: 10 }, async request => {
   if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in to request a risk review')
-  let record: admin.auth.UserRecord
-  try { record = await admin.auth().getUser(request.auth.uid) }
+  let record: UserRecord
+  try { record = await getAuth().getUser(request.auth.uid) }
   catch (error) {
     // A deleted/missing Auth account is an authorization failure, never a scan.
     if ((error as { code?: string }).code === 'auth/user-not-found') throw new HttpsError('permission-denied', 'Only verified Faculty and Principals can start a review')
@@ -177,7 +179,7 @@ export async function deliverAcademicRiskPush(outboxId: string) {
     // Data-only: the service worker checks the active account binding BEFORE
     // displaying a generic notification. No student/faculty/academic details
     // are sent to the lock screen, and FCM cannot auto-display stale notices.
-    const response = await admin.messaging().sendEachForMulticast({ tokens: current.map(d => String(d.data().token)),
+    const response = await getMessaging().sendEachForMulticast({ tokens: current.map(d => String(d.data().token)),
       data: { kind: 'vriddhi-academic-risk', alertId: alert.id, recipientUid: person.uid, path, generation: String(item.generation) },
       webpush: { headers: { TTL: '900', Urgency: 'normal' } } })
     let transient = false

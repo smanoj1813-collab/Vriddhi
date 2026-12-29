@@ -173,6 +173,21 @@ test('zip: rejects non-archives and unsupported compression instead of guessing'
   assert.throws(() => readZipEntry(zip, { ...entry, zip64: true }), /ZIP64/)
 })
 
+test('zip: readZipEntry refuses entries that inflate past the safety cap (zip bomb)', () => {
+  const zip = makeZip([{ name: 'bomb.pdf', data: 'x'.repeat(100_000), method: 8 }])
+  const [entry] = readZipDirectory(zip).entries
+  // Honest header: the declared size alone trips the cap.
+  assert.throws(() => readZipEntry(zip, entry, { maxOutputLength: 1024 }), /declares 100000 bytes/)
+  // Lying header: the declared size passes, so the inflater cap must catch
+  // the expansion instead of allocating whatever the stream claims.
+  assert.throws(
+    () => readZipEntry(zip, { ...entry, size: 10 }, { maxOutputLength: 1024 }),
+    /zip bomb/,
+  )
+  // Within the cap the entry still unpacks byte-for-byte.
+  assert.equal(readZipEntry(zip, entry, { maxOutputLength: 200_000 }).length, 100_000)
+})
+
 test('zip: safeEntryName keeps names usable and bounded', () => {
   assert.equal(safeEntryName('papers/BCU B.Com — Nov 2024.pdf', 0), 'BCU-B.Com-Nov-2024.pdf'.replace(/\./g, '.'))
   assert.equal(safeEntryName('../../etc/passwd', 3).includes('/'), false)

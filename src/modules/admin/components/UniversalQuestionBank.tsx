@@ -59,6 +59,10 @@ import {
   type DifficultyLevel,
   type QuestionType,
   type ReviewStatus,
+  type CreatedBy,
+  type Paper as UniversalPaper,
+  type QuestionBankStats as UniversalStats,
+  type DifficultyCount,
 } from '../../admin/types/universalQuestionBank';
 import QuestionSubmissionForm from './QuestionSubmissionForm';
 import { paperStorageApi } from '../api/cloudStorageApi';
@@ -88,8 +92,17 @@ export const BLOOM_LEVELS: Record<string, { label: string; color: string }> = {
 // QUESTION CARD (compact view for browsing)
 // ============================================================
 
+/** Stored metadata docs carry denormalised display fields beyond the strict type. */
+type QuestionMetadataView = QuestionMetadata & {
+  bloomLevel?: string;
+  subjectName?: string;
+  topicName?: string;
+  text?: string;
+  questionText?: string;
+};
+
 interface QuestionCardProps {
-  metadata: QuestionMetadata;
+  metadata: QuestionMetadataView;
   isSelected: boolean;
   onSelect: () => void;
   onPreview: () => void;
@@ -106,7 +119,7 @@ function QuestionCard({
   isInCollection = false,
 }: QuestionCardProps) {
   const diffConfig = DIFFICULTY_CONFIG[metadata.difficulty] || DIFFICULTY_CONFIG.medium;
-  const bloomConfig = BLOOM_LEVELS[(metadata as any).bloomLevel || 'understand'] || BLOOM_LEVELS.understand;
+  const bloomConfig = BLOOM_LEVELS[metadata.bloomLevel || 'understand'] || BLOOM_LEVELS.understand;
 
   return (
     <MuiPaper
@@ -132,7 +145,7 @@ function QuestionCard({
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
           <Chip
-            label={(metadata as any).subjectName || metadata.subjectId || 'Subject'}
+            label={metadata.subjectName || metadata.subjectId || 'Subject'}
             size="small"
             color="primary"
             variant="outlined"
@@ -181,14 +194,14 @@ function QuestionCard({
           lineHeight: 1.4,
         }}
       >
-        {(metadata as any).previewText || (metadata as any).text || (metadata as any).questionText || 'Question text'}
+        {metadata.previewText || metadata.text || metadata.questionText || 'Question text'}
       </Typography>
 
       {/* Metadata tags */}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1.5 }}>
-        {(metadata as any).topicName && (
+        {metadata.topicName && (
           <Chip
-            label={(metadata as any).topicName}
+            label={metadata.topicName}
             size="small"
             variant="filled"
             sx={{ fontSize: '0.7rem', height: 20 }}
@@ -383,8 +396,8 @@ function QuestionPreviewDialog({
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
               <Chip label={`Type: ${question.questionType.toUpperCase()}`} size="small" />
               <Chip label={`Difficulty: ${question.difficulty}`} size="small" />
-              {(question as any).bloomLevel && (
-                <Chip label={`Bloom: ${(question as any).bloomLevel}`} size="small" />
+              {(question as QuestionContent & { bloomLevel?: string }).bloomLevel && (
+                <Chip label={`Bloom: ${(question as QuestionContent & { bloomLevel?: string }).bloomLevel}`} size="small" />
               )}
               {question.tags?.map((t, i) => (
                 <Chip key={i} label={`#${t}`} size="small" variant="outlined" />
@@ -587,7 +600,7 @@ export function UniversalQuestionBank({
   const loading = loadingUniversal.questions || false;
   const error = errorsUniversal.questions || null;
   // QuestionBankStats uses totalQuestions; legacy alias keeps total for compat
-  const stats: any = universalStats || null;
+  const stats = universalStats || null;
 
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [submissionOpen, setSubmissionOpen] = useState(false);
@@ -749,8 +762,8 @@ export function UniversalQuestionBank({
   };
 
   const handleOpenPaperDialog = () => {
-    const first = questions.find((q: any) => effectiveSelectedIds.has((q as any).id));
-    const subj = (first as any)?.subjectId || filter.subjectId || subjects[0]?.id || 'General';
+    const first = questions.find((q) => effectiveSelectedIds.has(q.id));
+    const subj = first?.subjectId || filter.subjectId || subjects[0]?.id || 'General';
     setPaperSubject(subj);
     setPaperTitle(subj ? `${subj} Paper — ${new Date().toLocaleDateString()}` : 'New Paper');
     setPaperDuration(60);
@@ -773,7 +786,7 @@ export function UniversalQuestionBank({
     try {
       const now = new Date().toISOString();
       const refs = selectedIdsArray.map((qid, idx) => {
-        const meta: any = questions.find((q: any) => (q as any).id === qid);
+        const meta = questions.find((q) => q.id === qid);
         return {
           questionId: qid,
           order: idx + 1,
@@ -781,15 +794,15 @@ export function UniversalQuestionBank({
           isRequired: true,
         };
       });
-      const totalMarks = refs.reduce((s: number, r: any) => s + r.marks, 0);
-      const dist: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
+      const totalMarks = refs.reduce((s, r) => s + r.marks, 0);
+      const dist: DifficultyCount = { easy: 0, medium: 0, hard: 0 };
       const topicDist: Record<string, number> = {};
       selectedIdsArray.forEach((qid) => {
-        const meta: any = questions.find((q: any) => (q as any).id === qid);
+        const meta = questions.find((q) => q.id === qid);
         if (meta?.difficulty) dist[meta.difficulty] = (dist[meta.difficulty] || 0) + 1;
         if (meta?.topicId) topicDist[meta.topicId] = (topicDist[meta.topicId] || 0) + 1;
       });
-      const paper: any = {
+      const paper: UniversalPaper = {
         id: '',
         title: paperTitle.trim(),
         description: `Created from Universal Bank selection (${selectedCount} questions)`,
@@ -806,7 +819,7 @@ export function UniversalQuestionBank({
           userName: user?.name || user?.displayName || 'Unknown',
           collegeId: collegeId || null,
           collegeName: '',
-          role: (user?.role as any) || 'faculty',
+          role: (user?.role as CreatedBy['role'] | undefined) || 'faculty',
         },
         visibility: isSuperadmin ? 'public' : 'college_only',
         sharedWith: [],
@@ -823,14 +836,47 @@ export function UniversalQuestionBank({
       const newId = res.data.storagePath.split('/')[1] || '';
       setPaperSuccess({ id: newId, title: paper.title });
       if (!isExternallyControlled) setInternalSelectedIds(new Set());
-    } catch (e: any) {
-      setPaperError(e.message || 'Failed to create paper');
+    } catch (e: unknown) {
+      setPaperError(e instanceof Error && e.message ? e.message : 'Failed to create paper');
     } finally {
       setPaperCreating(false);
     }
   };
 
-  const toMetadata = (q: any): QuestionMetadata => ({
+/** Loose stored-doc view accepted by toMetadata (college Question or metadata row). */
+  interface MetadataSourceView {
+    id?: string;
+    subjectId?: string;
+    subject?: string;
+    subjectName?: string;
+    topicId?: string;
+    topic?: string;
+    topicName?: string;
+    difficulty?: string;
+    questionType?: string;
+    type?: string;
+    marks?: number;
+    bloomLevel?: string;
+    previewText?: string;
+    text?: string;
+    questionText?: string;
+    searchKeywords?: string[];
+    status?: string;
+    visibility?: string;
+    sharedWith?: string[];
+    source?: string;
+    storagePath?: string;
+    hasImage?: boolean;
+    imageUrl?: string;
+    qualityRating?: number;
+    usageCount?: number;
+    tags?: string[];
+    createdBy?: CreatedBy;
+    createdAt?: string;
+    updatedAt?: string;
+  }
+
+  const toMetadata = (q: MetadataSourceView): QuestionMetadata => ({
     id: q.id || '',
     subjectId: q.subjectId || q.subject || '',
     subjectName: q.subjectName || q.subject || '',
@@ -842,7 +888,7 @@ export function UniversalQuestionBank({
     bloomLevel: q.bloomLevel || 'understand',
     previewText: q.previewText || q.text || q.questionText || '',
     searchKeywords: q.searchKeywords || [],
-    status: (q.status as ReviewStatus) || 'approved',
+    status: (q.status as ReviewStatus | undefined) || 'approved',
     visibility: q.visibility || 'public',
     sharedWith: q.sharedWith || [],
     source: q.source || 'platform',
@@ -955,11 +1001,11 @@ export function UniversalQuestionBank({
           {/* Stats bar */}
           {stats && (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2 }}>
-              <Chip label={`Total: ${stats.totalQuestions ?? (stats as any).total ?? 0}`} color="primary" />
+              <Chip label={`Total: ${stats.totalQuestions ?? (stats as UniversalStats & { total?: number }).total ?? 0}`} color="primary" />
               <Chip label={`Easy: ${stats.byDifficulty?.easy || 0}`} variant="outlined" />
               <Chip label={`Medium: ${stats.byDifficulty?.medium || 0}`} variant="outlined" />
               <Chip label={`Hard: ${stats.byDifficulty?.hard || 0}`} variant="outlined" />
-              <Chip label={`Pending Review: ${(stats as any).pendingReviews || 0}`} color="warning" />
+              <Chip label={`Pending Review: ${stats.pendingReviews || 0}`} color="warning" />
             </Box>
           )}
 
@@ -988,12 +1034,12 @@ export function UniversalQuestionBank({
               {questions.map((q) => (
                 <Box key={q.id || Math.random()} sx={{ flex: '1 1 350px', minWidth: 300, maxWidth: 500 }}>
                   <QuestionCard
-                    metadata={toMetadata(q as any)}
-                    isSelected={isQuestionSelected((q as any).id || '')}
-                    onSelect={() => handleQuestionClick((q as any).id || '')}
-                    onPreview={() => handlePreview((q as any).id || '')}
-                    onAddToCollection={() => handleBookmarkToggle((q as any).id || '')}
-                    isInCollection={isQuestionSelected((q as any).id || '')}
+                    metadata={toMetadata(q)}
+                    isSelected={isQuestionSelected(q.id || '')}
+                    onSelect={() => handleQuestionClick(q.id || '')}
+                    onPreview={() => handlePreview(q.id || '')}
+                    onAddToCollection={() => handleBookmarkToggle(q.id || '')}
+                    isInCollection={isQuestionSelected(q.id || '')}
                   />
                 </Box>
               ))}
@@ -1085,7 +1131,7 @@ export function UniversalQuestionBank({
                 </FormControl>
                 <TextField label="Duration (minutes)" type="number" value={paperDuration} onChange={(e) => setPaperDuration(parseInt(e.target.value) || 60)} slotProps={{ htmlInput: { min: 10 } }} />
                 <Typography variant="caption" color="text.secondary">
-                  {selectedCount} questions • Total marks ~{selectedIdsArray.reduce((s, id) => { const m: any = questions.find((q: any) => (q as any).id === id); return s + (m?.marks || 2); }, 0)} • Visibility: {isSuperadmin ? 'public' : 'college_only'}
+                  {selectedCount} questions • Total marks ~{selectedIdsArray.reduce((s, id) => { const m = questions.find((q) => q.id === id); return s + (m?.marks || 2); }, 0)} • Visibility: {isSuperadmin ? 'public' : 'college_only'}
                 </Typography>
               </Stack>
             </DialogContent>
@@ -1148,7 +1194,7 @@ export function UniversalQuestionBank({
 
       {/* PDF Export Dialog — uses denormalised preview so meta-only rows don't crash */}
       <QuestionPDFExport
-        questions={questions as any}
+        questions={questions}
         title={filter.subjectId || 'Question Bank'}
       />
     </Box>

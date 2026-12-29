@@ -15,13 +15,13 @@
 // Graduates become Alumni with a passing year; detained students keep
 // their semester with the live backlog list recorded on the student doc.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { evaluatePromotion, normalizePolicy, type GradeLite, type PromotionAction } from './promotionCore'
 
 const CALLABLE = { region: 'asia-south1' as const, memory: '512MiB' as const, timeoutSeconds: 300, minInstances: 0, maxInstances: 5 }
-const getDb = () => admin.firestore()
+const getDb = () => getFirestore()
 const MAX_STUDENTS = 3000
 
 async function resolveStaff(uid: string, token: Record<string, unknown>, roles: string[]) {
@@ -203,7 +203,7 @@ export const runPromotion = onCall(CALLABLE, async (request) => {
     decisions: decisions.map(d => ({ studentId: d.studentId, action: d.action })),
     createdBy: staff.uid, createdByName: staff.name,
     note: String(input.note || '').slice(0, 500),
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
   }, { merge: true })
   logger.info('[Promotion] run applied', { collegeId, runId, counts, by: staff.uid })
   return { alreadyApplied: false, counts }

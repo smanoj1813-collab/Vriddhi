@@ -13,6 +13,7 @@ import {
   type PdfResponseLike,
   type RendererBrowser,
   type RendererPage,
+  type RendererRequest,
 } from '../src/utils/pdfRenderer'
 
 const quietLogger = { warn: () => undefined, error: () => undefined }
@@ -30,10 +31,26 @@ interface FakeBrowserOptions {
 }
 
 function fakeBrowser(opts: FakeBrowserOptions = {}) {
-  const state = { closed: 0, killed: [] as Array<NodeJS.Signals | number | undefined>, newPages: 0 }
+  const state = {
+    closed: 0,
+    killed: [] as Array<NodeJS.Signals | number | undefined>,
+    newPages: 0,
+    javaScriptEnabled: undefined as boolean | undefined,
+    requestInterception: undefined as boolean | undefined,
+    requestHandler: undefined as ((request: RendererRequest) => void) | undefined,
+  }
   const page: RendererPage = {
     setContent: opts.setContent ?? (async () => undefined),
     pdf: opts.pdf ?? (async () => new Uint8Array([0x25, 0x50, 0x44, 0x46])), // "%PDF"
+    setJavaScriptEnabled: async (enabled: boolean) => {
+      state.javaScriptEnabled = enabled
+    },
+    setRequestInterception: async (enabled: boolean) => {
+      state.requestInterception = enabled
+    },
+    on: (_event: 'request', handler: (request: RendererRequest) => void) => {
+      state.requestHandler = handler
+    },
   }
   const browser: RendererBrowser = {
     newPage: async () => {
@@ -203,6 +220,38 @@ describe('renderPdfToBuffer', () => {
     assert.equal(state.newPages, 1)
     assert.equal(state.closed, 1)
     assert.deepEqual(state.killed, [])
+  })
+
+  it('disables JavaScript and aborts every non-inline network request before rendering', async () => {
+    const { browser, state } = fakeBrowser()
+    const launch: BrowserLauncher = async () => browser
+    await renderPdfToBuffer('<p>x</p>', {}, { ...chromeDeps, launch })
+
+    assert.equal(state.javaScriptEnabled, false)
+    assert.equal(state.requestInterception, true)
+    assert.equal(typeof state.requestHandler, 'function')
+
+    const calls: string[] = []
+    const fakeRequest = (url: string): RendererRequest => ({
+      url: () => url,
+      abort: () => {
+        calls.push(`abort:${url}`)
+      },
+      continue: () => {
+        calls.push(`continue:${url}`)
+      },
+    })
+    const handler = state.requestHandler!
+    handler(fakeRequest('https://evil.example/track.png'))
+    handler(fakeRequest('http://metadata.google.internal/computeMetadata/v1/'))
+    handler(fakeRequest('data:image/png;base64,iVBORw0KGgo='))
+    handler(fakeRequest('about:blank'))
+    assert.deepEqual(calls, [
+      'abort:https://evil.example/track.png',
+      'abort:http://metadata.google.internal/computeMetadata/v1/',
+      'continue:data:image/png;base64,iVBORw0KGgo=',
+      'continue:about:blank',
+    ])
   })
 
   it('closes the browser when page.pdf() throws and rethrows the original error', async () => {

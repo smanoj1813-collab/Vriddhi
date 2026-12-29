@@ -13,7 +13,7 @@
 // is the real credit-weighted mean of real grade points.
 // ------------------------------------------------------------------
 
-import * as admin from 'firebase-admin'
+import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { createReadThroughCache } from './readThroughCache'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { latestCreditRows, summarizeCredits, auditAssignedProgrammeCredits, type CreditRow } from './academic/creditEngine'
@@ -43,7 +43,7 @@ interface JourneyStudent {
 }
 
 async function resolveStudent(uid: string, token: Record<string, unknown>): Promise<JourneyStudent> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, students] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -82,7 +82,7 @@ async function resolveStudent(uid: string, token: Record<string, unknown>): Prom
 
 function iso(value: unknown): string | null {
   if (!value) return null
-  if (value instanceof admin.firestore.Timestamp) return value.toDate().toISOString()
+  if (value instanceof Timestamp) return value.toDate().toISOString()
   if (value instanceof Date) return value.toISOString()
   if (typeof value === 'object' && value !== null && 'toDate' in value) {
     const converted = (value as { toDate: () => Date }).toDate()
@@ -206,7 +206,7 @@ export const getMyAcademicJourney = onCall(
     const uid = request.auth?.uid
     if (!uid) throw new HttpsError('unauthenticated', 'Authentication is required')
     const student = await resolveStudent(uid, request.auth?.token || {})
-    const db = admin.firestore()
+    const db = getFirestore()
 
     const [attendanceSnap, assessmentSnap, cohort, myGradeSnap] = await Promise.all([
       db

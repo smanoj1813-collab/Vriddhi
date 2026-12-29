@@ -1,6 +1,6 @@
 // College-owned academic configuration: review -> save revision -> explicitly activate.
 // Pure contracts/validation/evaluation live under academic/ and are also used by the browser.
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { assertAcademicDocumentBudget } from './utils/firestoreBudget'
 import { SCHEME_PACK_PRESETS, type AcademicContext, type UniversitySchemePack } from './academic/schemePack'
@@ -30,7 +30,7 @@ export function validateSchemePackDoc(raw: unknown): SchemePackDoc {
   }
 }
 async function resolveAcademicStaff(uid: string, token: Record<string, unknown>, stage: SchemeStage) {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
     .trim()
@@ -61,7 +61,7 @@ export async function resolveCollegeSchemeOnServer(
   transaction?: FirebaseFirestore.Transaction,
   context?: AcademicContext,
 ) {
-  const db = admin.firestore()
+  const db = getFirestore()
   const read = async (collection: string, id: string) => {
     const ref = db.collection(collection).doc(id)
     const snap = transaction ? await transaction.get(ref) : await ref.get()
@@ -82,7 +82,7 @@ export async function resolveCollegeSchemeOnServer(
 /** Read the whole assignment once for a transaction containing different cohorts. */
 export async function resolveCollegeSchemesOnServer(collegeId: string, transaction?: FirebaseFirestore.Transaction) {
   const read = async (collection: string, id: string) => {
-    const ref = admin.firestore().collection(collection).doc(id)
+    const ref = getFirestore().collection(collection).doc(id)
     const snap = transaction ? await transaction.get(ref) : await ref.get()
     return snap.exists ? snap.data() as Record<string, unknown> : undefined
   }
@@ -107,7 +107,7 @@ export async function pinCollegeSchemeSelection(collegeId: string, selection: Co
     if (preset) pack = validateSchemePackDoc(preset)
     else {
       if (!choice.schemePackId.startsWith(`${collegeId}__`)) throw new HttpsError('permission-denied', 'Only this college’s own packs may be assigned')
-      const doc = await transaction.get(admin.firestore().collection('schemePacks').doc(choice.schemePackId))
+      const doc = await transaction.get(getFirestore().collection('schemePacks').doc(choice.schemePackId))
       if (!doc.exists) throw new HttpsError('not-found', 'An assigned scheme pack was not found')
       if (doc.data()?.collegeId !== collegeId) throw new HttpsError('permission-denied', 'An assigned scheme belongs to another college')
       pack = validateSchemePackDoc({ ...doc.data(), id: doc.id })
@@ -128,8 +128,8 @@ export function assertSchemeConfigurationRevision(raw: unknown, college: Record<
   if (typeof raw !== 'number' || !Number.isInteger(raw) || raw !== current) throw new HttpsError('aborted', 'College scheme assignments changed. Reload before saving.')
 }
 export function queueSchemeAssignmentAudit(transaction: FirebaseFirestore.Transaction, collegeId: string, uid: string, configuration: CollegeSchemeConfiguration, previous?: Record<string, unknown>) {
-  const now = admin.firestore.FieldValue.serverTimestamp()
-  transaction.create(admin.firestore().collection('schemePackAudit').doc(), {
+  const now = FieldValue.serverTimestamp()
+  transaction.create(getFirestore().collection('schemePackAudit').doc(), {
     collegeId, action: configuration.assignments.length ? 'assignments_configured' : 'configuration_cleared',
     configurationRevision: configuration.revision, primarySchemePackId: configuration.primarySchemePackId,
     assignments: configuration.assignments.map(({ schemePackId, revision }) => ({ schemePackId, revision })),
@@ -149,7 +149,7 @@ export const saveSchemePack = onCall(REGION, async (request) => {
   const pack = validateSchemePackDoc(raw.pack)
   if (PRESET_SCHEME_CODES.includes(pack.code))
     throw new HttpsError('invalid-argument', 'Preset codes are reserved — pick a custom code')
-  const db = admin.firestore()
+  const db = getFirestore()
   const id = `${collegeId}__${pack.code}`
   const ref = db.collection('schemePacks').doc(id)
   const collegeRef = db.collection('colleges').doc(collegeId)
@@ -164,7 +164,7 @@ export const saveSchemePack = onCall(REGION, async (request) => {
       throw new HttpsError('aborted', 'Scheme was edited by someone else. Reload before saving.')
     const revision = oldRevision + 1
     const saved = { ...pack, id, revision }
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     // Pin a pre-upgrade explicit assignment BEFORE editing its source document.
     // Otherwise the first edit would silently change a live legacy college.
     if (college.data()?.schemePackId === id && !college.data()?.schemePackSnapshot && existing.exists) {
@@ -213,7 +213,7 @@ export const assignCollegeSchemePack = onCall(REGION, async (request) => {
   const id = String(raw.schemePackId ?? '').trim()
   if (id.includes('/')) throw new HttpsError('invalid-argument', 'Invalid scheme identifier')
   const preset = SCHEME_PACK_PRESETS.find((p) => p.id === id || p.code === id)
-  const db = admin.firestore()
+  const db = getFirestore()
   const collegeRef = db.collection('colleges').doc(collegeId)
   const auditRef = db.collection('schemePackAudit').doc()
   return db.runTransaction(async (transaction) => {
@@ -243,7 +243,7 @@ export const assignCollegeSchemePack = onCall(REGION, async (request) => {
           'Scheme revision changed. Reload and review the current revision before activation.',
         )
     }
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     const patch = {
       ...collegeSchemeFields({ assignments: pack ? [{ schemePackId: pack.id, revision: pack.revision!, snapshot: pack }] : [], primarySchemePackId: pack?.id ?? null, routes: [], revision: Number(college.data()?.schemeConfigurationRevision || 0) + 1, needsReconfirmation: false }),
       schemePackId: pack?.id ?? null,
@@ -281,13 +281,13 @@ export const configureCollegeSchemePacks = onCall(REGION, async request => {
   const raw = (request.data || {}) as Record<string, unknown>
   const collegeId = targetCollege(staff, raw)
   const selection = validateCollegeSchemeSelection(raw.selection)
-  const collegeRef = admin.firestore().collection('colleges').doc(collegeId)
-  return admin.firestore().runTransaction(async transaction => {
+  const collegeRef = getFirestore().collection('colleges').doc(collegeId)
+  return getFirestore().runTransaction(async transaction => {
     const college = await transaction.get(collegeRef)
     if (!college.exists) throw new HttpsError('not-found', 'College not found')
     assertSchemeConfigurationRevision(raw.expectedConfigurationRevision, college.data()!)
     const configuration = await pinCollegeSchemeSelection(collegeId, selection, transaction, college.data())
-    const now = admin.firestore.FieldValue.serverTimestamp()
+    const now = FieldValue.serverTimestamp()
     const patch = { ...collegeSchemeFields(configuration), schemePackAssignedAt: now, schemePackAssignedBy: request.auth!.uid, updatedAt: now }
     assertAcademicDocumentBudget({ ...college.data(), ...patch })
     transaction.update(collegeRef, patch)

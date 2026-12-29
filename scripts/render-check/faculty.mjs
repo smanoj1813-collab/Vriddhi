@@ -131,8 +131,8 @@ try {
     const tiles = view.all('[role="dialog"] a[href]');
     const destinations = new Set(tiles.map(a => a.getAttribute('href')));
     for (const path of ['/faculty/dashboard', '/faculty/my-attendance', '/faculty/student-analysis', '/faculty/assessments']) destinations.add(path); // four thumb tabs
-    const layout = readFileSync(path.join(root, 'src/shared/components/Layout.tsx'), 'utf8');
-    const navSource = layout.slice(layout.indexOf('const facultyNav:'), layout.indexOf('const principalNav:'));
+    const layout = readFileSync(path.join(root, 'src/shared/components/layout/navConfig.tsx'), 'utf8');
+    const navSource = layout.slice(layout.indexOf('export const facultyNav'), layout.indexOf('export const principalNav'));
     const paths = [...navSource.matchAll(/path: "([^"]+)"/g)].map(match => match[1]);
     assert.equal(paths.length, 28); assert.equal(new Set(paths).size, 28);
     assert.ok(paths.includes('/faculty/prep-progress'));

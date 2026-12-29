@@ -13,6 +13,7 @@ import {
   deletePaper,
   duplicatePaper,
   createPaper,
+  type GeneratePaperOutput,
 } from '../../../modules/admin/api/paperApi'
 import type {
   Paper,
@@ -27,13 +28,13 @@ export function usePaperGenerator() {
 
   const [papers, setPapers] = useState<Paper[]>([])
   const [currentPaper, setCurrentPaper] = useState<Paper | null>(null)
-  const [generatedResult, setGeneratedResult] = useState<GeneratedPaperResult | null>(null)
+  const [generatedResult, setGeneratedResult] = useState<GeneratePaperOutput | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
 
   // ─── Generate Paper (The Agent) ───────────────────────
-  const generate = useCallback(async (config: GenerationConfig): Promise<GeneratedPaperResult & { paper: Paper }> => {
+  const generate = useCallback(async (config: GenerationConfig): Promise<GeneratePaperOutput> => {
     if (!collegeId) throw new Error('Not authenticated')
 
     setGenerating(true)
@@ -42,7 +43,7 @@ export function usePaperGenerator() {
     try {
       const result = await generatePaper(
         collegeId,
-        config as any,
+        config,
         user?.id || '',
         user?.name || user?.email || 'Unknown'
       )

@@ -9,7 +9,7 @@
 //     shaped as NAD-ABC award rows for the university's upload. Students
 //     without a valid APAAR ID are reported back by name, never dropped.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentSnapshot, FieldValue, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { buildNadAbcRows, isValidApaarId, normalizeApaarId, type NadGradeRecordLike, type NadStudentLike } from './apaarCore'
@@ -20,7 +20,7 @@ const EXPORT_ROLES = [...SET_ROLES, 'employee']
 interface StaffCaller { uid: string; role: string; collegeId: string }
 
 async function resolveStaff(uid: string, token: Record<string, unknown>, allowed: string[]): Promise<StaffCaller> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '').toLowerCase()
   const collegeId = String(token.collegeId || user?.collegeId || '')
@@ -50,7 +50,7 @@ export const setStudentApaarIds = onCall(
       throw new HttpsError('invalid-argument', 'Provide between 1 and 500 APAAR entries')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const results: Array<{ studentId: string; regNo: string; ok: boolean; error?: string }> = []
     let updated = 0
 
@@ -63,7 +63,7 @@ export const setStudentApaarIds = onCall(
         continue
       }
       // Resolve the canonical student doc inside the caller's college only.
-      let doc: admin.firestore.QueryDocumentSnapshot | admin.firestore.DocumentSnapshot | undefined
+      let doc: QueryDocumentSnapshot | DocumentSnapshot | undefined
       if (studentIdIn) {
         const snap = await db.collection('students').doc(studentIdIn).get()
         if (snap.exists && String(snap.data()?.collegeId || '') === collegeId) doc = snap
@@ -80,7 +80,7 @@ export const setStudentApaarIds = onCall(
       const regNo = String(data.regNo || regNoIn || '')
       const update: Record<string, unknown> = {
         apaarId,
-        apaarUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        apaarUpdatedAt: FieldValue.serverTimestamp(),
         apaarUpdatedBy: uid,
       }
       const batch = db.batch()
@@ -112,11 +112,11 @@ export const exportNadAbcRecords = onCall(
     const semesterRaw = Number(request.data?.semester)
     const semester = Number.isInteger(semesterRaw) && semesterRaw >= 1 && semesterRaw <= 12 ? semesterRaw : undefined
 
-    const db = admin.firestore()
+    const db = getFirestore()
     // Page through the college's grade records (query is collegeId-scoped;
     // status/semester filtering happens in the pure builder).
     const records: NadGradeRecordLike[] = []
-    let last: admin.firestore.QueryDocumentSnapshot | undefined
+    let last: QueryDocumentSnapshot | undefined
     const PAGE = 1000
     const CAP = 30000
     for (;;) {

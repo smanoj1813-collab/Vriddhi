@@ -41,6 +41,12 @@
 //                              never from the document's `role` field — that
 //                              field is manager-writable and could not mint
 //                              a claim without becoming an escalation path.
+//                              The email anchor among these lookups is only
+//                              honoured when the caller's Auth email is
+//                              VERIFIED: an unverified email proves nothing
+//                              about who registered it, so it must never be
+//                              the thread that ties a stranger's account to
+//                              a manager-written staff profile.
 // A caller can therefore only obtain the role/college the application has
 // already recorded for them — never a higher one.
 //
@@ -49,7 +55,8 @@
 // `auditAndRepairIdentities`.
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, Firestore } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import {
   COLLECTION_ROLE,
@@ -182,6 +189,32 @@ export function resolveIdentityTarget(facts: IdentityLookupFacts): IdentityTarge
 // ─── Profile lookup ─────────────────────────────────────────────────────────
 
 /**
+ * The field anchors tried against a profile collection, in trust order.
+ *
+ * The email anchor is included ONLY when the caller's Auth email is
+ * verified. The profile-side email was manager-written, but that proves
+ * nothing about the CALLER: with open sign-up enabled, anyone can register
+ * an unverified account under a staff member's email and then match their
+ * profile here — minting the staff role onto the stranger's uid. The uid
+ * anchors need no such gate: they require the profile to have been linked
+ * to this exact Auth account by whoever provisioned it.
+ *
+ * Pure, so the gate is pinned by unit tests (test/selfIdentity.test.ts).
+ */
+export function profileLookupAnchors(
+  uid: string,
+  email: string | null,
+  emailVerified: boolean,
+): Array<{ field: (typeof PROFILE_UID_FIELDS)[number]; value: string }> {
+  const anchors: Array<{ field: (typeof PROFILE_UID_FIELDS)[number]; value: string }> = [
+    { field: 'uid', value: uid },
+    { field: 'userId', value: uid },
+  ]
+  if (email && emailVerified) anchors.push({ field: 'email', value: email })
+  return anchors
+}
+
+/**
  * Find the first profile document that describes this account, walking the
  * collections in the client's resolution order. Per collection the anchors
  * are tried in the SAME order the web client uses
@@ -189,21 +222,17 @@ export function resolveIdentityTarget(facts: IdentityLookupFacts): IdentityTarge
  * share of legacy profiles are keyed BY the auth uid and carry no uid field
  * at all, which made them invisible to this repair exactly when the sign-in
  * resolver recognised them — then uid/userId fields, and the email anchor
- * last: it is how the identity repair resolves accounts, and a manager-set
- * email on a profile is as trustworthy as the uid link for THIS decision,
- * because both can only have been written by someone who already had
- * manager rights inside a tenant.
+ * last, gated on a verified Auth email (see `profileLookupAnchors`): a
+ * manager-set email on a profile is only as trustworthy as the caller's
+ * proof that the email is theirs.
  */
 async function findProfileDocument(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   uid: string,
   email: string | null,
+  emailVerified: boolean,
 ): Promise<{ collection: string; data: Record<string, unknown> } | null> {
-  const values: Array<{ field: (typeof PROFILE_UID_FIELDS)[number]; value: string }> = [
-    { field: 'uid', value: uid },
-    { field: 'userId', value: uid },
-  ]
-  if (email) values.push({ field: 'email', value: email })
+  const values = profileLookupAnchors(uid, email, emailVerified)
 
   for (const collectionName of PROFILE_FALLBACK_COLLECTIONS) {
     // (a) document id == uid — the legacy provisioning shape.
@@ -271,12 +300,15 @@ async function findProfileDocument(
  * ESCALATED to.
  */
 async function findOfficeRosterDocument(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   uid: string,
   email: string | null,
+  emailVerified: boolean,
 ): Promise<{ collection: string; data: Record<string, unknown> } | null> {
+  // Same email gate as the profile lookup: an unverified email must not be
+  // the thread that ties a stranger's account to an office roster row.
   const anchors: Array<{ field: 'uid' | 'email'; value: string }> = [{ field: 'uid', value: uid }]
-  if (email) anchors.push({ field: 'email', value: email })
+  if (email && emailVerified) anchors.push({ field: 'email', value: email })
 
   for (const { field, value } of anchors) {
     try {
@@ -304,10 +336,10 @@ export const syncMyIdentity = onCall(
     if (!request.auth?.uid) {
       throw new HttpsError('unauthenticated', 'Authentication required')
     }
-    const db = admin.firestore()
+    const db = getFirestore()
     const uid = request.auth.uid
 
-    const auth = admin.auth()
+    const auth = getAuth()
     const current = await auth.getUser(uid)
     const existingClaims = (current.customClaims || {}) as Record<string, unknown>
     const currentRole = normalizeRole(existingClaims.role)
@@ -315,6 +347,11 @@ export const syncMyIdentity = onCall(
     const email =
       normalizeEmail(current.email) ||
       (request.auth.token.email ? normalizeEmail(request.auth.token.email) : null)
+    // The email anchors below are only as strong as the caller's proof of
+    // owning the email. `emailVerified` on the Auth record is authoritative;
+    // the token's `email_verified` claim is the same fact from the session.
+    const emailVerified =
+      current.emailVerified === true || request.auth.token.email_verified === true
 
     const marker = await db.collection(SUPERADMIN_MARKER).doc(uid).get()
     const isSuperadminProfile = marker.exists
@@ -333,12 +370,12 @@ export const syncMyIdentity = onCall(
 
     let profileDoc: { collection: string; data: Record<string, unknown> } | null = null
     if (!isSuperadminProfile && !usersComplete) {
-      profileDoc = await findProfileDocument(db, uid, email)
+      profileDoc = await findProfileDocument(db, uid, email, emailVerified)
       // The office roster lives under the college, so the loop above can never
       // reach it. An office account with no users document — or a users
       // document missing its college — has nothing else to be repaired from.
       if (!profileDoc) {
-        profileDoc = await findOfficeRosterDocument(db, uid, email)
+        profileDoc = await findOfficeRosterDocument(db, uid, email, emailVerified)
       }
     }
 

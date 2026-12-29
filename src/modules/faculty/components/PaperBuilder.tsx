@@ -1,6 +1,7 @@
 // src/modules/faculty/components/PaperBuilder.tsx
-// FIXED v4: PaperQuestion stripped-down in types/assessment.ts (no id/difficulty/negativeMarks/sectionId)
-//           → use 'as any' on all PaperQuestion object literals and runtime access
+// Sections hold AssessmentQuestion rows (src/types/assessment.ts), which carry
+// the answer metadata (correctAnswer/tolerance) alongside bank fields — no
+// casts needed when building section questions.
 
 import React, { useState } from 'react';
 import {
@@ -130,8 +131,8 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
 
   const addQuestionToSection = (question: AssessmentQuestion, sectionId: string) => {
     if (selectedQuestions.has(question.id)) return;
-    // FIX v4: build as plain object then cast as any — bypasses PaperQuestion excess property check
-    const paperQuestion = {
+    const paperQuestion: AssessmentQuestion = {
+      id: question.id,
       questionId: question.id,
       questionText: question.questionText,
       questionType: question.questionType,
@@ -144,35 +145,35 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
       order: 0,
       // Answer metadata remains in the staff-only paper. Student delivery strips
       // it in the assessment callable before returning any question payload.
-      correctAnswer: (question as any).correctAnswer ?? question.answer,
+      correctAnswer: question.correctAnswer ?? question.answer,
       explanation: question.explanation,
-      tolerance: (question as any).tolerance,
+      tolerance: question.tolerance,
       difficulty: question.difficulty,
       negativeMarks: question.negativeMarks,
       sectionId,
-    } as any;
+    };
 
-    setSections((prev: any) =>
-      prev.map((s: any) =>
+    setSections((prev) =>
+      prev.map((s) =>
         s.id === sectionId
           ? { ...s, questions: [...(s.questions || []), paperQuestion], totalMarks: (s.totalMarks || 0) + (question.marks || 0) }
           : s
-      ) as any
+      )
     );
     setSelectedQuestions((prev) => new Set([...prev, question.id]));
   };
 
   const removeQuestionFromSection = (questionId: string, sectionId: string) => {
-    setSections((prev: any) =>
-      prev.map((s: any) => {
+    setSections((prev) =>
+      prev.map((s) => {
         if (s.id !== sectionId) return s;
-        const q = (s.questions || []).find((q: any) => q.questionId === questionId);
+        const q = (s.questions || []).find((q) => q.questionId === questionId);
         return {
           ...s,
-          questions: (s.questions || []).filter((q: any) => q.questionId !== questionId),
+          questions: (s.questions || []).filter((q) => q.questionId !== questionId),
           totalMarks: (s.totalMarks || 0) - (q?.marks || 0),
         };
-      }) as any
+      })
     );
     setSelectedQuestions((prev) => {
       const updated = new Set(prev);
@@ -186,11 +187,11 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
     const sectionId = result.source.droppableId;
     const section = sections.find((s) => s.id === sectionId);
     if (!section || !section.questions) return;
-    const qs = Array.from(section.questions as unknown as Array<any>);
+    const qs = Array.from(section.questions);
     const [reordered] = qs.splice(result.source.index, 1);
     qs.splice(result.destination.index, 0, reordered);
-    setSections((prev: any) =>
-      prev.map((s: any) => (s.id === sectionId ? { ...s, questions: qs } : s)) as any
+    setSections((prev) =>
+      prev.map((s) => (s.id === sectionId ? { ...s, questions: qs } : s))
     );
   };
 
@@ -216,8 +217,7 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
           title: s.title,
           description: s.description || undefined,
           instructions: s.instructions || undefined,
-          // FIX v4: cast questions to any[] to access runtime-only fields
-          questions: ((s.questions || []) as any[]).map((q: any, idx: number) => ({
+          questions: (s.questions || []).map((q, idx) => ({
             questionId: q.questionId,
             questionText: q.questionText,
             questionType: q.questionType,
@@ -307,12 +307,12 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
     }
   };
 
-  const canReview = ['admin', 'superadmin', 'hod', 'principal'].includes(String((user as any)?.role || ''));
+  const canReview = ['admin', 'superadmin', 'hod', 'principal'].includes(String(user?.role || ''));
 
   // Canonical workflow state. `verificationStatus` is authoritative
   // (submitted-for-approval / approved-by-hod / rejected-by-hod /
   // modification-requested / not-required); `status` is the legacy fallback.
-  const paperWorkflowState = (paper: any): string =>
+  const paperWorkflowState = (paper: { verificationStatus?: string; status?: string }): string =>
     paper.verificationStatus || (paper.status === 'published' ? 'approved-by-hod' : paper.status || 'draft');
 
   return (
@@ -336,7 +336,7 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
             <Alert severity="info">No papers yet. Create a paper from approved questions.</Alert>
           )}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-            {papers.map((paper: any) => {
+            {papers.map((paper) => {
               const wf = paperWorkflowState(paper);
               const published = paper.status === 'published';
               const chipLabel = published ? 'Published' : WORKFLOW_LABELS[wf] || wf;
@@ -360,7 +360,7 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
                   <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
                     <Chip size="small" label={`${paper.totalMarks || 0} marks`} />
                     <Chip size="small" label={`${paper.duration || paper.durationMinutes || 0} min`} />
-                    <Chip size="small" label={`${paper.totalQuestions || paper.sections?.reduce((sum: number, section: any) => sum + (section.questions?.length || 0), 0) || 0} questions`} />
+                    <Chip size="small" label={`${paper.totalQuestions || paper.sections?.reduce((sum: number, section) => sum + (section.questions?.length || 0), 0) || 0} questions`} />
                   </Stack>
                   <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
                     {!published && EDITABLE_WORKFLOW_STATES.includes(wf) && (
@@ -532,16 +532,15 @@ const PaperBuilder: React.FC<PaperBuilderProps> = ({ collegeId, subjectId }) => 
                         <AccordionDetails>
                           <TextField size="small" label="Section Title" value={section.title}
                             onChange={(e) => {
-                              setSections((prev: any) =>
-                                prev.map((s: any) => (s.id === section.id ? { ...s, title: e.target.value } : s)) as any
+                              setSections((prev) =>
+                                prev.map((s) => (s.id === section.id ? { ...s, title: e.target.value } : s))
                               );
                             }}
                             sx={{ mb: 2 }} fullWidth />
                           <Droppable droppableId={section.id}>
                             {(provided) => (
                               <List {...provided.droppableProps} ref={provided.innerRef} dense>
-                                {/* FIX v4: map over questions as any[] to access runtime-only fields */}
-                                {(section.questions || []).map((q: any, idx: number) => {
+                                {(section.questions || []).map((q, idx) => {
                                   const draggableId = (q.questionId || q.id || `q-${idx}`) as string;
                                   return (
                                     <Draggable key={draggableId} draggableId={draggableId} index={idx}>

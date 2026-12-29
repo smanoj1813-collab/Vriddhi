@@ -1,6 +1,7 @@
 // Self-service staff settings. Identity, tenancy, role and academic assignments
 // are never payload fields, and no partial profile/identity document is created.
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentSnapshot, FieldValue } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https'
 import * as logger from 'firebase-functions/logger'
 import { normalizeEmail, normalizeRole, pickCollegeId } from './identityShared'
@@ -14,7 +15,7 @@ const PROFILE_COLLECTIONS: Record<string, string[]> = {
 const FACULTY_PREFS = ['classes', 'attendance', 'assignments', 'announcements']
 const ADMIN_PREFS = ['emailAssessments', 'smsAttendance', 'weeklyReports', 'milestoneAlerts', 'maintenance', 'pushEnabled']
 type Row = Record<string, unknown>
-type Snapshot = admin.firestore.DocumentSnapshot
+type Snapshot = DocumentSnapshot
 
 export function parseStaffProfileUpdate(value: unknown): Row {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -78,7 +79,7 @@ async function resolveStaffIdentity(request: CallableRequest): Promise<StaffIden
     throw new HttpsError('failed-precondition', 'Refresh your sign-in to resolve your college before editing settings')
   }
   const email = normalizeEmail(token.email)
-  const db = admin.firestore()
+  const db = getFirestore()
   const user = await db.collection('users').doc(uid).get()
   const userData = user.data()
   if (userData && (normalizeRole(userData.role) !== role
@@ -147,8 +148,8 @@ export const getMyStaffSettings = onCall(OPTIONS, async request => settingsFor(a
 export const updateMyStaffProfile = onCall(OPTIONS, async request => {
   const patch = parseStaffProfileUpdate(request.data)
   const identity = await resolveStaffIdentity(request)
-  const db = admin.firestore()
-  const updates = { ...patch, updatedAt: admin.firestore.FieldValue.serverTimestamp() }
+  const db = getFirestore()
+  const updates = { ...patch, updatedAt: FieldValue.serverTimestamp() }
   const batch = db.batch()
   // Preconditions close the lookup/write race: reassigned or concurrently
   // changed profiles require a fresh lookup, never an overwrite of a new owner.
@@ -181,7 +182,7 @@ export const updateMyStaffProfile = onCall(OPTIONS, async request => {
       // This extra read occurs only for name edits, not preference saves.
       authDisplayNameSynced = false
       for (let attempt = 0; attempt < 3; attempt++) {
-        await admin.auth().updateUser(identity.uid, { displayName })
+        await getAuth().updateUser(identity.uid, { displayName })
         const latestName = text((await canonical.get()).data()?.name)
         if (latestName === displayName) { authDisplayNameSynced = true; break }
         if (!latestName) break

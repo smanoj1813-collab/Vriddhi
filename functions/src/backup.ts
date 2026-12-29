@@ -13,7 +13,7 @@
 // enable Firestore PITR in the console for 7-day point-in-time reads.
 // Test a restore into a scratch database before the first customer.
 
-import * as admin from 'firebase-admin'
+import { getApp } from 'firebase-admin/app'
 import * as logger from 'firebase-functions/logger'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 
@@ -29,7 +29,7 @@ export async function runFirestoreExport(bucket: string): Promise<{ started: boo
   const outputUri = backupOutputUri(bucket)
   if (!outputUri) return { started: false, reason: 'BACKUP_BUCKET is not set or not a gs:// URI' }
 
-  const app = admin.app()
+  const app = getApp()
   const projectId = String(app.options.projectId || process.env.GCLOUD_PROJECT || '')
   if (!projectId) return { started: false, reason: 'Project id unavailable' }
   const credential = app.options.credential

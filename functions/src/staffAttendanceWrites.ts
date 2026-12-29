@@ -34,7 +34,7 @@
 // different collection and is unaffected.
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { normalizeRole, withApiVersion, IDENTITY_API_VERSION } from './identityShared'
 
@@ -206,7 +206,7 @@ export function buildAttendanceDocument(
 
 /** Resolve the superadmin marker the same way the rules' exists() does. */
 async function superadminDocExists(uid: string): Promise<boolean> {
-  const doc = await admin.firestore().collection('superadmins').doc(uid).get()
+  const doc = await getFirestore().collection('superadmins').doc(uid).get()
   return doc.exists
 }
 
@@ -254,12 +254,12 @@ export const saveMyStaffAttendance = onCall(
     }
 
     const docId = staffAttendanceDocId(decision.collegeId, decision.facultyId, String(raw.date))
-    const ref = admin.firestore().collection(STAFF_ATTENDANCE_COLLECTION).doc(docId)
-    const now = admin.firestore.Timestamp.now()
+    const ref = getFirestore().collection(STAFF_ATTENDANCE_COLLECTION).doc(docId)
+    const now = Timestamp.now()
     const doc = buildAttendanceDocument(raw, decision, caller, new Date().toISOString())
 
     try {
-      await admin.firestore().runTransaction(async (tx) => {
+      await getFirestore().runTransaction(async (tx) => {
         const existing = await tx.get(ref)
         const toWrite: Record<string, unknown> = { ...doc, updatedAt: now }
         // createdAt stays meaningful: first write only.

@@ -29,8 +29,8 @@
 //     student is told to retry and keeps the credit.
 
 import express, { Response } from 'express'
-import * as admin from 'firebase-admin'
 import { FieldValue, Timestamp } from 'firebase-admin/firestore'
+import { getStorage } from 'firebase-admin/storage'
 import { db } from '../config/firebase'
 import { verifyAuth, requireRole, AuthenticatedRequest, resolveCollegeId, assertCollegeAccess } from '../middleware/auth'
 import { resumeEditorLimiter, resumePdfLimiter } from '../middleware/rateLimit'
@@ -434,7 +434,7 @@ export const resumePdfHandler = async (req: AuthenticatedRequest, res: Response)
       renderTimeoutMs: RENDER_TIMEOUT_MS,
     })
 
-    const file = admin.storage().bucket().file(storagePath)
+    const file = getStorage().bucket().file(storagePath)
     await file.save(buffer, {
       contentType: 'application/pdf',
       resumable: false,
@@ -511,7 +511,7 @@ router.get('/downloads/:id/file', requireRole(...STUDENT_ROLES, ...STAFF_VIEW_RO
       res.status(409).json({ error: 'not_ready', message: 'That PDF was not generated successfully.' })
       return
     }
-    const file = admin.storage().bucket().file(String(d.storagePath))
+    const file = getStorage().bucket().file(String(d.storagePath))
     const [exists] = await file.exists()
     if (!exists) {
       res.status(410).json({ error: 'gone', message: 'That PDF has expired. Generate a fresh one.' })

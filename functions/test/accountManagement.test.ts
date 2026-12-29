@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { stripMustChangePassword } from '../src/identityShared'
+import { resolveCallerIdentity, stripMustChangePassword } from '../src/identityShared'
 
 test('stripMustChangePassword removes only the mustChangePassword claim', () => {
   const claims = {
@@ -41,4 +41,62 @@ test('stripMustChangePassword preserves identity: false flags and custom claims'
   }
   const next = stripMustChangePassword(claims)
   assert.deepEqual(next, { role: 'faculty', collegeId: 'c2', department: 'Commerce' })
+})
+
+// ─── resolveCallerIdentity (verifyCaller's pure decision) ───────────────────
+// Claim-first because the Firestore rules enforce the token claims: the
+// users-document role must never widen or narrow what the token already
+// says. The document survives only for pre-claims tokens.
+
+test('resolveCallerIdentity prefers the token claim over the users document', () => {
+  const identity = resolveCallerIdentity({
+    claimRole: 'faculty',
+    claimCollegeId: 'college-claim',
+    usersDoc: { role: 'student', collegeId: 'college-doc', name: 'Doc Name' },
+    hasSuperadminMarker: false,
+  })
+  assert.deepEqual(identity, { role: 'faculty', collegeId: 'college-claim', name: 'Doc Name' })
+})
+
+test('resolveCallerIdentity falls back to the document when the token has no claim', () => {
+  const identity = resolveCallerIdentity({
+    claimRole: null,
+    claimCollegeId: null,
+    usersDoc: { role: 'Teacher', collegeId: '  college-a  ' },
+    hasSuperadminMarker: false,
+  })
+  assert.equal(identity?.role, 'faculty') // canonicalised spelling
+  assert.equal(identity?.collegeId, 'college-a') // trimmed
+})
+
+test('resolveCallerIdentity trusts a claim when the document is gone', () => {
+  const identity = resolveCallerIdentity({
+    claimRole: 'hod',
+    claimCollegeId: 'college-9',
+    usersDoc: null,
+    hasSuperadminMarker: false,
+  })
+  assert.deepEqual(identity, { role: 'hod', collegeId: 'college-9', name: undefined })
+})
+
+test('resolveCallerIdentity resolves the superadmin marker as the last resort', () => {
+  const identity = resolveCallerIdentity({
+    claimRole: null,
+    claimCollegeId: null,
+    usersDoc: null,
+    hasSuperadminMarker: true,
+  })
+  assert.equal(identity?.role, 'superadmin')
+})
+
+test('resolveCallerIdentity returns null when nothing resolves the caller', () => {
+  assert.equal(
+    resolveCallerIdentity({
+      claimRole: null,
+      claimCollegeId: null,
+      usersDoc: null,
+      hasSuperadminMarker: false,
+    }),
+    null,
+  )
 })

@@ -24,7 +24,7 @@
 import { shouldWritePlatformStats } from './platformStatsGuard'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { logger } from 'firebase-functions'
-import * as admin from 'firebase-admin'
+import { getFirestore, Query } from 'firebase-admin/firestore'
 
 import { AI_CACHE_STATS_DOC_PATH } from './ai/contentEngine'
 
@@ -96,13 +96,13 @@ export function rankTopColleges(rows: PlatformTopCollege[], limit = TOP_COLLEGES
     .slice(0, limit)
 }
 
-async function countQuery(query: admin.firestore.Query): Promise<number> {
+async function countQuery(query: Query): Promise<number> {
   const snapshot = await query.count().get()
   return snapshot.data().count
 }
 
 async function collectPlatformStats(): Promise<PlatformStats> {
-  const db = admin.firestore()
+  const db = getFirestore()
 
   const [totalColleges, activeColleges, suspendedColleges, totalStudents, totalFaculty, totalAdmins] =
     await Promise.all([
@@ -188,8 +188,8 @@ export const refreshPlatformStats = onSchedule(
   async () => {
     try {
       const stats = await collectPlatformStats()
-      const ref = admin.firestore().collection(PLATFORM_STATS_COLLECTION).doc(PLATFORM_STATS_DOC)
-      const written = await admin.firestore().runTransaction(async transaction => {
+      const ref = getFirestore().collection(PLATFORM_STATS_COLLECTION).doc(PLATFORM_STATS_DOC)
+      const written = await getFirestore().runTransaction(async transaction => {
         const previous = (await transaction.get(ref)).data()
         if (!shouldWritePlatformStats(previous, { ...stats })) return false
         transaction.set(ref, stats)

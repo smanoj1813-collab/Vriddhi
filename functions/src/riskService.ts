@@ -1,4 +1,5 @@
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
+import { getAuth, UserRecord } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError } from 'firebase-functions/v2/https'
 import { createHash } from 'node:crypto'
@@ -15,7 +16,7 @@ import {
 } from './riskCore'
 
 export const riskHash = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
-const db = () => admin.firestore()
+const db = () => getFirestore()
 const validId = (s: string) => !!s && s.length <= 200 && !s.includes('/')
 const rowsOf = (snap: FirebaseFirestore.QuerySnapshot): RiskRow[] => snap.docs.map(d => ({ ...d.data(), id: d.id }))
 const SOURCE_LABELS: Record<string, string> = {
@@ -44,7 +45,7 @@ export async function readRiskRows(ctx: RiskReadContext, source: string, query: 
     return []
   }
 }
-export function personFromAuth(record: admin.auth.UserRecord): RiskPerson | null {
+export function personFromAuth(record: UserRecord): RiskPerson | null {
   const role = normalizeRole(record.customClaims?.role), collegeId = text(record.customClaims?.collegeId)
   if (record.disabled || !['faculty', 'mentor', 'student', 'hod', 'admin', 'principal'].includes(role) || !validId(collegeId)) return null
   return { uid: record.uid, collegeId, role, name: record.displayName || 'Campus member', aliases: [record.uid],
@@ -53,7 +54,7 @@ export function personFromAuth(record: admin.auth.UserRecord): RiskPerson | null
 /** Roles/tenancy always come from current Auth claims. Staff aliases and a
  * faculty's teaching department may additionally come from management-owned
  * profiles. HOD authority NEVER falls back to an editable users profile. */
-export async function resolveRiskPerson(record: admin.auth.UserRecord): Promise<RiskPerson | null> {
+export async function resolveRiskPerson(record: UserRecord): Promise<RiskPerson | null> {
   const person = personFromAuth(record)
   if (!person) return null
   if (['faculty', 'mentor'].includes(person.role)) {
@@ -81,7 +82,7 @@ export async function resolveRiskPerson(record: admin.auth.UserRecord): Promise<
 }
 export async function requireRiskPerson(uid?: string): Promise<RiskPerson> {
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in to view academic alerts')
-  const person = await resolveRiskPerson(await admin.auth().getUser(uid))
+  const person = await resolveRiskPerson(await getAuth().getUser(uid))
   if (!person) throw new HttpsError('permission-denied', 'Academic alerts require a verified college academic account')
   return person
 }
@@ -125,7 +126,7 @@ export async function loadCollegeRiskEvidence(collegeId: string): Promise<Colleg
     const hints = await collegeQuery('users').where('role', 'in', ['hod', 'admin', 'principal']).limit(201).get()
     if (hints.size > 200) ctx.coverage.push('The supervisor directory exceeded its read limit. Some escalation recipients may be missing.')
     for (let i = 0; i < Math.min(hints.size, 200); i += 100) {
-      const records = await admin.auth().getUsers(hints.docs.slice(i, i + 100).map(d => ({ uid: d.id })))
+      const records = await getAuth().getUsers(hints.docs.slice(i, i + 100).map(d => ({ uid: d.id })))
       for (const record of records.users) {
         const person = personFromAuth(record)
         if (person && person.collegeId === collegeId && ['hod', 'admin', 'principal'].includes(person.role)) ctx.supervisors.push(person)
@@ -307,7 +308,7 @@ export async function filterReadableRiskAlerts(person: RiskPerson, alerts: RiskR
   const subjects = [...new Set(possible.filter(a => a.subjectUid !== person.uid).map(a => text(a.subjectUid)))]
   const current = new Map<string, RiskPerson>()
   for (const uid of subjects) {
-    try { const subject = await resolveRiskPerson(await admin.auth().getUser(uid)); if (subject) current.set(uid, subject) }
+    try { const subject = await resolveRiskPerson(await getAuth().getUser(uid)); if (subject) current.set(uid, subject) }
     catch (error) { logger.warn('[academicRisk] subject scope unavailable', { uid, error: String(error) }) }
   }
   return possible.filter(a => {

@@ -2,6 +2,7 @@
 // Tabs (All / My / PYQ / Linked) each drive their own query. Bulk entry goes
 // through "Upload Questions" only — the duplicate "Paste Import" was removed.
 
+import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
 import React, { useState, useEffect, useCallback } from 'react';
 import AssignedPyqPapersPanel from '@/shared/components/pyq/AssignedPyqPapersPanel';
 import {
@@ -117,7 +118,7 @@ const FacultyQuestionBank: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  const [lastDoc, setLastDoc] = useState<unknown>(null);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot<DocumentData> | null>(null);
 
   const [filters, setFilters] = useState<QuestionFilters>({});
   const [showFilters, setShowFilters] = useState(false);
@@ -244,7 +245,7 @@ const FacultyQuestionBank: React.FC = () => {
       if (reset) setQuestions(result.data);
       else setQuestions(prev => [...prev, ...result.data]);
 
-      setLastDoc(result.lastDoc);
+      setLastDoc(result.lastDoc ?? null);
       setHasMore(!!result.hasMore);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';

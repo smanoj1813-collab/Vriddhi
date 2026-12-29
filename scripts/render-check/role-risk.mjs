@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React, { act } from 'react';
+import { loadAllDictionaries } from './dictionaries.mjs';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -143,8 +144,8 @@ try {
         }
       }
       check('Super Admin sidebar: all 23 intended destinations remain reachable without additional callable requests', () => {
-        const layout = readFileSync(path.join(root, 'src/shared/components/Layout.tsx'), 'utf8');
-        const flatSource = layout.slice(layout.indexOf('const navItems:'), layout.indexOf('interface SidebarLeaf'));
+        const layout = readFileSync(path.join(root, 'src/shared/components/layout/navConfig.tsx'), 'utf8');
+        const flatSource = layout.slice(layout.indexOf('export const navItems'), layout.indexOf('export interface SidebarLeaf'));
         const declared = [...flatSource.matchAll(/\{\s*label:\s*"[^"]+",\s*path:\s*"([^"]+)"[^\n]*roles:\s*\[[^\]]*"superadmin"[^\]]*\]/g)].map(match => match[1]);
         assert.equal(visited.length, 23); assert.equal(new Set(visited).size, 23);
         assert.deepEqual([...new Set(declared)].sort(), [...visited].sort());
@@ -207,7 +208,7 @@ try {
       mobileSettings.addEventListener('click', event => event.preventDefault(), { once: true });
       await view.click(mobileSettings);
       check('Super Admin mobile More: choosing a destination closes the sheet', () => assert.equal(view.q('[role="dialog"]'), null));
-      const { dictionaries } = await server.ssrLoadModule('/src/shared/i18n/translations.ts');
+      const dictionaries = await loadAllDictionaries(server);
       for (const language of ['hi', 'kn', 'ta', 'te', 'ml', 'en']) {
         await select(view.q('select'), language);
         check(`Super Admin groups: ${language} translates new headings and the sidebar control without changing access`, () => {

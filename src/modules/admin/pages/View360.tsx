@@ -124,7 +124,7 @@ function printToPDF(title: string) {
         <div class="logo">Vriddhi - Academic Management</div>
         <div class="date">Generated: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
       </div>
-      <h1>${title}</h1>
+      <h1>${escapeHtml(title)}</h1>
       <p class="subtitle">Institute Performance Analytics Report</p>
       ${content}
       <div style="margin-top: 40px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 11px; color: #94a3b8;">

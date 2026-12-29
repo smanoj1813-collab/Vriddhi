@@ -242,7 +242,7 @@ function ImageUploader({ images, onChange }: ImageUploaderProps) {
             <UploadIcon />
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp,image/gif"
               hidden
               onChange={handleFileChange}
               multiple

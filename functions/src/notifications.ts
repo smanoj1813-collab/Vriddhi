@@ -27,7 +27,7 @@
 // and the feed a student receives are computed by the same rules.
 // ------------------------------------------------------------------
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { enqueueMail } from './mail'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
@@ -57,7 +57,7 @@ const STAFF_ROLES = ['superadmin', 'admin', 'principal', 'hod', 'faculty', 'ment
 const BROADCAST_ROLES = ['superadmin', 'admin', 'principal', 'hod']
 
 async function resolveStaff(uid: string, token: Record<string, unknown>): Promise<AnnouncementStaff> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
   const collegeId = String(token.collegeId || user?.collegeId || '')
@@ -71,7 +71,7 @@ async function resolveStudent(
   uid: string,
   token: Record<string, unknown>
 ): Promise<NotificationStudent> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, students] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -166,7 +166,7 @@ type NotificationType = (typeof NOTIFICATION_TYPES)[number]
  * is rejected rather than treated as a college-wide broadcast.
  */
 export function announcementTargetsStudent(
-  announcement: admin.firestore.DocumentData,
+  announcement: DocumentData,
   student: NotificationStudent
 ): boolean {
   if (announcement.collegeId !== student.collegeId) return false
@@ -237,7 +237,7 @@ interface SerializedAnnouncement {
 
 function iso(value: unknown): string | null {
   if (!value) return null
-  if (value instanceof admin.firestore.Timestamp) return value.toDate().toISOString()
+  if (value instanceof Timestamp) return value.toDate().toISOString()
   if (value instanceof Date) return value.toISOString()
   if (typeof value === 'object' && value !== null && 'toDate' in value) {
     const converted = (value as { toDate: () => Date }).toDate()
@@ -249,7 +249,7 @@ function iso(value: unknown): string | null {
 
 export function serialize(
   id: string,
-  data: admin.firestore.DocumentData,
+  data: DocumentData,
   read: boolean
 ): SerializedAnnouncement {
   const cohort = data.cohort && typeof data.cohort === 'object' ? data.cohort : null
@@ -374,7 +374,7 @@ export const sendAnnouncement = onCall(
     // client-supplied estimate. The old UI guessed with
     // `Math.round(studentCount * 0.2)` for targeted sends, so "Sent to 40"
     // could describe an audience of 7.
-    const db = admin.firestore()
+    const db = getFirestore()
     const roster = await db
       .collection('students')
       .where('collegeId', '==', collegeId)
@@ -430,7 +430,7 @@ export const sendAnnouncement = onCall(
       createdBy: uid,
       recipientCount,
       readCount: 0,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     })
 
     // Optional email fan-out (announcement screen's "also email" choice).
@@ -470,8 +470,7 @@ export const listCollegeAnnouncements = onCall(
     const collegeId = staff.role === 'superadmin' ? requestedCollege : staff.collegeId
     if (!collegeId) throw new HttpsError('invalid-argument', 'collegeId is required')
 
-    const snap = await admin
-      .firestore()
+    const snap = await getFirestore()
       .collection('notifications')
       .where('collegeId', '==', collegeId)
       .limit(200)
@@ -493,7 +492,7 @@ export const deleteAnnouncement = onCall(
     if (!announcementId || announcementId.includes('/')) {
       throw new HttpsError('invalid-argument', 'A valid announcementId is required')
     }
-    const ref = admin.firestore().collection('notifications').doc(announcementId)
+    const ref = getFirestore().collection('notifications').doc(announcementId)
     const doc = await ref.get()
     if (!doc.exists) throw new HttpsError('not-found', 'Announcement not found')
     if (staff.role !== 'superadmin' && doc.data()?.collegeId !== staff.collegeId) {
@@ -515,7 +514,7 @@ export const setAnnouncementPinned = onCall(
     if (!announcementId || announcementId.includes('/')) {
       throw new HttpsError('invalid-argument', 'A valid announcementId is required')
     }
-    const ref = admin.firestore().collection('notifications').doc(announcementId)
+    const ref = getFirestore().collection('notifications').doc(announcementId)
     const doc = await ref.get()
     if (!doc.exists) throw new HttpsError('not-found', 'Announcement not found')
     if (staff.role !== 'superadmin' && doc.data()?.collegeId !== staff.collegeId) {
@@ -533,9 +532,8 @@ const MAX_FEED = 100
 
 async function loadAddressedAnnouncements(
   student: NotificationStudent
-): Promise<Array<{ id: string; data: admin.firestore.DocumentData }>> {
-  const snap = await admin
-    .firestore()
+): Promise<Array<{ id: string; data: DocumentData }>> {
+  const snap = await getFirestore()
     .collection('notifications')
     .where('collegeId', '==', student.collegeId)
     .limit(200)
@@ -557,7 +555,7 @@ export const getMyNotifications = onCall(
 
     // Read state lives in a per-recipient subcollection, so marking one read
     // cannot clear it for anyone else. One batched read for the whole feed.
-    const db = admin.firestore()
+    const db = getFirestore()
     const readSnapshots = await db.getAll(
       ...addressed.map((item) => db.collection('notifications').doc(item.id).collection('reads').doc(uid))
     )
@@ -589,7 +587,7 @@ export const markMyNotificationRead = onCall(
       throw new HttpsError('invalid-argument', 'A valid announcementId is required')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const announcementRef = db.collection('notifications').doc(announcementId)
     const readRef = announcementRef.collection('reads').doc(uid)
 
@@ -601,17 +599,17 @@ export const markMyNotificationRead = onCall(
         transaction.get(readRef),
       ])
       if (!announcement.exists) throw new HttpsError('not-found', 'Announcement not found')
-      if (!announcementTargetsStudent(announcement.data() as admin.firestore.DocumentData, student)) {
+      if (!announcementTargetsStudent(announcement.data() as DocumentData, student)) {
         throw new HttpsError('permission-denied', 'This announcement was not addressed to you')
       }
       if (existing.exists) return
       transaction.create(readRef, {
         uid,
         studentId: student.studentId,
-        readAt: admin.firestore.FieldValue.serverTimestamp(),
+        readAt: FieldValue.serverTimestamp(),
       })
       transaction.update(announcementRef, {
-        readCount: admin.firestore.FieldValue.increment(1),
+        readCount: FieldValue.increment(1),
       })
     })
 
@@ -628,7 +626,7 @@ export const markAllMyNotificationsRead = onCall(
     const addressed = await loadAddressedAnnouncements(student)
     if (addressed.length === 0) return { marked: 0 }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const readSnapshots = await db.getAll(
       ...addressed.map((item) => db.collection('notifications').doc(item.id).collection('reads').doc(uid))
     )
@@ -641,10 +639,10 @@ export const markAllMyNotificationsRead = onCall(
       batch.create(announcementRef.collection('reads').doc(uid), {
         uid,
         studentId: student.studentId,
-        readAt: admin.firestore.FieldValue.serverTimestamp(),
+        readAt: FieldValue.serverTimestamp(),
       })
       batch.update(announcementRef, {
-        readCount: admin.firestore.FieldValue.increment(1),
+        readCount: FieldValue.increment(1),
       })
       marked += 1
     })

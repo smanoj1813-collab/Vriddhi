@@ -5,6 +5,8 @@ import {
   LANGUAGES,
   getLanguageDefinition,
   isAppLanguage,
+  isDictionaryLoaded,
+  loadDictionary,
   normalizeLanguage,
   translate,
   type AppLanguage,
@@ -91,9 +93,31 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLanguageState(normalizeLanguage(next));
   }, []);
 
+  // Non-English dictionaries are lazy chunks (see i18n/translations.ts): the
+  // first switch to a locale renders in English until its chunk lands, then
+  // loadTick bumps `t` so the tree re-renders in the selected language. A
+  // failed load (offline) just leaves English in place — translate() already
+  // falls back per-key, and the font effect above is unaffected.
+  const [loadTick, setLoadTick] = useState(0);
+  useEffect(() => {
+    if (language === DEFAULT_LANGUAGE || isDictionaryLoaded(language)) return;
+    let live = true;
+    void loadDictionary(language)
+      .then(() => {
+        if (live) setLoadTick((n) => n + 1);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [language]);
+
   const t = useCallback(
     (key: TranslationKey, vars?: Record<string, string | number>) => translate(language, key, vars),
-    [language]
+    // loadTick is not read directly — it exists to bust the memo when a lazy
+    // dictionary registers, so `t` re-reads the populated registry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [language, loadTick]
   );
 
   const value = useMemo<LanguageContextValue>(

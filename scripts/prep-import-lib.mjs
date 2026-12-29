@@ -378,11 +378,23 @@ export function readZipEntries(buffer) {
   return { entries, total, zip64 }
 }
 
-/** Extracts one entry's bytes (stored or deflated). */
-export function readZipEntryData(buffer, entry) {
+/**
+ * Hard ceiling on one entry's inflated size (mirrors ZIP_MAX_ENTRY_BYTES in
+ * functions/src/utils/zipArchive.ts). The central directory's declared size
+ * is archive-controlled and can lie small, so the cap also binds the
+ * inflater itself — a few KB of zeros must not expand into gigabytes here.
+ */
+export const ZIP_MAX_ENTRY_BYTES = 64 * 1024 * 1024
+
+/** Extracts one entry's bytes (stored or deflated). `options.maxOutputLength` overrides the inflated-size ceiling. */
+export function readZipEntryData(buffer, entry, options = {}) {
   const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer)
   if (!entry || entry.isDir) return Buffer.alloc(0)
   if (entry.zip64) throw new Error(`ZIP64 entries are not supported (${entry.name}); re-zip without ZIP64.`)
+  const maxOutputLength = options.maxOutputLength ?? ZIP_MAX_ENTRY_BYTES
+  if (entry.size > maxOutputLength) {
+    throw new Error(`Entry "${entry.name}" declares ${entry.size} bytes — over the ${maxOutputLength}-byte safety limit.`)
+  }
   if (buf.readUInt32LE(entry.localOffset) !== SIG_LOCAL) {
     throw new Error(`Corrupt local header for "${entry.name}".`)
   }
@@ -390,8 +402,22 @@ export function readZipEntryData(buffer, entry) {
   const extraLen = buf.readUInt16LE(entry.localOffset + 28)
   const start = entry.localOffset + 30 + nameLen + extraLen
   const raw = buf.subarray(start, start + entry.compSize)
-  if (entry.method === 0) return Buffer.from(raw)
-  if (entry.method === 8) return inflateRawSync(raw)
+  if (entry.method === 0) {
+    if (raw.length > maxOutputLength) {
+      throw new Error(`Entry "${entry.name}" exceeds the ${maxOutputLength}-byte safety limit; refusing to unpack it.`)
+    }
+    return Buffer.from(raw)
+  }
+  if (entry.method === 8) {
+    try {
+      return inflateRawSync(raw, { maxOutputLength })
+    } catch (err) {
+      if (err?.code === 'ERR_BUFFER_TOO_LARGE') {
+        throw new Error(`Entry "${entry.name}" inflates past the ${maxOutputLength}-byte safety limit (possible zip bomb); refusing to unpack it.`)
+      }
+      throw err
+    }
+  }
   throw new Error(`Unsupported ZIP compression method ${entry.method} for "${entry.name}".`)
 }
 

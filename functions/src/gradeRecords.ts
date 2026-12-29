@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import * as admin from 'firebase-admin'
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { resolveCollegeSchemesOnServer } from './schemePacks'
 import { selectCollegeScheme } from './academic/collegeSchemes'
@@ -64,7 +64,7 @@ async function resolveGradeStaff(
   token: Record<string, unknown>,
   stage: GradeStage,
 ): Promise<GradeStaff> {
-  const userDoc = await admin.firestore().collection('users').doc(uid).get()
+  const userDoc = await getFirestore().collection('users').doc(uid).get()
   const user = userDoc.data()
   const role = String(token.role || user?.role || '')
     .trim()
@@ -180,7 +180,7 @@ export function deterministicGradeRecordId(
 }
 
 function iso(value: unknown): string {
-  if (value instanceof admin.firestore.Timestamp) return value.toDate().toISOString()
+  if (value instanceof Timestamp) return value.toDate().toISOString()
   return ''
 }
 
@@ -203,8 +203,7 @@ export const listManagedGradeRecords = onCall(
     if (!collegeId || (status && !['draft', 'published'].includes(status))) {
       throw new HttpsError('invalid-argument', 'College or status is invalid')
     }
-    let query: FirebaseFirestore.Query = admin
-      .firestore()
+    let query: FirebaseFirestore.Query = getFirestore()
       .collection('gradeRecords')
       .where('collegeId', '==', collegeId)
     if (status) query = query.where('status', '==', status)
@@ -266,7 +265,7 @@ export const saveDraftGradeRecords = onCall(
         throw new HttpsError('invalid-argument', 'Duplicate student/course grade in request')
       duplicateIds.add(id)
     })
-    const db = admin.firestore()
+    const db = getFirestore()
     const studentIds = [...new Set(records.map((record) => record.studentId))]
     const studentRefs = studentIds.map((id) => db.collection('students').doc(id))
     const refs = records.map((record) =>
@@ -325,9 +324,9 @@ export const saveDraftGradeRecords = onCall(
           status: 'draft',
           createdBy: existing[index].exists ? existing[index].data()?.createdBy || uid : uid,
           createdAt: existing[index].exists
-            ? existing[index].data()?.createdAt || admin.firestore.FieldValue.serverTimestamp()
-            : admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            ? existing[index].data()?.createdAt || FieldValue.serverTimestamp()
+            : FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
           updatedBy: uid,
         })
         transaction.create(auditRefs[index], {
@@ -339,7 +338,7 @@ export const saveDraftGradeRecords = onCall(
           action: existing[index].exists ? 'draft_updated' : 'draft_created',
           snapshot: { ...record, ...derived[index], ...provenance },
           performedBy: uid,
-          performedAt: admin.firestore.FieldValue.serverTimestamp(),
+          performedAt: FieldValue.serverTimestamp(),
         })
       })
       return {
@@ -359,7 +358,7 @@ export const publishGradeRecords = onCall(
     const staff = await resolveGradeStaff(uid, request.auth?.token || {}, 'publish')
     const ids = recordIds(request.data?.ids)
     if (ids.length < 1) throw new HttpsError('invalid-argument', 'Choose at least one draft record')
-    const db = admin.firestore()
+    const db = getFirestore()
     const refs = ids.map((id) => db.collection('gradeRecords').doc(id))
     const auditRefs = ids.map(() => db.collection('gradeRecordAudit').doc())
     await db.runTransaction(async (transaction) => {
@@ -414,9 +413,9 @@ export const publishGradeRecords = onCall(
         transaction.update(ref, {
           ...verified[index],
           status: 'published',
-          publishedAt: admin.firestore.FieldValue.serverTimestamp(),
+          publishedAt: FieldValue.serverTimestamp(),
           publishedBy: uid,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         })
         transaction.create(auditRefs[index], {
           gradeRecordId: ref.id,
@@ -427,7 +426,7 @@ export const publishGradeRecords = onCall(
           action: 'published',
           snapshot: verified[index],
           performedBy: uid,
-          performedAt: admin.firestore.FieldValue.serverTimestamp(),
+          performedAt: FieldValue.serverTimestamp(),
         })
       })
     })
@@ -443,7 +442,7 @@ export const deleteDraftGradeRecords = onCall(
     const staff = await resolveGradeStaff(uid, request.auth?.token || {}, 'publish')
     const ids = recordIds(request.data?.ids)
     if (ids.length < 1) throw new HttpsError('invalid-argument', 'Choose at least one draft record')
-    const db = admin.firestore()
+    const db = getFirestore()
     const refs = ids.map((id) => db.collection('gradeRecords').doc(id))
     const auditRefs = ids.map(() => db.collection('gradeRecordAudit').doc())
     await db.runTransaction(async (transaction) => {
@@ -469,7 +468,7 @@ export const deleteDraftGradeRecords = onCall(
           action: 'draft_deleted',
           deletedSnapshot: data,
           performedBy: uid,
-          performedAt: admin.firestore.FieldValue.serverTimestamp(),
+          performedAt: FieldValue.serverTimestamp(),
         })
       })
     })

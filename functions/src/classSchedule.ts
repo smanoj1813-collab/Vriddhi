@@ -33,7 +33,7 @@
 // can be unit-tested without a Firestore emulator — see functions/test/
 // classSchedule.test.ts.
 
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentData, DocumentSnapshot, Firestore, Query, QuerySnapshot, Timestamp } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import {
@@ -326,7 +326,7 @@ export function buildSessionDoc(
   date: string,
   now: Date = new Date(),
   assignmentId?: string
-): admin.firestore.DocumentData {
+): DocumentData {
   const day = coerceDayOfWeek(slot.dayOfWeek)
   const start = text(slot.startTime)
   const end = text(slot.endTime)
@@ -393,7 +393,7 @@ export interface SlotAssignmentConfig {
 
 /** Accepts Timestamps, Date objects, ISO strings and yyyy-mm-dd keys. */
 export function parseSlotDeadline(value: unknown): Date | null {
-  if (value instanceof admin.firestore.Timestamp) return value.toDate()
+  if (value instanceof Timestamp) return value.toDate()
   if (value instanceof Date) return value
   const raw = String(value ?? '').trim()
   if (!raw) return null
@@ -432,7 +432,7 @@ export function buildScheduleAssignmentDoc(
   config: SlotAssignmentConfig,
   facultyUid: string,
   now: Date = new Date()
-): admin.firestore.DocumentData {
+): DocumentData {
   const branch = text(slot.branch)
   const batch = text(slot.batch)
   const division = text(slot.division)
@@ -457,7 +457,7 @@ export function buildScheduleAssignmentDoc(
     type: 'assignment',
     targetType: 'cohort',
     cohort,
-    deadline: admin.firestore.Timestamp.fromDate(config.deadline),
+    deadline: Timestamp.fromDate(config.deadline),
     allowResubmission: false,
     scheduleId: slot.id,
     collegeId: text(slot.collegeId),
@@ -481,7 +481,7 @@ async function resolveSlotFacultyAuthUid(slot: WeeklySlot): Promise<string> {
   const profileId = text(slot.facultyId)
   if (!profileId) return ''
   try {
-    const doc = await admin.firestore().collection('faculty').doc(profileId).get()
+    const doc = await getFirestore().collection('faculty').doc(profileId).get()
     const uid = String(doc.data()?.uid || '').trim()
     if (uid) return uid
   } catch (error) {
@@ -766,7 +766,7 @@ export function needsStaffProfileLookup(input: {
  * must never be able to grant itself a privilege).
  */
 async function resolveLegacyStaffProfile(uid: string, email: string): Promise<LegacyStaffProfile | null> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const anchors: Array<{ field: string; value: string }> = [
     { field: 'uid', value: uid },
     { field: 'userId', value: uid },
@@ -831,7 +831,7 @@ async function resolveLegacyStaffProfile(uid: string, email: string): Promise<Le
  */
 export async function loadFacultyAliases(uid: string): Promise<string[]> {
   const ids = mergeIdentityIds(uid)
-  const db = admin.firestore()
+  const db = getFirestore()
   await Promise.all(
     STAFF_PROFILE_COLLECTIONS.map(async (collectionName) => {
       try {
@@ -882,7 +882,7 @@ async function resolveSessionCollege(
   const weeklyScheduleId = cleanText(session.weeklyScheduleId)
   if (!weeklyScheduleId) return ''
   try {
-    const slotSnap = await admin.firestore().collection('weeklySchedules').doc(weeklyScheduleId).get()
+    const slotSnap = await getFirestore().collection('weeklySchedules').doc(weeklyScheduleId).get()
     return pickCollegeId(slotSnap.data() || null) || ''
   } catch (err) {
     logger.warn('[classSchedule] parent slot college lookup failed', {
@@ -926,7 +926,7 @@ export async function resolveStaff(
   allowedRoles: string[],
   deniedMessage: string
 ): Promise<SchedulingStaff> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const userSnap = await db.collection('users').doc(uid).get()
   const user = (userSnap.exists ? userSnap.data() : null) as Record<string, unknown> | null
 
@@ -1205,7 +1205,7 @@ export const generateClassSessions = onCall(
     const staff = await resolveSchedulingStaff(uid, request.auth?.token || {})
     const payload = validateGeneratePayload(request.data, staff.role, staff.collegeId)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     // Single-field equality only — no composite index required, so this works
     // on an existing project without an index deploy.
     const slotsSnap = await db
@@ -1299,9 +1299,9 @@ export const generateClassSessions = onCall(
     // against each other. A hard clash (faculty or room) is a data problem in
     // the timetable; generating it would scatter double-booked classes across
     // the whole term, so the run stops before writing anything.
-    let existingSessionsSnap: admin.firestore.QuerySnapshot | null = null
+    let existingSessionsSnap: QuerySnapshot | null = null
     if (payload.detectConflicts) {
-      const sessionQuery: admin.firestore.Query = db
+      const sessionQuery: Query = db
         .collection('classSessions')
         .where('collegeId', '==', payload.collegeId)
         .where('date', '>=', payload.from)
@@ -1511,7 +1511,7 @@ export const cancelWeeklySchedule = onCall(
       throw new HttpsError('invalid-argument', 'No college is associated with this account')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const slotRef = db.collection('weeklySchedules').doc(weeklyScheduleId)
     const slotSnap = await slotRef.get()
     if (!slotSnap.exists) throw new HttpsError('not-found', 'Weekly schedule not found')
@@ -1755,7 +1755,7 @@ export function isSessionAffectedByHoliday(
  * concurrent attendance write cannot be overwritten by the holiday update.
  */
 export async function cancelScheduledSessionsForHolidayRange(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   params: {
     collegeId: string
     startDate: string
@@ -2041,7 +2041,7 @@ export const rescheduleClass = onCall(
       throw new HttpsError('invalid-argument', 'No college is associated with this account')
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const slotRef = db.collection('weeklySchedules').doc(weeklyScheduleId)
     const slotSnap = await slotRef.get()
     if (!slotSnap.exists) throw new HttpsError('not-found', 'Weekly schedule not found')
@@ -2346,7 +2346,7 @@ export function buildAdhocSessionDoc(
   collegeId: string,
   uid: string,
   now: Date = new Date()
-): admin.firestore.DocumentData {
+): DocumentData {
   const day = coerceDayOfWeek(weekdayOf(input.date))
   const stamp = now.toISOString()
   const doc = buildSessionDoc(
@@ -2427,7 +2427,7 @@ export const ensureClassSession = onCall(
     const facultyId = requestedFacultyId || staff.uid
     if (!facultyId) throw new HttpsError('invalid-argument', 'facultyId is required')
 
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // A recurring slot is authoritative about what the class actually is.
     let slot: WeeklySlot | null = null
@@ -2739,9 +2739,9 @@ export function mergeCompletionTopics(
  * line up.
  */
 export function matchLedgerRow(
-  rows: Array<{ id: string; data: admin.firestore.DocumentData }>,
+  rows: Array<{ id: string; data: DocumentData }>,
   candidate: { topicId: string; title: string }
-): { id: string; data: admin.firestore.DocumentData } | null {
+): { id: string; data: DocumentData } | null {
   const titleKey = normalizeTopicKey(candidate.title)
   return (
     rows.find((row) => String(row.data.topicId || '') === candidate.topicId) ||
@@ -2753,11 +2753,11 @@ export function matchLedgerRow(
 /** The ledger row created when a covered topic has no row yet. */
 export function buildLedgerRow(
   topic: { topicId: string; title: string },
-  session: admin.firestore.DocumentData,
+  session: DocumentData,
   sessionId: string,
   collegeId: string,
   now: Date = new Date()
-): admin.firestore.DocumentData {
+): DocumentData {
   // Shaped like the rows src/hooks/useTopics.ts writes, so the existing faculty
   // Topics page renders it without changes.
   return {
@@ -2795,8 +2795,8 @@ export function buildLedgerRow(
  */
 export interface CompletionTransaction {
   getAll(...refs: FirebaseFirestore.DocumentReference[]): Promise<FirebaseFirestore.DocumentSnapshot[]>
-  set(ref: FirebaseFirestore.DocumentReference, data: admin.firestore.DocumentData): void
-  update(ref: FirebaseFirestore.DocumentReference, data: admin.firestore.DocumentData): void
+  set(ref: FirebaseFirestore.DocumentReference, data: DocumentData): void
+  update(ref: FirebaseFirestore.DocumentReference, data: DocumentData): void
 }
 
 export interface CompletionResult {
@@ -2810,11 +2810,11 @@ export interface CompletionResult {
 export interface CompletionArgs {
   sessionRef: FirebaseFirestore.DocumentReference
   /** Candidate ledger rows, read before the transaction (txns cannot query). */
-  ledgerRows: Array<{ id: string; data: admin.firestore.DocumentData }>
+  ledgerRows: Array<{ id: string; data: DocumentData }>
   topics: CompletionTopicPair[]
   input: CompleteSessionInput
   /** The session as read before the transaction — the fallback for row fields. */
-  session: admin.firestore.DocumentData
+  session: DocumentData
   collegeId: string
   uid: string
   now: Date
@@ -2946,7 +2946,7 @@ export const completeClassSession = onCall(
     const staff = await resolveSessionWriter(uid, request.auth?.token || {})
     const input = validateCompleteInput(request.data)
 
-    const db = admin.firestore()
+    const db = getFirestore()
     const sessionRef = db.collection('classSessions').doc(input.sessionId)
 
     const sessionSnap = await sessionRef.get()
@@ -3096,7 +3096,7 @@ export const MAX_PROGRESS_CURRICULUM_DOCS = 10
  */
 export function plannedTopicsFromCurriculum(
   mappings: Array<Record<string, unknown>>,
-  curriculumDocs: Array<{ id: string; data: admin.firestore.DocumentData }>
+  curriculumDocs: Array<{ id: string; data: DocumentData }>
 ): Array<{ title: string; moduleNo: string; moduleName: string; hours: number }> {
   const docById = new Map(curriculumDocs.map((entry) => [entry.id, entry.data]))
   const out: Array<{ title: string; moduleNo: string; moduleName: string; hours: number }> = []
@@ -3469,7 +3469,7 @@ export const getCurriculumProgress = onCall(
 
     // A HOD reads their own department unless they asked for a specific one.
     if (staff.role === 'hod' && !input.branch) {
-      const hodUserSnap = await admin.firestore().collection('users').doc(uid).get()
+      const hodUserSnap = await getFirestore().collection('users').doc(uid).get()
       const dept = hodUserSnap.exists
         ? String((hodUserSnap.data() as Record<string, unknown> | undefined)?.department || '').trim()
         : ''
@@ -3503,7 +3503,7 @@ export const getCurriculumProgress = onCall(
       return !privileged && callerOwnsFacultyId({ uid: staff.uid, ids: selfIds }, subject)
     }
 
-    const db = admin.firestore()
+    const db = getFirestore()
 
     // ─── Plan: what was assigned, and what the timetable promises ──────────
     const mappingsSnap = await db
@@ -3533,7 +3533,7 @@ export const getCurriculumProgress = onCall(
 
     // Sessions: collegeId+date is an existing composite index, so an explicit
     // range is cheap. Without one, fall back to the newest sessions.
-    let sessionQuery: admin.firestore.Query = db
+    let sessionQuery: Query = db
       .collection('classSessions')
       .where('collegeId', '==', input.collegeId)
     if (input.from) sessionQuery = sessionQuery.where('date', '>=', input.from)
@@ -3580,7 +3580,7 @@ export const getCurriculumProgress = onCall(
         ? await db.getAll(...curriculumIds.map((id) => db.collection('curriculum').doc(id)))
         : []
       const curriculumDocs = curriculumSnaps
-        .filter((snap): snap is admin.firestore.DocumentSnapshot => Boolean(snap && snap.exists))
+        .filter((snap): snap is DocumentSnapshot => Boolean(snap && snap.exists))
         .map((snap) => ({ id: snap.id, data: snap.data() || {} }))
 
       // Titles the faculty has actually taught, from completed sessions.

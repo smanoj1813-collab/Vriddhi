@@ -1,4 +1,4 @@
-import admin from 'firebase-admin'
+import { getFirestore, DocumentData } from 'firebase-admin/firestore'
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https'
 import { sessionMatchesCohort } from '../studentCurriculum.js'
 import {
@@ -40,7 +40,7 @@ function dateKey(value: unknown): string {
 }
 
 async function studentIdentity(uid: string, token: Record<string, unknown>): Promise<AcademicStudent> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [userDoc, profiles] = await Promise.all([
     db.collection('users').doc(uid).get(),
     db.collection('students').where('userId', '==', uid).limit(2).get(),
@@ -60,7 +60,7 @@ async function studentIdentity(uid: string, token: Record<string, unknown>): Pro
   }
 }
 
-function asClass(id: string, value: admin.firestore.DocumentData): ContextClass {
+function asClass(id: string, value: DocumentData): ContextClass {
   return { id, ...value, date: String(value.date || value.sessionDate || '').slice(0, 10), topics: Array.isArray(value.topicsCovered) ? value.topicsCovered.map(String) : [] }
 }
 /**
@@ -82,7 +82,7 @@ function asClass(id: string, value: admin.firestore.DocumentData): ContextClass 
  * A blank field on EITHER side is "no constraint", matching the matcher's own
  * wildcard rule — an assignment with no batch addresses every intake.
  */
-export function assignmentTargetsStudent(value: admin.firestore.DocumentData, student: AcademicStudent): boolean {
+export function assignmentTargetsStudent(value: DocumentData, student: AcademicStudent): boolean {
   const targetStudents = Array.isArray(value.targetStudents) ? value.targetStudents.map(String) : []
   if (
     targetStudents.length > 0
@@ -142,7 +142,7 @@ export function assignmentTargetsStudent(value: admin.firestore.DocumentData, st
   )
 }
 
-function asAssignment(id: string, value: admin.firestore.DocumentData): ContextAssignment {
+function asAssignment(id: string, value: DocumentData): ContextAssignment {
   return { id, title: String(value.title || value.name || 'Assignment'), ...value, dueDate: value.dueDate ? new Date(value.dueDate.toDate?.() || value.dueDate).toISOString() : '' }
 }
 function dateTime(value: unknown): string {
@@ -152,7 +152,7 @@ function dateTime(value: unknown): string {
     : new Date(String(value))
   return converted instanceof Date && !Number.isNaN(converted.getTime()) ? converted.toISOString() : ''
 }
-function asTest(id: string, value: admin.firestore.DocumentData): ContextTest {
+function asTest(id: string, value: DocumentData): ContextTest {
   return {
     id,
     title: String(value.title || value.paperTitle || 'Assessment'),
@@ -166,7 +166,7 @@ async function facultyIdentityAliases(
   uid: string,
   token: Record<string, unknown>
 ): Promise<{ ids: Set<string>; email: string }> {
-  const db = admin.firestore()
+  const db = getFirestore()
   const [profileDocs, userDoc] = await Promise.all([
     db.collection('faculty').where('uid', '==', uid).limit(2).get(),
     db.collection('users').doc(uid).get(),
@@ -189,7 +189,7 @@ export const getMyStudentAcademicContext = onCall(
     const { uid, token } = requireAuth(request)
     const student = await studentIdentity(uid, token)
     const date = dateKey(request.data?.date || new Date().toISOString())
-    const db = admin.firestore()
+    const db = getFirestore()
     const [classDocs, assignmentDocs, testDocs, curriculumDocs, attendanceDocs] = await Promise.all([
       db.collection('classSessions').where('collegeId', '==', student.collegeId).where('date', '==', date).limit(MAX_CONTEXT_DOCS).get(),
       db.collection('assignments').where('collegeId', '==', student.collegeId).where('status', 'in', ['published', 'ongoing']).limit(MAX_CONTEXT_DOCS).get(),
@@ -226,7 +226,7 @@ export const getFacultyAcademicContext = onCall(
     const collegeId = String(token.collegeId || '')
     if (!collegeId) throw new HttpsError('failed-precondition', 'College scope is required')
     const today = dateKey(request.data?.date || new Date().toISOString())
-    const db = admin.firestore()
+    const db = getFirestore()
     // Sessions used to be read with a bare `limit(200)` and no order. Firestore
     // returns documents in id order, and session ids begin with the date, so a
     // college past its 200th session only ever read the OLDEST ones — every
@@ -291,7 +291,7 @@ export const getPaperAcademicContext = onCall(
     const collegeId = String(token.collegeId || '')
     if (!collegeId) throw new HttpsError('failed-precondition', 'College scope is required')
     const courseId = String(request.data?.courseId || '')
-    const db = admin.firestore()
+    const db = getFirestore()
     const courseDoc = courseId ? await db.collection('curriculum').doc(courseId).get() : null
     const questionDocs = await db.collection('questions').where('collegeId', '==', collegeId).limit(MAX_CONTEXT_DOCS).get()
     const course = courseDoc?.exists ? ({ id: courseDoc.id, collegeId, ...courseDoc.data(), courseCode: String(courseDoc.data()?.courseCode || ''), courseName: String(courseDoc.data()?.courseName || '') } as FacultyCourse) : null

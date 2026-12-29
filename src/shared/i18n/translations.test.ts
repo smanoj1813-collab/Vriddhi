@@ -2,9 +2,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { dictionaries, en, interpolate, translate } from './translations';
+import { en } from './locales/en';
+import { hi } from './locales/hi';
+import { kn } from './locales/kn';
+import { ta } from './locales/ta';
+import { te } from './locales/te';
+import { ml } from './locales/ml';
+import { interpolate, isDictionaryLoaded, loadDictionary, translate } from './translations';
+import type { Dictionary } from './types';
 
-const LANGUAGES = Object.keys(dictionaries) as (keyof typeof dictionaries)[];
+// Tests need every locale synchronously, so they import the locale modules
+// directly; the app loads them lazily through the registry in
+// ./translations (pinned by the registry tests at the bottom of this file).
+const dictionaries: Record<string, Dictionary> = { en: en as Dictionary, hi, kn, ta, te, ml };
+
+const LANGUAGES = Object.keys(dictionaries);
 
 test('every language defines the same keys as English', () => {
   const englishKeys = Object.keys(en).sort();
@@ -131,10 +143,31 @@ test('the sign-in phrase for students stays singular while the tab stays plural'
   }
 });
 
-test('translating a key returns that language, and an unknown language is normalised', () => {
+test('translating a key returns that language, and an unknown language is normalised', async () => {
+  await loadDictionary('hi');
+  await loadDictionary('kn');
   assert.notEqual(translate('hi', 'landing.hero.titleLead'), translate('en', 'landing.hero.titleLead'));
   assert.equal(
     translate('kn', 'landing.roles.signInAs', { role: 'ವಿದ್ಯಾರ್ಥಿಗಳು' }),
     dictionaries.kn['landing.roles.signInAs'].replace('{role}', 'ವಿದ್ಯಾರ್ಥಿಗಳು'),
   );
+});
+
+test('registry: an unloaded locale falls back to English until loadDictionary registers it', async () => {
+  // 'ta' is loaded by no other test in this file, so the registry starts
+  // without it — the same state a first-time visitor switching language hits.
+  assert.equal(isDictionaryLoaded('ta'), false);
+  const key = (Object.keys(ta).find((k) => ta[k] !== en[k as keyof typeof en]) ??
+    'landing.hero.titleLead') as keyof typeof ta;
+  assert.equal(translate('ta', key), translate('en', key), 'unloaded locale must read as English');
+  await loadDictionary('ta');
+  assert.equal(isDictionaryLoaded('ta'), true);
+  assert.equal(translate('ta', key), ta[key], 'loaded locale must read as itself');
+});
+
+test('registry: loadDictionary is idempotent and shares one load', async () => {
+  const first = await loadDictionary('ml');
+  const second = await loadDictionary('ml');
+  assert.equal(first, second);
+  assert.equal(translate('ml', 'landing.hero.titleLead'), ml['landing.hero.titleLead']);
 });

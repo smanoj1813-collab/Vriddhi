@@ -1,21 +1,22 @@
 // src/routes/questions.ts
 import express from 'express'
-import admin from 'firebase-admin'
+import { getFirestore, Timestamp } from 'firebase-admin/firestore'
+import { cert, getApps, initializeApp, ServiceAccount} from 'firebase-admin/app'
 
 const router = express.Router()
 
 // Initialize Firebase Admin (do this once in a real app, ideally in index.ts)
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.cert({
+if (!getApps().length) {
+  initializeApp({
+    credential: cert({
       projectId: process.env.FIREBASE_PROJECT_ID,
       privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    } as admin.ServiceAccount),
+    } as ServiceAccount),
   })
 }
 
-const db = admin.firestore()
+const db = getFirestore()
 
 // ─── POST /api/questions ─── (Create question)
 router.post('/', async (req, res) => {
@@ -23,8 +24,8 @@ router.post('/', async (req, res) => {
     const questionData = req.body
     const docRef = await db.collection('questions').add({
       ...questionData,
-      createdAt: admin.firestore.Timestamp.now(),
-      updatedAt: admin.firestore.Timestamp.now(),
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
     })
     res.json({ id: docRef.id, ...questionData })
   } catch (err: any) {
@@ -44,8 +45,8 @@ router.post('/bulk', async (req, res) => {
       batch.set(docRef, {
         ...q,
         collegeId,
-        createdAt: admin.firestore.Timestamp.now(),
-        updatedAt: admin.firestore.Timestamp.now(),
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
       })
       savedIds.push(docRef.id)
     }

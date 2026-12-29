@@ -12,6 +12,11 @@ import { mysoreLead, reviewedCurricula, reviewErrors } from '../../../../functio
 import { programCatalogue } from '../../../../functions/src/prepPlacement';
 import { PREP_IMAGE_URLS, PROGRAMS, yearGroupLabel } from '../../prep/prepPublicShared';
 import React, { useEffect, useRef, useState } from 'react';
+import { errorMessage } from '@/shared/utils/errors';
+
+/** Message from an unknown thrown value, with the call site's fallback. */
+const errText = (err: unknown, fallback: string): string =>
+  err instanceof Error && err.message ? err.message : fallback;
 import {
   BookOpen, Sparkles, Plus, Check, AlertTriangle, Loader2, RefreshCw,
   Eye, Save, Send, Database, Filter, Search, Award, FileText,
@@ -127,8 +132,8 @@ function PreviousYearPapersSection({ refreshKey }: { refreshKey: number }) {
     try {
       const res = await fetchPrepPapers();
       setPapers(res.papers);
-    } catch (err: any) {
-      setError(err.message || 'Could not load papers');
+    } catch (err: unknown) {
+      setError(errText(err, 'Could not load papers'));
       setPapers([]);
     }
   };
@@ -171,8 +176,8 @@ function PreviousYearPapersSection({ refreshKey }: { refreshKey: number }) {
       const warn = res.warnings.filter((w) => w.level === 'warning').map((w) => w.message).join(' ');
       setSaveMsg({ kind: 'ok', text: `Saved "${res.data.subjectName}" (${res.data.examLabel}).${warn ? ` Note: ${warn}` : ''}` });
       await load();
-    } catch (err: any) {
-      setSaveMsg({ kind: 'err', text: err.message || 'Save failed' });
+    } catch (err: unknown) {
+      setSaveMsg({ kind: 'err', text: errText(err, 'Save failed') });
     } finally {
       setSaving(false);
     }
@@ -503,7 +508,7 @@ export default function PrepContentStudioTab() {
   // New subject modal state
   const [showNewSubject, setShowNewSubject] = useState(false);
   const [newSubjName, setNewSubjName] = useState('');
-  const [newSubjStream, setNewSubjStream] = useState('management');
+  const [newSubjStream, setNewSubjStream] = useState<PrepSubject['stream']>('management');
   const [filterProgram, setFilterProgram] = useState('all');
   const [newProgram, setNewProgram] = useState('bba');
   const [newSemester, setNewSemester] = useState('');
@@ -531,8 +536,8 @@ export default function PrepContentStudioTab() {
       if (data.length > 0 && !selectedSubjectId) {
         setSelectedSubjectId(data[0].id);
       }
-    } catch (err: any) {
-      showToast('err', `Failed to load subjects: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Failed to load subjects: ${errorMessage(err)}`);
     } finally {
       setLoadingSubjects(false);
     }
@@ -556,8 +561,8 @@ export default function PrepContentStudioTab() {
         setSelectedTopicId('');
         setActiveTopic(null);
       }
-    } catch (err: any) {
-      showToast('err', `Failed to load topics: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Failed to load topics: ${errorMessage(err)}`);
     } finally {
       if(request === subjectRequest.current) setLoadingTopics(false);
     }
@@ -579,8 +584,8 @@ export default function PrepContentStudioTab() {
     try {
       const data = await fetchPrepTopic(subjId, topId, true);
       if(request === topicRequest.current) setActiveTopic(data);
-    } catch (err: any) {
-      showToast('err', `Failed to load topic details: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Failed to load topic details: ${errorMessage(err)}`);
     } finally {
       if(request === topicRequest.current) setLoadingTopic(false);
     }
@@ -619,8 +624,8 @@ export default function PrepContentStudioTab() {
       showToast('ok', res.message + (integrity ? ` Review: ${integrity}.` : ''));
       await loadSubjects();
       setSeedPass((n) => n + 1);
-    } catch (err: any) {
-      showToast('err', `Seeding failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Seeding failed: ${errorMessage(err)}`);
     } finally {
       setSeeding(false);
     }
@@ -634,7 +639,7 @@ export default function PrepContentStudioTab() {
       await savePrepSubject({
         id: slug,
         name: newSubjName.trim(),
-        stream: newSubjStream as any,
+        stream: newSubjStream,
         programs: [newProgram],
         programPlacements: { [newProgram]: newSemester ? { semester: Number(newSemester) } : null },
         icon: 'BookOpen',
@@ -645,8 +650,8 @@ export default function PrepContentStudioTab() {
       setNewSubjName('');
       await loadSubjects();
       setSelectedSubjectId(slug);
-    } catch (err: any) {
-      showToast('err', `Create subject failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Create subject failed: ${errorMessage(err)}`);
     }
   };
 
@@ -674,8 +679,8 @@ export default function PrepContentStudioTab() {
       setNewTopicTitle('');
       await loadTopics(selectedSubjectId);
       setSelectedTopicId(slug);
-    } catch (err: any) {
-      showToast('err', `Create topic failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Create topic failed: ${errorMessage(err)}`);
     }
   };
 
@@ -694,8 +699,8 @@ export default function PrepContentStudioTab() {
       setActiveTopic(res.data);
       showToast('ok', `AI draft created via ${res.provider}! (${res.tokensIn + res.tokensOut} tokens)`);
       await loadTopics(selectedSubjectId);
-    } catch (err: any) {
-      showToast('err', `Draft generation failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Draft generation failed: ${errorMessage(err)}`);
     } finally {
       setDrafting(false);
     }
@@ -734,8 +739,8 @@ export default function PrepContentStudioTab() {
       });
       showToast('ok', 'Topic content saved successfully.');
       await loadTopics(selectedSubjectId);
-    } catch (err: any) {
-      showToast('err', `Save failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Save failed: ${errorMessage(err)}`);
     } finally {
       setSaving(false);
     }
@@ -753,8 +758,8 @@ export default function PrepContentStudioTab() {
       await loadTopics(selectedSubjectId);
       await loadTopicDetail(selectedSubjectId, activeTopic.id);
       await loadSubjects();
-    } catch (err: any) {
-      showToast('err', `Publish failed: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Publish failed: ${errorMessage(err)}`);
     } finally {
       setPublishing(false);
     }
@@ -766,8 +771,8 @@ export default function PrepContentStudioTab() {
     try {
       const data = await fetchPracticeQuestions({ topicId: activeTopic.id, count: 10 });
       setPracticePool(data);
-    } catch (err: any) {
-      showToast('err', `Failed to load practice pool: ${err.message}`);
+    } catch (err: unknown) {
+      showToast('err', `Failed to load practice pool: ${errorMessage(err)}`);
     } finally {
       setLoadingPractice(false);
     }
@@ -1621,7 +1626,7 @@ export default function PrepContentStudioTab() {
                 <label className="font-bold text-slate-500 block mb-1">Stream *</label>
                 <select
                   value={newSubjStream}
-                  onChange={(e) => setNewSubjStream(e.target.value)}
+                  onChange={(e) => setNewSubjStream(e.target.value as PrepSubject['stream'])}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
                 >
                   <option value="management">Management</option>
@@ -1689,7 +1694,7 @@ export default function PrepContentStudioTab() {
                 <label className="font-bold text-slate-500 block mb-1">Difficulty *</label>
                 <select
                   value={newTopicDifficulty}
-                  onChange={(e) => setNewTopicDifficulty(e.target.value as any)}
+                  onChange={(e) => setNewTopicDifficulty(e.target.value as typeof newTopicDifficulty)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
                 >
                   <option value="basic">Basic (Foundation)</option>

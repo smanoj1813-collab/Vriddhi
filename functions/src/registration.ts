@@ -11,7 +11,7 @@
 //   submitCourseRegistration — validate baskets + capacity, one doc
 //                             per student+window (amendable while open).
 
-import * as admin from 'firebase-admin'
+import { getFirestore } from 'firebase-admin/firestore'
 import * as logger from 'firebase-functions/logger'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import {
@@ -20,7 +20,7 @@ import {
 } from './registrationCore'
 
 const CALLABLE = { region: 'asia-south1' as const, memory: '256MiB' as const, timeoutSeconds: 120, minInstances: 0, maxInstances: 20 }
-const getDb = () => admin.firestore()
+const getDb = () => getFirestore()
 
 interface CallerStudent {
   id: string

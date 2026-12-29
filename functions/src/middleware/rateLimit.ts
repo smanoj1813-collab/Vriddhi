@@ -1,7 +1,9 @@
 import { RequestHandler } from 'express';
+import rateLimitFn from 'express-rate-limit';
 
-// Use require with type assertion to bypass TS import issues
-const rateLimit = require('express-rate-limit') as (options: any) => RequestHandler;
+// express-rate-limit v7 ships its own types; the cast keeps the limiter
+// options below (which pass partial `req.user` shapes) compiler-happy.
+const rateLimit = rateLimitFn as unknown as (options: Record<string, unknown>) => RequestHandler;
 
 export const aiGenerationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes

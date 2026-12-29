@@ -17,11 +17,12 @@
 // next import).
 
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
-import * as admin from 'firebase-admin'
+import { getFirestore, DocumentReference, FieldValue } from 'firebase-admin/firestore'
+import { getAuth } from 'firebase-admin/auth'
 import * as logger from 'firebase-functions/logger'
 
-const db = admin.firestore()
-const auth = admin.auth()
+const db = getFirestore()
+const auth = getAuth()
 
 // Firestore write batches accept at most 500 operations per commit.
 const BATCH_LIMIT = 500
@@ -75,7 +76,7 @@ function chunk<T>(values: T[], size: number): T[][] {
   return out
 }
 
-async function deleteRefs(refs: admin.firestore.DocumentReference[]): Promise<number> {
+async function deleteRefs(refs: DocumentReference[]): Promise<number> {
   let deleted = 0
   for (const group of chunk(refs, BATCH_LIMIT)) {
     const batch = db.batch()
@@ -135,7 +136,7 @@ export const resetCollegeData = onCall(
     for (const name of COLLEGE_SCOPED_COLLECTIONS) {
       try {
         const snap = await db.collection(name).where('collegeId', '==', collegeId).get()
-        const refs: admin.firestore.DocumentReference[] = []
+        const refs: DocumentReference[] = []
         for (const doc of snap.docs) {
           refs.push(doc.ref)
           const data = doc.data()
@@ -154,7 +155,7 @@ export const resetCollegeData = onCall(
     // 2. users/{uid} lookup docs for this college (keyed by uid).
     try {
       const snap = await db.collection('users').where('collegeId', '==', collegeId).get()
-      const refs: admin.firestore.DocumentReference[] = []
+      const refs: DocumentReference[] = []
       for (const doc of snap.docs) {
         uids.add(doc.id)
         refs.push(doc.ref)
@@ -239,7 +240,7 @@ export const resetCollegeData = onCall(
           adminCount: 0,
           currentStudents: 0,
           currentFaculty: 0,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       } catch (err: any) {
         errors.push(`college counters: ${err?.message || err}`)
@@ -256,7 +257,7 @@ export const resetCollegeData = onCall(
         authUsersDeleted,
         deleted,
         errors,
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        timestamp: FieldValue.serverTimestamp(),
       })
     } catch (logError) {
       logger.error('[CollegeCleanup] Failed to write audit log', logError)
