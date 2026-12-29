@@ -66,6 +66,10 @@ export interface AssessmentQuestion {
   answer?: string
   explanation?: string
   imageUrl?: string
+  /** Answer metadata kept staff-side in the paper; stripped before student delivery. */
+  correctAnswer?: string | string[]
+  /** Numeric tolerance for numerical answers. */
+  tolerance?: number
 }
 
 // ============================================================================

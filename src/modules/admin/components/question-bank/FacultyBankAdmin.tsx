@@ -56,6 +56,8 @@ import {
   CheckCircle as CheckIcon
 } from '@mui/icons-material';
 import { useAuth } from '../../../auth/context/AuthContext';
+import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+import { errorMessage } from '@/shared/utils/errors';
 import { Question, QuestionFilters } from '../../types/questionBank';
 import {
   getQuestions,
@@ -96,7 +98,7 @@ const FacultyQuestionBank: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  const [lastDoc, setLastDoc] = useState<any>(null);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot<DocumentData> | null>(null);
 
   // Filters
   const [filters, setFilters] = useState<QuestionFilters>({});
@@ -199,10 +201,10 @@ const FacultyQuestionBank: React.FC = () => {
         setQuestions(prev => [...prev, ...result.data]);
       }
 
-      setLastDoc(result.lastDoc);
+      setLastDoc(result.lastDoc ?? null);
       setHasMore(!!result.hasMore);
-    } catch (error: any) {
-      showSnackbar(`Error loading questions: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error loading questions: ${errorMessage(error)}`, 'error');
     } finally {
       setLoading(false);
     }
@@ -223,7 +225,7 @@ const FacultyQuestionBank: React.FC = () => {
     setSnackbar({ open: true, message, severity });
   };
 
-  const handleFilterChange = (field: keyof QuestionFilters, value: any) => {
+  const handleFilterChange = (field: keyof QuestionFilters, value: QuestionFilters[keyof QuestionFilters]) => {
     setFilters(prev => ({ ...prev, [field]: value || undefined }));
     setLastDoc(null);
   };
@@ -236,7 +238,7 @@ const FacultyQuestionBank: React.FC = () => {
     setLastDoc(null);
   };
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: Omit<Question, 'id' | 'createdAt' | 'updatedAt' | 'usageCount' | 'linkedPaperIds' | 'collegeId' | 'createdBy' | 'createdByName'>) => {
     try {
       const questionData = {
         ...data,
@@ -248,20 +250,20 @@ const FacultyQuestionBank: React.FC = () => {
       showSnackbar('Question created successfully', 'success');
       setFormOpen(false);
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error creating question: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error creating question: ${errorMessage(error)}`, 'error');
     }
   };
 
-  const handleUpdate = async (id: string, data: any) => {
+  const handleUpdate = async (id: string, data: Partial<Question>) => {
     try {
       await updateQuestion(id, data);
       showSnackbar('Question updated successfully', 'success');
       setFormOpen(false);
       setEditingQuestion(null);
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error updating question: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error updating question: ${errorMessage(error)}`, 'error');
     }
   };
 
@@ -271,12 +273,12 @@ const FacultyQuestionBank: React.FC = () => {
       await deleteQuestion(id);
       showSnackbar('Question deleted successfully', 'success');
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error deleting question: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error deleting question: ${errorMessage(error)}`, 'error');
     }
   };
 
-  const handleBulkImport = async (questions: any[]) => {
+  const handleBulkImport = async (questions: Array<Omit<Question, 'id' | 'createdAt' | 'updatedAt' | 'usageCount' | 'linkedPaperIds' | 'collegeId' | 'createdBy' | 'createdByName'>>) => {
     try {
       const enrichedQuestions = questions.map(q => ({
         ...q,
@@ -292,8 +294,8 @@ const FacultyQuestionBank: React.FC = () => {
       );
       setImportOpen(false);
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error importing questions: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error importing questions: ${errorMessage(error)}`, 'error');
     }
   };
 
@@ -302,8 +304,8 @@ const FacultyQuestionBank: React.FC = () => {
       await linkQuestionToPaper(questionId, paperId);
       showSnackbar('Question linked to paper successfully', 'success');
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error linking question: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error linking question: ${errorMessage(error)}`, 'error');
     }
   };
 
@@ -312,8 +314,8 @@ const FacultyQuestionBank: React.FC = () => {
       await unlinkQuestionFromPaper(questionId, paperId);
       showSnackbar('Question unlinked from paper', 'success');
       loadQuestions(true);
-    } catch (error: any) {
-      showSnackbar(`Error unlinking question: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error unlinking question: ${errorMessage(error)}`, 'error');
     }
   };
 
@@ -348,8 +350,8 @@ const FacultyQuestionBank: React.FC = () => {
       const s = await getQuestionStats(collegeId);
       setStats(s);
       setStatsOpen(true);
-    } catch (error: any) {
-      showSnackbar(`Error loading stats: ${error.message}`, 'error');
+    } catch (error: unknown) {
+      showSnackbar(`Error loading stats: ${errorMessage(error)}`, 'error');
     }
   };
 
