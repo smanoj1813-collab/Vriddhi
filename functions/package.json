@@ -23,7 +23,7 @@
     "test:cost": "node --import tsx --test test/costControls.test.ts test/assessmentCostControls.test.ts"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.0",
+    "@fontsource/inter": "^6.0.0",
     "@fontsource/source-serif-4": "^5.3.0",
     "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.5",
