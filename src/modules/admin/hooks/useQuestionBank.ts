@@ -6,6 +6,11 @@
 // ============================================================
 
 import { useState, useCallback, useRef } from 'react';
+import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
+
+/** Message from an unknown thrown value, with the call site's fallback. */
+const errText = (err: unknown, fallback: string): string =>
+  err instanceof Error && err.message ? err.message : fallback;
 import { useAuth } from '../../auth/context/AuthContext';
 import { filterByViewerDepartment } from '@/shared/utils/departmentScope';
 
@@ -275,7 +280,7 @@ export function useQuestionBank(): UseQuestionBankReturn {
   const [stats, setStats] = useState<CollegeStats | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [filters, setFiltersState] = useState<CollegeFilters>({});
-  const lastDocRef = useRef<unknown>(null);
+  const lastDocRef = useRef<DocumentSnapshot<DocumentData> | null>(null);
   const pageSizeRef = useRef<number>(20);
 
   // ============================================================
@@ -346,7 +351,7 @@ export function useQuestionBank(): UseQuestionBankReturn {
           collegeId,
           mergedFilters,
           pageSize,
-          lastDocRef.current as any
+          lastDocRef.current
         );
 
         setQuestions(result.data);
@@ -354,8 +359,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         setHasMore(result.hasMore || false);
         lastDocRef.current = result.lastDoc || null;
         return result;
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch questions');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to fetch questions'));
         throw err;
       } finally {
         setLoading(false);
@@ -375,8 +380,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         setHasMore(false);
         lastDocRef.current = null;
         return data;
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch all questions');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to fetch all questions'));
         throw err;
       } finally {
         setLoading(false);
@@ -391,8 +396,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
       setError(null);
       try {
         return await getCollegeQuestionById(id);
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to fetch question'));
         return null;
       } finally {
         setLoading(false);
@@ -406,12 +411,15 @@ export function useQuestionBank(): UseQuestionBankReturn {
       setLoading(true);
       setError(null);
       try {
-        const newQuestion = await createCollegeQuestion(collegeId, data as any);
+        const newQuestion = await createCollegeQuestion(
+          collegeId,
+          data as Omit<CollegeQuestion, 'id' | 'createdAt' | 'updatedAt' | 'usageCount' | 'linkedPaperIds' | 'collegeId'>,
+        );
         setQuestions((prev) => [newQuestion, ...prev]);
         setTotal((prev) => prev + 1);
         return newQuestion;
-      } catch (err: any) {
-        setError(err.message || 'Failed to create question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to create question'));
         throw err;
       } finally {
         setLoading(false);
@@ -430,8 +438,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
           prev.map((q) => (q.id === id ? { ...q, ...data } : q))
         );
         return { ...questions.find(q => q.id === id), ...data } as CollegeQuestion;
-      } catch (err: any) {
-        setError(err.message || 'Failed to update question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to update question'));
         throw err;
       } finally {
         setLoading(false);
@@ -448,8 +456,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         await deleteCollegeQuestion(id);
         setQuestions((prev) => prev.filter((q) => q.id !== id));
         setTotal((prev) => Math.max(0, prev - 1));
-      } catch (err: any) {
-        setError(err.message || 'Failed to delete question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to delete question'));
         throw err;
       } finally {
         setLoading(false);
@@ -470,8 +478,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         setHasMore(result.hasMore || false);
         lastDocRef.current = result.lastDoc || null;
         return result;
-      } catch (err: any) {
-        setError(err.message || 'Search failed');
+      } catch (err: unknown) {
+        setError(errText(err, 'Search failed'));
         throw err;
       } finally {
         setLoading(false);
@@ -502,8 +510,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
       };
       setStats(result);
       return result;
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch stats');
+    } catch (err: unknown) {
+      setError(errText(err, 'Failed to fetch stats'));
       throw err;
     } finally {
       setLoading(false);
@@ -518,8 +526,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         const result: CollegeBulkResult = await collegeBulkImport(collegeId, questionsData);
         await fetchQuestions();
         return result;
-      } catch (err: any) {
-        setError(err.message || 'Bulk import failed');
+      } catch (err: unknown) {
+        setError(errText(err, 'Bulk import failed'));
         throw err;
       } finally {
         setLoading(false);
@@ -546,8 +554,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
         const updated = { ...current, status: newStatus } as CollegeQuestion;
         setQuestions((prev) => prev.map((q) => (q.id === id ? updated : q)));
         return updated;
-      } catch (err: any) {
-        setError(err.message || 'Failed to toggle status');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to toggle status'));
         throw err;
       } finally {
         setLoading(false);
@@ -570,8 +578,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
           )
         );
         return questions.find(q => q.id === questionId) || null;
-      } catch (err: any) {
-        setError(err.message || 'Failed to link question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to link question'));
         throw err;
       } finally {
         setLoading(false);
@@ -594,8 +602,8 @@ export function useQuestionBank(): UseQuestionBankReturn {
           )
         );
         return questions.find(q => q.id === questionId) || null;
-      } catch (err: any) {
-        setError(err.message || 'Failed to unlink question');
+      } catch (err: unknown) {
+        setError(errText(err, 'Failed to unlink question'));
         throw err;
       } finally {
         setLoading(false);
@@ -625,14 +633,14 @@ export function useQuestionBank(): UseQuestionBankReturn {
     if (!hasMore || loading) return undefined;
     setLoading(true);
     try {
-      const result = await getCollegeQuestions(collegeId, filters, pageSizeRef.current, lastDocRef.current as any);
+      const result = await getCollegeQuestions(collegeId, filters, pageSizeRef.current, lastDocRef.current);
       setQuestions((prev) => [...prev, ...result.data]);
       setTotal((prev) => prev + result.data.length);
       setHasMore(result.hasMore || false);
       lastDocRef.current = result.lastDoc || null;
       return result;
-    } catch (err: any) {
-      setError(err.message || 'Failed to load more');
+    } catch (err: unknown) {
+      setError(errText(err, 'Failed to load more'));
       throw err;
     } finally {
       setLoading(false);

@@ -10,9 +10,11 @@ import {
   query,
   where,
   Timestamp,
+  type DocumentData,
 } from 'firebase/firestore';
 import { getAllQuestions, linkQuestionToPaper } from './questionBankApi';
 import { isSameSubject } from '@/shared/utils/curriculumMatcher';
+import { errorMessage } from '@/shared/utils/errors';
 import { generateQuestionsWithAI, saveGeneratedQuestions } from './aiQuestionApi';
 import {
   Paper,
@@ -20,6 +22,7 @@ import {
   PaperSection,
   PaperStatus,
   GeneratedPaperResult,
+  GeneratedSection,
   Question,
   QuestionType,
   DifficultyLevel,
@@ -57,7 +60,45 @@ function stripUndefinedDeep<T>(value: T): T {
   return value;
 }
 
-function normalizePaper(data: any, id: string): Paper {
+interface UniversalCreator {
+  collegeId?: string;
+  userId?: string;
+  userName?: string;
+}
+
+/** papers_universal document shape (creator is an embedded object, not a uid string). */
+interface UniversalPaperDoc {
+  createdBy?: UniversalCreator | string;
+  createdByName?: string;
+  collegeId?: string;
+  questions?: { questionId?: string }[];
+  totalQuestions?: number;
+  status?: PaperStatus;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  [key: string]: unknown;
+}
+
+/** questionBank_content / questionBank_meta document shape. */
+interface UniversalQuestionDoc {
+  questionText?: string;
+  text?: string;
+  previewText?: string;
+  subjectId?: string;
+  subject?: string;
+  topicId?: string;
+  topic?: string;
+  questionType?: string;
+  type?: string;
+  difficulty?: DifficultyLevel;
+  marks?: number;
+  tags?: string[];
+  status?: string;
+  createdBy?: { userId?: string; userName?: string } | string;
+  [key: string]: unknown;
+}
+
+function normalizePaper(data: DocumentData | undefined, id: string): Paper {
   const now = new Date().toISOString();
   return {
     ...(data || {}),
@@ -91,37 +132,38 @@ export async function fetchPapers(
   // One-stop: also include universal papers (papers_universal) created from Universal Bank selection
   try {
     const universalRef = collection(db, 'papers_universal');
-    const uq: any = query(universalRef, where('createdBy.collegeId', '==', collegeId));
+    const uq = query(universalRef, where('createdBy.collegeId', '==', collegeId));
     const usnap = await getDocs(uq);
     const universalPapers = usnap.docs.map((d) => {
-      const data: any = d.data();
+      const data = d.data() as UniversalPaperDoc;
+      const creator = typeof data.createdBy === 'object' ? data.createdBy : undefined;
       return {
         ...data,
         id: d.id,
-        collegeId: data.createdBy?.collegeId || collegeId,
-        createdBy: typeof data.createdBy === 'object' ? data.createdBy?.userId || data.createdBy?.userId : data.createdBy,
-        createdByName: data.createdBy?.userName || data.createdByName || 'Unknown',
-        questionIds: (data.questions || []).map((q: any) => q.questionId),
-        linkedQuestionIds: (data.questions || []).map((q: any) => q.questionId),
+        collegeId: creator?.collegeId || collegeId,
+        createdBy: creator ? creator.userId : (data.createdBy as string | undefined),
+        createdByName: creator?.userName || data.createdByName || 'Unknown',
+        questionIds: (data.questions || []).map((q) => q.questionId),
+        linkedQuestionIds: (data.questions || []).map((q) => q.questionId),
         totalQuestions: data.totalQuestions ?? (data.questions || []).length,
         status: data.status || 'draft',
         createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : data.createdAt,
         updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate().toISOString() : data.updatedAt,
       } as unknown as Paper;
     });
-    papers = [...papers, ...universalPapers].sort((a: any, b: any) => {
+    papers = [...papers, ...universalPapers].sort((a, b) => {
       const at = new Date(a.createdAt).getTime() || 0;
       const bt = new Date(b.createdAt).getTime() || 0;
       return bt - at;
     });
-  } catch (e: any) {
-    console.warn('[fetchPapers] universal merge skipped:', e?.message);
+  } catch (e: unknown) {
+    console.warn('[fetchPapers] universal merge skipped:', errorMessage(e));
   }
 
   if (filters?.status) {
-    papers = papers.filter((p) => (p as any).status === filters.status);
+    papers = papers.filter((p) => p.status === filters.status);
   }
-  papers.sort((a: any, b: any) => {
+  papers.sort((a, b) => {
     const at = new Date(a.createdAt).getTime() || 0;
     const bt = new Date(b.createdAt).getTime() || 0;
     return bt - at;
@@ -143,15 +185,16 @@ export async function getPaperById(paperId: string): Promise<Paper | null> {
     const uniRef = doc(db, 'papers_universal', paperId);
     const uniSnap = await getDoc(uniRef);
     if (uniSnap.exists()) {
-      const d: any = uniSnap.data();
+      const d = uniSnap.data() as UniversalPaperDoc;
+      const creator = typeof d.createdBy === 'object' ? d.createdBy : undefined;
       return {
         ...d,
         id: uniSnap.id,
-        collegeId: d.createdBy?.collegeId || d.collegeId || '',
-        createdBy: d.createdBy?.userId || d.createdBy || '',
-        createdByName: d.createdBy?.userName || d.createdByName || 'Unknown',
-        questionIds: (d.questions || []).map((q: any) => q.questionId),
-        linkedQuestionIds: (d.questions || []).map((q: any) => q.questionId),
+        collegeId: creator?.collegeId || d.collegeId || '',
+        createdBy: creator?.userId || (typeof d.createdBy === 'string' ? d.createdBy : '') || '',
+        createdByName: creator?.userName || d.createdByName || 'Unknown',
+        questionIds: (d.questions || []).map((q) => q.questionId),
+        linkedQuestionIds: (d.questions || []).map((q) => q.questionId),
         totalQuestions: d.totalQuestions ?? (d.questions || []).length,
         status: d.status || 'draft',
         createdAt: d.createdAt instanceof Timestamp ? d.createdAt.toDate().toISOString() : d.createdAt,
@@ -225,7 +268,8 @@ export async function duplicatePaper(
   const original = await getPaperById(paperId);
   if (!original) throw new Error('Paper not found');
 
-  const { id, createdAt, updatedAt, status, usageCount, verificationStatus, ...rest } = original as any;
+  const { id, createdAt, updatedAt, status, usageCount, verificationStatus, ...rest } =
+    original as Paper & { verificationStatus?: string };
   const copyData = stripUndefinedDeep({
     ...rest,
     title: newTitle || `${original.title} (Copy)`,
@@ -261,7 +305,8 @@ export async function getPaperQuestions(paperId: string): Promise<Question[]> {
     try {
       const uniSnap = await getDoc(doc(db, 'questionBank_content', qid));
       if (uniSnap.exists()) {
-        const d: any = uniSnap.data();
+        const d = uniSnap.data() as UniversalQuestionDoc;
+        const creator = typeof d.createdBy === 'object' ? d.createdBy : undefined;
         result.push({
           id: uniSnap.id,
           text: d.questionText || d.text || '',
@@ -272,14 +317,15 @@ export async function getPaperQuestions(paperId: string): Promise<Question[]> {
           marks: d.marks ?? 1,
           tags: d.tags || [],
           status: d.status === 'approved' ? 'active' : d.status || 'active',
-          createdBy: d.createdBy?.userId || d.createdBy || '',
-          createdByName: d.createdBy?.userName || d.createdByName || 'Unknown',
+          createdBy: creator?.userId || (typeof d.createdBy === 'string' ? d.createdBy : '') || '',
+          createdByName: creator?.userName || d.createdByName || 'Unknown',
         } as unknown as Question);
         continue;
       }
       const metaSnap = await getDoc(doc(db, 'questionBank_meta', qid));
       if (metaSnap.exists()) {
-        const d: any = metaSnap.data();
+        const d = metaSnap.data() as UniversalQuestionDoc;
+        const creator = typeof d.createdBy === 'object' ? d.createdBy : undefined;
         result.push({
           id: metaSnap.id,
           text: d.previewText || d.text || '',
@@ -290,8 +336,8 @@ export async function getPaperQuestions(paperId: string): Promise<Question[]> {
           marks: d.marks ?? 1,
           tags: d.tags || [],
           status: 'active',
-          createdBy: d.createdBy?.userId || '',
-          createdByName: d.createdBy?.userName || 'Unknown',
+          createdBy: creator?.userId || '',
+          createdByName: creator?.userName || 'Unknown',
         } as unknown as Question);
       }
     } catch {}
@@ -387,9 +433,9 @@ const normCoverage = (v: unknown) => String(v ?? '').trim().toLowerCase().replac
 
 function matchesCoverage(q: Question, topics: string[], units: string[]): boolean {
   if (topics.length === 0 && units.length === 0) return true;
-  const anyQ = q as any;
+  const qLoose = q as Question & { module?: unknown; moduleNo?: unknown };
   if (topics.length > 0) {
-    const qTopics = [anyQ.topic, anyQ.chapter, ...(Array.isArray(anyQ.tags) ? anyQ.tags : [])]
+    const qTopics = [qLoose.topic, qLoose.chapter, ...(Array.isArray(qLoose.tags) ? qLoose.tags : [])]
       .map((t) => String(t ?? '').trim().toLowerCase())
       .filter(Boolean);
     const hit = topics.some((t) => {
@@ -399,18 +445,24 @@ function matchesCoverage(q: Question, topics: string[], units: string[]): boolea
     if (hit) return true;
   }
   if (units.length > 0) {
-    const qUnits = [anyQ.unit, anyQ.module, anyQ.moduleNo].map(normCoverage).filter(Boolean);
+    const qUnits = [qLoose.unit, qLoose.module, qLoose.moduleNo].map(normCoverage).filter(Boolean);
     if (units.some((u) => qUnits.includes(normCoverage(u)))) return true;
   }
   return false;
 }
+
+/** generatePaper result: GeneratedPaperResult with the created Paper attached. */
+export type GeneratePaperOutput = Omit<GeneratedPaperResult, 'paper'> & {
+  paper: Paper;
+  sets?: Paper[];
+};
 
 export async function generatePaper(
   collegeId: string,
   config: ExtendedPaperConfig,
   userId: string,
   userName: string
-): Promise<GeneratedPaperResult & { paper: Paper; sets?: Paper[] }> {
+): Promise<GeneratePaperOutput> {
   const sections = config.sections || [];
   const mode = config.mode || 'bank';
   const allQuestions = await getAllQuestions(collegeId, 500);
@@ -433,7 +485,7 @@ export async function generatePaper(
     (config.unitFilters && config.unitFilters.length > 0 ? `Units ${config.unitFilters.join(', ')}` : '');
 
   const generateSingleSetSections = async (setLabel?: string) => {
-    const generatedSections: any[] = [];
+    const generatedSections: GeneratedSection[] = [];
 
     for (const sec of sections) {
       let pool = filtered.filter((q) =>
@@ -480,7 +532,7 @@ export async function generatePaper(
               subject: q.subject,
               topic: q.topic || '',
               marks: q.marks,
-              options: q.options?.map((o: any) => (typeof o === 'string' ? o : o.text)) || [],
+              options: q.options?.map((o) => (typeof o === 'string' ? o : o.text)) || [],
               correctAnswer: q.correctAnswer,
               explanation: q.explanation,
               status: 'active',
@@ -496,14 +548,14 @@ export async function generatePaper(
               questions = [...questions, ...mappedAIQuestions].slice(0, sec.numQuestions);
             }
           }
-        } catch (aiErr: any) {
-          warnings.push(`AI question generation warning: ${aiErr?.message || 'Failed to auto-generate questions'}`);
+        } catch (aiErr: unknown) {
+          warnings.push(`AI question generation warning: ${aiErr instanceof Error && aiErr.message ? aiErr.message : 'Failed to auto-generate questions'}`);
         }
       }
 
       if (questions.length < (sec.numQuestions || 0)) {
-        const sectionLabel = (sec as any).title || (sec as any).name || 'Section';
-        const typeNote = (sec as any).questionType && (sec as any).questionType !== 'any' ? ` ${(sec as any).questionType}` : '';
+        const sectionLabel = sec.title || sec.name || 'Section';
+        const typeNote = sec.questionType && sec.questionType !== 'any' ? ` ${sec.questionType}` : '';
         warnings.push(
           mode === 'bank'
             ? `${sectionLabel}: only ${questions.length} of ${sec.numQuestions} requested${typeNote} questions matched "${config.subject || 'the selected subject'}" in the question bank — add more bank questions or switch to Hybrid mode.`
@@ -530,7 +582,7 @@ export async function generatePaper(
     warnings.push(`Section totals (${totalSectionMarks}) do not match configured total marks (${config.totalMarks}).`);
   }
 
-  const generatedQuestionIds = generatedSections.flatMap((s) => s.questions.map((q: any) => q.id));
+  const generatedQuestionIds = generatedSections.flatMap((s) => s.questions.map((q) => q.id));
   const mainPaper = await createPaper(
     collegeId,
     config,
@@ -553,7 +605,7 @@ export async function generatePaper(
     for (let i = 1; i < numSets; i++) {
       const setLabel = setLabels[i];
       const setSections = await generateSingleSetSections(setLabel);
-      const setQIds = setSections.flatMap((s) => s.questions.map((q: any) => q.id));
+      const setQIds = setSections.flatMap((s) => s.questions.map((q) => q.id));
       const setPaper = await createPaper(
         collegeId,
         {
@@ -588,7 +640,7 @@ export async function generatePaper(
     sections: generatedSections,
     warnings,
     generatedAt: new Date().toISOString(),
-    paper: mainPaper as any,
+    paper: mainPaper,
     sets,
   };
 }

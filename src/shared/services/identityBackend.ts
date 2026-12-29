@@ -60,8 +60,9 @@ export interface IdentityBackendMismatch {
   message: string
 }
 
-function codeOf(err: any): string {
-  return String(err?.code || err?.error?.code || '').toLowerCase()
+function codeOf(err: unknown): string {
+  const e = err as { code?: unknown; error?: { code?: unknown } } | null | undefined
+  return String(e?.code || e?.error?.code || '').toLowerCase()
 }
 
 /**
@@ -72,9 +73,10 @@ function codeOf(err: any): string {
  * region/project. Saying "Cloud Function error" hides that, which is how this
  * bug survived several rounds of "fixes".
  */
-export function describeIdentityError(err: any, fnName?: string): string {
+export function describeIdentityError(err: unknown, fnName?: string): string {
   const code = codeOf(err)
-  const raw = err?.message || String(err || '')
+  const message = (err as { message?: unknown } | null | undefined)?.message
+  const raw = message ? String(message) : String(err || '')
   const where = fnName ? `${fnName}: ` : ''
 
   if (code.includes('not-found') || code.includes('failed-precondition') || code.includes('unimplemented')) {
@@ -124,8 +126,8 @@ export function describeIdentityError(err: any, fnName?: string): string {
  * Version handshake. Returns a description of the mismatch when the deployed
  * functions do not match what this frontend expects; `undefined` when they agree.
  */
-export function identityBackendMismatch(data: any, fnName: string): IdentityBackendMismatch | undefined {
-  const actual = data?.apiVersion
+export function identityBackendMismatch(data: unknown, fnName: string): IdentityBackendMismatch | undefined {
+  const actual = (data as { apiVersion?: unknown } | null | undefined)?.apiVersion
   if (actual === EXPECTED_IDENTITY_API_VERSION) return undefined
   return {
     kind: 'backend-mismatch',
@@ -167,7 +169,7 @@ export async function syncMyIdentity(): Promise<SyncMyIdentityResult | null> {
   try {
     const result = await call({})
     return result.data
-  } catch (err: any) {
+  } catch (err: unknown) {
     // No profile at all is an expected outcome here; anything else is worth
     // logging because it explains an otherwise mysterious lock-out.
     const code = codeOf(err)

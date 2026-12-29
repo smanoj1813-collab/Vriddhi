@@ -45,7 +45,7 @@ type StaffBatchData = {
   warnings?: string[];
   secretsStripped?: number;
   apiVersion?: string;
-  errors: any[];
+  errors: string[];
   staff: Array<{
     id: string;
     email: string;
@@ -63,6 +63,40 @@ type StaffBatchData = {
     error?: string;
   }>;
 };
+
+/** True when a batch-runner error was marked fatal (stale/mismatched deployment). */
+const isFatalBatchError = (err: unknown): boolean =>
+  typeof err === 'object' && err !== null && (err as { fatal?: unknown }).fatal === true;
+
+/** One result row from `bulkCreateStudentAccounts`. */
+type StudentBatchRow = {
+  success: boolean;
+  email?: string;
+  name?: string;
+  regNo?: string;
+  uid?: string;
+  studentDocId?: string;
+  password?: string;
+  resetLink?: string;
+  reclaimed?: boolean;
+  authVerified?: boolean;
+  error?: string;
+  delivery?: 'temp-password' | 'reset-link' | 'none';
+};
+
+/**
+ * Staff rows from the mixed importer. ImportUserEntry only models
+ * student/faculty, but the upload parser also produces hod/principal rows
+ * (and a designation) — this view names those runtime fields honestly.
+ */
+interface StaffImportRow {
+  name: string;
+  email: string;
+  phone?: string;
+  department?: string;
+  designation?: string;
+  role: string;
+}
 
 export async function importUsers(input: ImportUsersInput): Promise<ImportResult> {
   // Separate students from other roles: students are provisioned by
@@ -97,7 +131,7 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
   if (students.length > 0) {
     type StudentBatchData = {
       success: boolean; total: number; created: number; reclaimed: number; failed: number;
-      authVerified?: number; errors: any[]; students: any[]; warnings?: string[]; apiVersion?: string;
+      authVerified?: number; errors: string[]; students: StudentBatchRow[]; warnings?: string[]; apiVersion?: string;
     };
 
     const payloads = students.map(s => ({
@@ -134,12 +168,12 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
         // A stale or missing deployment answers the same way for every batch,
         // so one verdict is enough. Report it as a hard error instead of
         // grinding through the upload and blaming every row.
-        isFatal: (err: any) => err?.fatal === true,
+        isFatal: isFatalBatchError,
         run: async (batch, meta) => {
           const bulkCreateFn = httpsCallable<
             {
               collegeId: string;
-              students: any[];
+              students: typeof payloads;
               deliveryMode?: CredentialDelivery;
               /** Platform access (accessProducts/{id}) applied to every row. */
               productId?: string;
@@ -166,7 +200,7 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
           return { data: result.data, meta };
         },
       });
-    } catch (cfErr: any) {
+    } catch (cfErr: unknown) {
       console.error('[ImportUsers] Cloud Function error:', cfErr);
       throw new SuperAdminApiError(describeIdentityError(cfErr, 'bulkCreateStudentAccounts'));
     }
@@ -195,7 +229,7 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
           else warnings.push(`${student.email}: created but the Firebase Auth account could not be verified`);
           imported.push({
             id: student.uid || student.studentDocId || '',
-            email: student.email,
+            email: student.email || '',
             password: student.password,
             resetLink: student.resetLink,
             name: student.name,
@@ -270,16 +304,19 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
   //    a time server-side, so a single request outlives the SDK's 70 s default
   //    deadline and the credentials it already minted are lost with it.
   if (nonStudents.length > 0) {
-    const payloads = nonStudents.map((u) => ({
-      name: u.name,
-      email: u.email,
-      phone: (u as any).phone,
-      department: (u as any).department || "",
-      designation: (u as any).designation,
-      role: (u as any).role,
-      isHOD: (u as any).role === "hod",
-      isPrincipal: (u as any).role === "principal",
-    }));
+    const payloads = nonStudents.map((u) => {
+      const row = u as StaffImportRow;
+      return {
+        name: row.name,
+        email: row.email,
+        phone: row.phone,
+        department: row.department || "",
+        designation: row.designation,
+        role: row.role,
+        isHOD: row.role === "hod",
+        isPrincipal: row.role === "principal",
+      };
+    });
 
     console.log(
       `[ImportUsers] batched sender (staff): ${payloads.length} row(s) in ` +
@@ -292,10 +329,10 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
         items: payloads,
         batchSize: IMPORT_BATCH_SIZE,
         onProgress: input.onProgress,
-        isFatal: (err: any) => err?.fatal === true,
+        isFatal: isFatalBatchError,
         run: async (batch, meta) => {
           const bulkProvision = httpsCallable<
-            { collegeId: string; staff: any[]; deliveryMode?: CredentialDelivery; onExisting?: 'skip' | 'reset' },
+            { collegeId: string; staff: typeof payloads; deliveryMode?: CredentialDelivery; onExisting?: 'skip' | 'reset' },
             StaffBatchData
           >(functions, "bulkProvisionStaff", { timeout: IMPORT_BATCH_TIMEOUT_MS });
 
@@ -313,7 +350,7 @@ export async function importUsers(input: ImportUsersInput): Promise<ImportResult
           return { data: staffResult.data, meta };
         },
       });
-    } catch (staffErr: any) {
+    } catch (staffErr: unknown) {
       console.error("[ImportUsers] Staff provisioning error:", staffErr);
       throw new SuperAdminApiError(describeIdentityError(staffErr, 'bulkProvisionStaff'));
     }
@@ -429,10 +466,10 @@ export async function importFaculty(payload: FacultyImportPayload): Promise<Impo
       items: staffPayloads,
       batchSize: IMPORT_BATCH_SIZE,
       onProgress: payload.onProgress,
-      isFatal: (err: any) => err?.fatal === true,
+      isFatal: isFatalBatchError,
       run: async (batch, meta) => {
         const bulkProvision = httpsCallable<
-          { collegeId: string; staff: any[]; deliveryMode?: CredentialDelivery; onExisting?: 'skip' | 'reset' },
+          { collegeId: string; staff: typeof staffPayloads; deliveryMode?: CredentialDelivery; onExisting?: 'skip' | 'reset' },
           StaffBatchData
         >(functions, "bulkProvisionStaff", { timeout: IMPORT_BATCH_TIMEOUT_MS });
 
@@ -450,7 +487,7 @@ export async function importFaculty(payload: FacultyImportPayload): Promise<Impo
         return { data: result.data, meta };
       },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // A missing/stale callable must never look like an empty-but-successful
     // import: that is exactly how faculty ended up with profiles and no login.
     throw new SuperAdminApiError(describeIdentityError(err, 'bulkProvisionStaff'));
