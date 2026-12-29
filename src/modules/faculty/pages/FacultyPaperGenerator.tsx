@@ -15,7 +15,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '@/Firebase/data'
 import { getPapers } from '../../admin/services/paperAPI'
 import { downloadPaperPDF } from '../../../shared/utils/pdfDownloader'
-import type { Question as BankQuestion } from '../../admin/types/questionBank'
+import type { Question as BankQuestion, PaperSection as BankPaperSection } from '../../admin/types/questionBank'
 import PaperBuilder from '../components/PaperBuilder'
 import { useFacultyCurriculum } from '../hooks/useFacultyCurriculum'
 import PaperAcademicInsights from '../components/PaperAcademicInsights'
@@ -100,6 +100,43 @@ interface FacultyQuestion {
   tags?: string[]
   options?: string[] | Array<{ id: string; text: string }>
 }
+
+/** Loose stored-doc views for papers written by generators/uploads. */
+interface StoredQuestionRow {
+  topic?: string
+  type?: string
+  marks?: number
+  text?: string
+  questionText?: string
+}
+
+interface StoredSectionRow {
+  questions?: StoredQuestionRow[]
+}
+
+interface StoredPaperRow {
+  id: string
+  title?: string
+  subject?: string
+  batch?: string
+  className?: string
+  branch?: string
+  division?: string
+  totalMarks?: number
+  duration?: number
+  status?: string
+  verificationStatus?: string
+  sections?: StoredSectionRow[]
+  createdBy?: string
+  createdByName?: string
+  createdAt?: string
+  updatedAt?: string
+  aiGenerated?: boolean
+}
+
+/** Message from an unknown thrown value, with the call site's fallback. */
+const errText = (err: unknown, fallback: string): string =>
+  err instanceof Error && err.message ? err.message : fallback
 
 interface TestPaperQuestion {
   number: number
@@ -261,7 +298,7 @@ export default function FacultyPaperGenerator() {
         topic: q.topic || q.chapter || '',
         difficulty: q.difficulty || 'Medium',
         questionType: q.type || 'Short Answer',
-        unit: q.unit ? String(q.unit) : ((q as any).module ? String((q as any).module) : ''),
+        unit: q.unit ? String(q.unit) : ((q as BankQuestion & { module?: unknown }).module ? String((q as BankQuestion & { module?: unknown }).module) : ''),
         tags: Array.isArray(q.tags) ? q.tags.map(String) : [],
         options: q.options as FacultyQuestion['options'],
       }))
@@ -276,8 +313,9 @@ export default function FacultyPaperGenerator() {
       const saved = await getPapers(collegeId)
       // "My Generated Papers" honestly means papers THIS faculty member
       // authored; admin/principal views still show the whole college.
-      const mine = saved.filter((p: any) => !facultyId || !p.createdBy || p.createdBy === facultyId)
-      setPapers(mine.map((p: any) => ({
+      const rows = saved as unknown as StoredPaperRow[]
+      const mine = rows.filter((p) => !facultyId || !p.createdBy || p.createdBy === facultyId)
+      setPapers(mine.map((p) => ({
         id: p.id,
         title: p.title || '',
         subject: p.subject || currentFaculty.subject,
@@ -290,7 +328,7 @@ export default function FacultyPaperGenerator() {
           p.status === 'published' ? 'published'
             : p.verificationStatus === 'submitted-for-approval' ? 'submitted-for-approval'
               : 'draft',
-        questions: (p.sections || []).flatMap((s: any) => (s.questions || []).map((q: any) => ({
+        questions: (p.sections || []).flatMap((s) => (s.questions || []).map((q) => ({
           number: 0,
           topic: q.topic || '',
           type: q.type || 'long',
@@ -502,8 +540,8 @@ export default function FacultyPaperGenerator() {
             : 'No student records found for this college.',
         })
       }
-    } catch (err: any) {
-      setLinkCheck({ status: 'error', hint: err?.message || 'Could not verify student linkage' })
+    } catch (err: unknown) {
+      setLinkCheck({ status: 'error', hint: errText(err, 'Could not verify student linkage') })
     }
   }, [collegeId, assignedCourse])
 
@@ -555,7 +593,7 @@ export default function FacultyPaperGenerator() {
       setTimeout(() => setShowToast(''), 4000)
       return
     }
-    const blueprintSections: any[] = validRows.map((r) => ({
+    const blueprintSections: BankPaperSection[] = validRows.map((r) => ({
       id: r.id,
       name: r.name,
       title: r.name,
@@ -597,8 +635,8 @@ export default function FacultyPaperGenerator() {
       // Take the faculty member straight to the saved paper — "Generate"
       // used to end on this tab with no sign of where the paper went.
       setActiveTab('my-papers')
-      const warnings = Array.isArray((result as any)?.warnings) ? ((result as any).warnings as string[]) : []
-      const setCount = Array.isArray((result as any)?.sets) ? (result as any).sets.length : 1
+      const warnings = Array.isArray(result.warnings) ? result.warnings : []
+      const setCount = Array.isArray(result.sets) ? result.sets.length : 1
       const setNote = setCount > 1 ? ` (${setCount} sets — A${setCount > 1 ? ', B' : ''}${setCount > 2 ? ', C' : ''})` : ''
       setShowToast(
         warnings.length > 0
@@ -606,9 +644,9 @@ export default function FacultyPaperGenerator() {
           : `Exam paper${setCount > 1 ? 's' : ''} generated with ${qIds.length} questions${setNote} — saved under "My Generated Papers".`
       )
       setTimeout(() => setShowToast(''), 5000)
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[handleAutoGenerate]', err)
-      setShowToast(isPermissionDeniedError(err) ? staleClaimMessage('paper save') : (err?.message || 'Automatic generation failed'))
+      setShowToast(isPermissionDeniedError(err) ? staleClaimMessage('paper save') : errText(err, 'Automatic generation failed'))
       setTimeout(() => setShowToast(''), 5000)
     } finally {
       setIsAutoGenerating(false)
@@ -627,7 +665,7 @@ export default function FacultyPaperGenerator() {
     let html = `
       <div style="font-family: 'Times New Roman', serif; padding: 25px; color: #111;">
         <div style="text-align: center; margin-bottom: 25px; border-bottom: 2px solid #333; padding-bottom: 15px;">
-          <h1 style="font-size: 20px; font-weight: bold; margin-bottom: 4px; text-transform: uppercase;">${escapeHtml((user as any)?.collegeName || 'College Examination')}</h1>
+          <h1 style="font-size: 20px; font-weight: bold; margin-bottom: 4px; text-transform: uppercase;">${escapeHtml((user as unknown as { collegeName?: string } | null)?.collegeName || 'College Examination')}</h1>
           <h2 style="font-size: 16px; margin-bottom: 4px; font-weight: 600;">${escapeHtml(paperTitle || 'Examination Paper')}</h2>
           <p style="font-size: 12px; margin-bottom: 4px;"><strong>Course / Subject:</strong> ${escapeHtml(activeSubjectName)} ${assignedCourse?.courseCode ? `(${escapeHtml(assignedCourse.courseCode)})` : ''} | <strong>Assessment:</strong> ${escapeHtml(assessmentType)}</p>
           <p style="font-size: 12px; margin: 0;"><strong>Time Allowed:</strong> ${escapeHtml(duration)} Minutes &nbsp;|&nbsp; <strong>Maximum Marks:</strong> ${escapeHtml(totalSelectedMarks || expectedMarks)}</p>
@@ -681,11 +719,12 @@ export default function FacultyPaperGenerator() {
     const selected = availableQuestions.filter(q => selectedQuestions.includes(q.id)).map(withEdits)
     const questionIds = selected.map(q => q.id)
 
-    const sections = groupByMarks(selected).map((g) => ({
-      name: g.name,
-      questions: g.questions.map((q) => ({ questionId: q.id, question: q })),
-      totalMarks: g.questions.reduce((sum, q) => sum + q.marks, 0),
-    }))
+    const sections: Array<{ name: string; questions: Array<{ questionId: string; question: (typeof selected)[number] }>; totalMarks: number }> =
+      groupByMarks(selected).map((g) => ({
+        name: g.name,
+        questions: g.questions.map((q) => ({ questionId: q.id, question: q })),
+        totalMarks: g.questions.reduce((sum, q) => sum + q.marks, 0),
+      }))
 
     try {
       const saved = await createPaper(
@@ -705,7 +744,7 @@ export default function FacultyPaperGenerator() {
         user?.id || user?.uid || '',
         user?.name || user?.email || 'Unknown',
         true,
-        sections as any
+        sections as unknown as BankPaperSection[] // stored loose section shape; API param is PaperSection[]
       )
 
       // Status transitions (draft → submitted-for-approval / published) are
@@ -753,10 +792,10 @@ export default function FacultyPaperGenerator() {
           },
         })
         transitioned = true
-      } catch (transitionErr: any) {
+      } catch (transitionErr: unknown) {
         console.error('[handleSubmitForApproval] savePaper transition failed', transitionErr)
         setShowToast(
-          `Paper saved as a DRAFT, but the ${requiresApproval ? 'approval submission' : 'publish step'} failed: ${transitionErr?.message || 'server error'}. Ask an admin to run Access Control → Identity Repair, then retry from My Papers.`
+          `Paper saved as a DRAFT, but the ${requiresApproval ? 'approval submission' : 'publish step'} failed: ${errText(transitionErr, 'server error')}. Ask an admin to run Access Control → Identity Repair, then retry from My Papers.`
         )
         setTimeout(() => setShowToast(''), 6000)
       }
@@ -810,8 +849,8 @@ export default function FacultyPaperGenerator() {
       setCustomInstructions('')
       setQuestionEdits({})
       setActiveTab('my-papers')
-    } catch (err: any) {
-      setShowToast(isPermissionDeniedError(err) ? staleClaimMessage('paper save') : (err?.message || 'Failed to submit paper'))
+    } catch (err: unknown) {
+      setShowToast(isPermissionDeniedError(err) ? staleClaimMessage('paper save') : errText(err, 'Failed to submit paper'))
       setTimeout(() => setShowToast(''), 5000)
     }
   }
@@ -823,8 +862,8 @@ export default function FacultyPaperGenerator() {
         setShowToast(result.notice)
         setTimeout(() => setShowToast(''), 4000)
       }
-    } catch (err: any) {
-      setShowToast(err?.message || 'Download failed')
+    } catch (err: unknown) {
+      setShowToast(errText(err, 'Download failed'))
       setTimeout(() => setShowToast(''), 3000)
     }
   }

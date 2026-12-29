@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import RiskAlertsSummary from '@/shared/components/RiskAlertsSummary';
 import RoleWelcomeBanner from '@/shared/components/RoleWelcomeBanner';
 import { useState, useEffect, useMemo, useCallback } from 'react'
@@ -252,16 +253,16 @@ function useCollegeDashboardData(
         const totalStudents = deptScope ? students.length : exactCounts.students
         const totalFaculty = deptScope ? faculty.length : exactCounts.faculty
         const totalAdmins = deptScope ? admins.length : exactCounts.admins
-        const totalHODs = admins.filter((a: any) => a.role === 'hod').length
-        const totalMentors = admins.filter((a: any) => a.role === 'mentor').length
+        const totalHODs = admins.filter((a) => a.role === 'hod').length
+        const totalMentors = admins.filter((a) => a.role === 'mentor').length
 
         const deptMap: Record<string, { name: string; code: string; faculty: number; students: number }> = {}
-        faculty.forEach((f: any) => {
+        faculty.forEach((f) => {
           const dept = f.department || 'General'
           if (!deptMap[dept]) deptMap[dept] = { name: dept, code: dept, faculty: 0, students: 0 }
           deptMap[dept].faculty++
         })
-        students.forEach((s: any) => {
+        students.forEach((s) => {
           const dept = s.department || 'General'
           if (!deptMap[dept]) deptMap[dept] = { name: dept, code: dept, faculty: 0, students: 0 }
           deptMap[dept].students++
@@ -271,7 +272,7 @@ function useCollegeDashboardData(
           id: String(idx + 1),
           name: info.name,
           code,
-          hod: (faculty.find((f: any) => f.department === code && f.isHOD)?.firstName as string) || 'TBD',
+          hod: (faculty.find((f) => f.department === code && f.isHOD)?.firstName as string) || 'TBD',
           facultyCount: info.faculty,
           studentCount: info.students,
           avgAttendance: 0,
@@ -280,13 +281,13 @@ function useCollegeDashboardData(
           courses: 0,
         }))
 
-        const safeRole = (r: any): User['role'] => {
+        const safeRole = (r: unknown): User['role'] => {
           const valid: User['role'][] = ['admin', 'hod', 'faculty', 'mentor', 'student']
-          return valid.includes(r) ? r : 'admin'
+          return valid.includes(r as User['role']) ? (r as User['role']) : 'admin'
         }
 
         const users: User[] = [
-          ...admins.map((a: any, i: number) => ({
+          ...admins.map((a, i) => ({
             id: a.uid || `admin-${i}`,
             name: a.name || `${a.firstName || ''} ${a.lastName || ''}`.trim() || 'Unknown',
             email: a.email || '',
@@ -295,7 +296,7 @@ function useCollegeDashboardData(
             status: (a.status || 'active') as User['status'],
             lastActive: 'Recently',
           })),
-          ...faculty.map((f: any, i: number) => ({
+          ...faculty.map((f, i) => ({
             id: f.uid || `faculty-${i}`,
             name: `${f.firstName || ''} ${f.lastName || ''}`.trim() || 'Unknown',
             email: f.email || '',
@@ -304,7 +305,7 @@ function useCollegeDashboardData(
             status: (f.status || 'active') as User['status'],
             lastActive: 'Recently',
           })),
-          ...students.map((s: any, i: number) => ({
+          ...students.map((s, i) => ({
             id: s.uid || s.id || `student-${i}`,
             name: s.name || `${s.firstName || ''} ${s.lastName || ''}`.trim() || 'Unknown',
             email: s.email || '',
@@ -762,7 +763,7 @@ function SystemSettings() {
         const { db } = await import('@/Firebase/data')
         const snap = await getDoc(doc(db, 'colleges', user.collegeId))
         if (snap.exists()) {
-          const data = snap.data() as any
+          const data = snap.data()
           if (data.systemSettings) setSettings(prev => ({ ...prev, ...data.systemSettings }))
         }
       } catch {}
@@ -784,8 +785,8 @@ function SystemSettings() {
         setMsg('Saved locally ✓')
       }
       setTimeout(() => setMsg(null), 2000)
-    } catch (e: any) {
-      setMsg(`Saved locally, cloud failed: ${e.message}`)
+    } catch (e: unknown) {
+      setMsg(`Saved locally, cloud failed: ${errorMessage(e)}`)
     } finally {
       setSaving(false)
     }
@@ -797,7 +798,7 @@ function SystemSettings() {
     persist(next)
   }
 
-  const updateField = (key: keyof typeof settings, value: any) => {
+  const updateField = (key: keyof typeof settings, value: unknown) => {
     const next = { ...settings, [key]: value } as typeof settings
     setSettings(next)
     persist(next)
