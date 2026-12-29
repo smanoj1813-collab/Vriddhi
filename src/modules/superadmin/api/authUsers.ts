@@ -32,7 +32,15 @@ export async function createFirebaseAuthUser(email: string, password: string): P
 
 function generateTempPassword(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-  const bytes = new Uint8Array(14);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+  // Rejection sampling: bytes >= limit would bias the modulo, so redraw.
+  const limit = 256 - (256 % chars.length);
+  const out: string[] = [];
+  while (out.length < 14) {
+    const bytes = new Uint8Array(14);
+    crypto.getRandomValues(bytes);
+    for (const b of bytes) {
+      if (b < limit && out.length < 14) out.push(chars[b % chars.length]);
+    }
+  }
+  return out.join("");
 }

@@ -47,7 +47,16 @@ const REPORT_ROLES = ['superadmin', 'admin', 'principal', 'hod', 'faculty', 'men
 export const pdfApp = express()
 
 // Same header posture as the api app (see functions/src/index.ts).
-pdfApp.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
+pdfApp.use(helmet({
+  // These apps serve JSON/binary only — no documents — so a deny-all CSP is
+  // both safe and explicit (previously CSP was disabled outright).
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
+}))
 
 // Same CORS allowlist as the API app (see ../corsPolicy.ts) — the PDF
 // routes render documents, so an unfiltered fetch from an arbitrary origin

@@ -173,7 +173,16 @@ const app = express()
 // no DNS prefetch). CSP is left to Firebase Hosting's headers for the web
 // app — every response here is JSON, and the PDF function sets its own —
 // and CORP is disabled so ordinary CORS-mode fetch clients are unaffected.
-app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }))
+app.use(helmet({
+  // These apps serve JSON/binary only — no documents — so a deny-all CSP is
+  // both safe and explicit (previously CSP was disabled outright).
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
+}))
 
 // CORS: allowlist policy shared with the PDF app (see corsPolicy.ts).
 // Reflecting any origin with credentials would let every website read API
