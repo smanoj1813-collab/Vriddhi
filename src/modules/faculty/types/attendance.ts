@@ -197,7 +197,7 @@ export interface FacultyClassSession {
   startTime?: string;
   endTime?: string;
   time?: string;
-  students?: any[];
+  students?: Array<Record<string, unknown>>;
   topics?: string[];
 }
 

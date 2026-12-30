@@ -54,6 +54,7 @@ export interface FacultyScheduleItem {
   date: string;
   attendanceMarked?: boolean;
   division?: string;
+  scheduleId?: string;
   section?: string;
   topicsPlanned?: string[];
 }

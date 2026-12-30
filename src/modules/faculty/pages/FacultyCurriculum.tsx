@@ -36,7 +36,7 @@ export default function FacultyCurriculum() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const facultyId = user?.id || ''
-  const collegeId = (user as any)?.collegeId || ''
+  const collegeId = user?.collegeId || ''
 
   const {
     curriculum,
@@ -118,8 +118,8 @@ export default function FacultyCurriculum() {
     if (mod?.id) params.set('moduleId', mod.id)
     if (course.branch) params.set('branch', course.branch)
     if (course.batch) params.set('batch', course.batch)
-    if ((course as any).division) params.set('division', (course as any).division)
-    if ((course as any).semester) params.set('semester', String((course as any).semester))
+    if (course.division) params.set('division', course.division)
+    if (course.semester) params.set('semester', String(course.semester))
     // assignment linker in FacultyAssignments will pick these up and enable curriculum link
     navigate(`/faculty/assignments?${params.toString()}`)
   }
@@ -133,7 +133,7 @@ export default function FacultyCurriculum() {
     params.set('batch', cls.batch)
     params.set('division', cls.division || '')
     params.set('topic', (cls.topicsPlanned?.[0] || cls.subject))
-    if ((cls as any).scheduleId) params.set('scheduleId', (cls as any).scheduleId)
+    if (cls.scheduleId) params.set('scheduleId', cls.scheduleId)
     navigate(`/faculty/assignments?${params.toString()}`)
   }
 

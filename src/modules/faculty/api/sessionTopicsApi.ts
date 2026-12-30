@@ -124,6 +124,23 @@ async function fetchTaughtSubjects(facultyId: string, collegeId = ''): Promise<S
  * Curriculum-derived rows win de-duplication over bank rows with the same
  * title, because they carry the module context.
  */
+interface CurriculumCourseView {
+  id?: string;
+  code?: string;
+  name?: string;
+  semester?: unknown;
+  modules?: CurriculumModuleView[];
+}
+
+interface CurriculumModuleView {
+  id?: string;
+  moduleNo?: unknown;
+  moduleName?: string;
+  title?: string;
+  topics?: string[];
+}
+
+
 export async function fetchFacultyCurriculumTopics(
   facultyId: string,
   collegeId?: string,
@@ -170,14 +187,14 @@ export async function fetchFacultyCurriculumTopics(
       try {
         const snap = await getDoc(doc(db, 'curriculum', mapping.curriculumId))
         if (!snap.exists()) continue
-        const courses: any[] = Array.isArray(snap.data().courses) ? snap.data().courses : []
+        const courses: CurriculumCourseView[] = Array.isArray(snap.data().courses) ? snap.data().courses : []
         const course =
           courses.find((c) => String(c.id || '') === mapping.courseId) ||
           courses.find((c) => String(c.code || '') === mapping.courseCode) ||
           courses.find((c) => String(c.name || '') === mapping.courseName)
         if (!course) continue
 
-        const modules: any[] = Array.isArray(course.modules) ? course.modules : []
+        const modules: CurriculumModuleView[] = Array.isArray(course.modules) ? course.modules : []
         modules.forEach((m, moduleIndex) => {
           const topics: string[] = Array.isArray(m.topics) ? m.topics : []
           topics.forEach((rawTopic, topicIndex) => {

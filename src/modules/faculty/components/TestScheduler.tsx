@@ -49,11 +49,14 @@ const STEPS = ['Select Paper', 'Set Schedule', 'Choose Students', 'Review & Publ
 const toDate = (value: unknown): Date => {
   if (value instanceof Date) return value;
   if (typeof value === 'string') return new Date(value);
-  if (value && typeof value === 'object' && 'toDate' in value && typeof (value as any).toDate === 'function') {
-    return (value as any).toDate();
+  if (value && typeof value === 'object' && 'toDate' in value && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate();
   }
   return new Date();
 };
+
+/** Stored paper rows may carry display-only fields beyond AssessmentPaper. */
+type SchedulerPaperView = AssessmentPaper & { description?: string; paperType?: string };
 
 const TestScheduler: React.FC<TestSchedulerProps> = ({ collegeId }) => {
   const { user } = useAuth();
@@ -506,10 +509,10 @@ const TestScheduler: React.FC<TestSchedulerProps> = ({ collegeId }) => {
                         <CardContent>
                           <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{paper.title}</Typography>
                           <Typography variant="body2" color="text.secondary" gutterBottom>
-                            {(paper as any).description || 'No description'}
+                            {(paper as SchedulerPaperView).description || 'No description'}
                           </Typography>
                           <Stack direction="row" spacing={0.5}>
-                            <Chip size="small" label={paper.type || (paper as any).paperType || 'exam'} />
+                            <Chip size="small" label={paper.type || (paper as SchedulerPaperView).paperType || 'exam'} />
                             <Chip size="small" label={`${paperQuestionCount(paper)} Q`} />
                             <Chip size="small" label={`${paper.totalMarks} M`} />
                             <Chip size="small" label={`${paper.duration} min`} />

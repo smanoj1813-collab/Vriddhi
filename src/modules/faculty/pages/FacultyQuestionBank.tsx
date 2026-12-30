@@ -181,17 +181,22 @@ const FacultyQuestionBank: React.FC = () => {
       const years = await getPYQExamYears(collegeId);
       setPyqYears(years);
 
-      const allPapers = await getPapers(collegeId);
+      type BankPaperRow = Awaited<ReturnType<typeof getPapers>>[number] & {
+        linkedQuestionIds?: string[];
+        year?: number;
+        sections?: Array<{ questions?: Array<{ id?: string; questionId?: string; [key: string]: unknown }>; [key: string]: unknown }>;
+      };
+      const allPapers = await getPapers(collegeId) as BankPaperRow[];
       const ids = new Set<string>();
-      allPapers.forEach((p: any) => {
+      allPapers.forEach((p) => {
         [...(p.questionIds || []), ...(p.linkedQuestionIds || [])].forEach((id: unknown) => { if (typeof id === 'string') ids.add(id); });
-        (p.sections || []).forEach((sec: any) => (sec.questions || []).forEach((q: any) => {
+        ((p.sections || []) as Array<{ name?: string; questions?: Array<{ id?: string; questionId?: string }> }>).forEach((sec) => (sec.questions || []).forEach((q) => {
           const id = q?.questionId || q?.id;
           if (typeof id === 'string') ids.add(id);
         }));
       });
       setPaperLinkedIds(ids);
-      setAvailablePapers(allPapers.map((p: any) => ({
+      setAvailablePapers(allPapers.map((p) => ({
         id: p.id,
         title: p.title || 'Untitled Paper',
         examType: p.examType || 'paper',
@@ -225,7 +230,7 @@ const FacultyQuestionBank: React.FC = () => {
       if (pyqMode) currentFilters.isPYQ = true;
       else delete currentFilters.isPYQ;
       if (myQuestionsOnly) currentFilters.createdBy = facultyId;
-      delete (currentFilters as any).linkedToPaper;
+      delete (currentFilters as typeof currentFilters & { linkedToPaper?: unknown }).linkedToPaper;
 
       if (linkedOnly) {
         // Firestore can't query "array is non-empty", so load a wide page and
