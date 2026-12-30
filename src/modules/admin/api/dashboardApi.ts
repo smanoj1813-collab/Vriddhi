@@ -49,6 +49,8 @@ export interface Student {
   uid?: string
   /** Department tag used for HOD scoping (absent on legacy rows). */
   department?: string
+  attendance?: number | null
+  avgScore?: number | null
 }
 
 export interface AttendanceRecord {

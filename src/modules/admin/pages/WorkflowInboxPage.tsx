@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { DocumentData } from 'firebase/firestore';
 import { collection, getDocs, limit, query, updateDoc, where, doc } from 'firebase/firestore';
 import { db } from '@/Firebase/data';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/modules/auth/context/AuthContext';
 
-type Task = Record<string, any> & { id: string };
+type Task = DocumentData & { id: string };
 export default function WorkflowInboxPage() {
   const { user } = useAuth();
   const navigate = useNavigate();

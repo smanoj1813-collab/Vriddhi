@@ -68,17 +68,17 @@ const COLORS = {
 }
 
 // ─── Custom Tooltip ──────────────────────────────────────
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name?: string; value?: unknown; color?: string }>; label?: string }) {
   if (!active || !payload || !payload.length) return null
   return (
     <div className="bg-vriddhi-card border border-vriddhi-border rounded-xl p-3 shadow-xl z-50">
       <p className="text-sm font-semibold text-slate-900 dark:text-white mb-2">{label}</p>
-      {payload.map((entry: any, idx: number) => (
+      {payload.map((entry, idx: number) => (
         <div key={idx} className="flex items-center gap-2 text-xs">
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
           <span className="text-vriddhi-muted">{entry.name}:</span>
           <span className="text-slate-900 dark:text-white font-medium">
-            {typeof entry.value === 'number' ? entry.value.toLocaleString('en-IN') : entry.value}
+            {typeof entry.value === 'number' ? entry.value.toLocaleString('en-IN') : String(entry.value ?? '')}
           </span>
         </div>
       ))}
@@ -87,7 +87,9 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 // ─── Stat Card ─────────────────────────────────────────
-function StatCard({ label, value, subtext, icon: Icon, color, trend, trendUp, loading }: any) {
+type StatIcon = React.ComponentType<{ className?: string }>;
+
+function StatCard({ label, value, subtext, icon: Icon, color, trend, trendUp, loading }: { label: string; value: React.ReactNode; subtext?: string; icon: StatIcon; color: string; trend?: string; trendUp?: boolean; loading?: boolean }) {
   return (
     <div className="stat-card relative overflow-hidden">
       <div className={`absolute top-0 right-0 w-20 h-20 rounded-full opacity-5 -mr-6 -mt-6 ${color}`} />
@@ -1382,7 +1384,7 @@ export default function AdminFeeManagement() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as 'overview' | 'payments' | 'overdue')}
               className={`flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-sm whitespace-nowrap transition-all
                 ${activeTab === tab.id ? 'bg-vriddhi-accent text-white' : 'bg-vriddhi-card text-vriddhi-muted hover:text-slate-900 dark:hover:text-white hover:bg-vriddhi-border/50'}`}
             >
@@ -1662,7 +1664,7 @@ export default function AdminFeeManagement() {
                 <Activity className="w-4 h-4 text-vriddhi-muted" />
                 <select
                   value={filters.status}
-                  onChange={(e) => updateFilters({ status: e.target.value as any })}
+                  onChange={(e) => updateFilters({ status: e.target.value as typeof filters.status })}
                   className="bg-transparent text-sm text-vriddhi-text focus:outline-none cursor-pointer"
                 >
                   <option value="all">All Status</option>
@@ -1677,7 +1679,7 @@ export default function AdminFeeManagement() {
                 <DollarSign className="w-4 h-4 text-vriddhi-muted" />
                 <select
                   value={filters.category}
-                  onChange={(e) => updateFilters({ category: e.target.value as any })}
+                  onChange={(e) => updateFilters({ category: e.target.value as typeof filters.category })}
                   className="bg-transparent text-sm text-vriddhi-text focus:outline-none cursor-pointer"
                 >
                   <option value="all">All Categories</option>

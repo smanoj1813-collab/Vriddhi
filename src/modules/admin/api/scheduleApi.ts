@@ -548,7 +548,7 @@ export async function createWeeklySchedule(data: WeeklyScheduleFormData): Promis
 // ─── Update Weekly Schedule ─────────────────────────────
 
 export async function updateWeeklySchedule(id: string, data: Partial<WeeklyScheduleFormData>): Promise<void> {
-  const updateData: Record<string, any> = {
+  const updateData: Record<string, unknown> = {
     updatedAt: new Date().toISOString(),
   }
 

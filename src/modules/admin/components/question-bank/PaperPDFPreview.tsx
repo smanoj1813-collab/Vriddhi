@@ -1,6 +1,7 @@
 // src/components/question-bank/PaperPDFPreview.tsx
 // PDF Preview & Download component for papers — MUI v5 compatible
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useRef } from 'react'
 import {
   Box,
@@ -63,8 +64,8 @@ const PaperPDFPreview: React.FC<PaperPDFPreviewProps> = ({
         `${paper.title || 'paper'}_preview`,
         { scale: 2 }
       )
-    } catch (err: any) {
-      setError(err.message || 'Failed to generate preview PDF')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Failed to generate preview PDF' : errorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -79,8 +80,8 @@ const PaperPDFPreview: React.FC<PaperPDFPreviewProps> = ({
       // reports 503 { fallback: 'client' }; the paper is passed so no refetch is needed.
       const result = await downloadPaperPDF(paper.id, paper.title, { paper, collegeName })
       if (result.renderedBy === 'client' && result.notice) setNotice(result.notice)
-    } catch (err: any) {
-      setError(err.message || 'Failed to download PDF from server')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Failed to download PDF from server' : errorMessage(err))
     } finally {
       setLoading(false)
     }

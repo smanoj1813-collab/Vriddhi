@@ -1,3 +1,4 @@
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
@@ -261,21 +262,21 @@ function useCollegeStudents360(
           setLoading(false)
           console.log('[360View] Loaded', studentData.length, 'students (after filtering)')
         }
-      } catch (err: any) {
+      } catch (err) {
         clearTimeout(timeoutId)
         console.error('360 View fetch error:', err)
         if (!cancelled) {
           setLoading(false)
-          if (err.code === 'failed-precondition') {
+          if (errorCode(err) === 'failed-precondition') {
             setError(
               'Firestore index missing! A composite index is required. ' +
               'Go to Firebase Console > Firestore Database > Indexes and create an index for: ' +
               'Collection: students, Fields: collegeId (Ascending), department (Ascending).'
             )
-          } else if (err.code === 'permission-denied') {
+          } else if (errorCode(err) === 'permission-denied') {
             setError('Permission denied. You do not have access to view student data.')
           } else {
-            setError(err.message || 'Failed to load student data. Please try again.')
+            setError(errorMessage(err) === 'Unknown error' ? 'Failed to load student data. Please try again.' : errorMessage(err))
           }
         }
       }

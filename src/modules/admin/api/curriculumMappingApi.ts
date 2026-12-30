@@ -36,7 +36,7 @@ function deepSanitize<T>(obj: T): T {
   if (Array.isArray(obj)) {
     return obj.map(deepSanitize).filter(v => v !== undefined) as unknown as T;
   }
-  const result: Record<string, any> = {};
+  const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (value !== undefined) {
       result[key] = deepSanitize(value);

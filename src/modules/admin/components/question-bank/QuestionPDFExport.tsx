@@ -1,6 +1,7 @@
 // src/components/question-bank/QuestionPDFExport.tsx
 // Export selected questions as PDF
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react'
 import {
   Button,
@@ -111,8 +112,8 @@ const QuestionPDFExport: React.FC<QuestionPDFExportProps> = ({
       } else {
         handleClose()
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to download PDF')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Failed to download PDF' : errorMessage(err))
     } finally {
       setLoading(false)
     }

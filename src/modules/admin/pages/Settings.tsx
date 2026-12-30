@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useEffect } from 'react'
 import AppearanceSettings from '@/shared/components/AppearanceSettings'
 import { applyLocalAppearance, DEFAULT_APPEARANCE } from '@/shared/theme/appearance'
@@ -275,8 +276,8 @@ function AccountSettings({ user }: { user: AppUser | null }) {
         updatedAt: new Date().toISOString(),
       }, { merge: true })
       if (isCurrent()) setGeneralMsg({ type: 'ok', text: 'General settings saved successfully!' })
-    } catch (e: any) {
-      if (isCurrent()) setGeneralMsg({ type: 'err', text: e.message || 'Failed to save general settings' })
+    } catch (e) {
+      if (isCurrent()) setGeneralMsg({ type: 'err', text: errorMessage(e) === 'Unknown error' ? 'Failed to save general settings' : errorMessage(e) })
     } finally {
       if (isCurrent()) setSavingGeneral(false)
     }
@@ -364,7 +365,7 @@ function AccountSettings({ user }: { user: AppUser | null }) {
       const collegeData = collegeSnap.exists() ? collegeSnap.data() : {}
 
       // Fetch students
-      let students: any[] = []
+      let students: Array<Record<string, unknown>> = []
       {
         const q = query(collection(db, 'students'), where('collegeId', '==', collegeId))
         const snap = await getDocs(q)
@@ -373,7 +374,7 @@ function AccountSettings({ user }: { user: AppUser | null }) {
       }
 
       // Fetch faculty
-      let faculty: any[] = []
+      let faculty: Array<Record<string, unknown>> = []
       {
         const q = query(collection(db, 'faculty'), where('collegeId', '==', collegeId))
         const snap = await getDocs(q)
@@ -396,8 +397,8 @@ function AccountSettings({ user }: { user: AppUser | null }) {
       a.download = `vriddhi-backup-${collegeId}-${new Date().toISOString().split('T')[0]}.json`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (e: any) {
-      if (isCurrent()) showError(`Export failed: ${e.message}`)
+    } catch (e) {
+      if (isCurrent()) showError(`Export failed: ${errorMessage(e)}`)
     }
   }
 
@@ -406,7 +407,7 @@ function AccountSettings({ user }: { user: AppUser | null }) {
     try {
       if (!user?.collegeId) throw new Error('No college ID')
       const collegeId = user.collegeId
-      let students: any[] = []
+      let students: Array<Record<string, unknown>> = []
       {
         const q = query(collection(db, 'students'), where('collegeId', '==', collegeId))
         const snap = await getDocs(q)
@@ -419,7 +420,7 @@ function AccountSettings({ user }: { user: AppUser | null }) {
         return
       }
       const headers = ['id', 'name', 'email', 'department', 'course', 'batch', 'regNo']
-      const rows = students.map((s: any) => headers.map(h => `"${String(s[h] || '').replace(/"/g, '""')}"`).join(','))
+      const rows = students.map((s) => headers.map(h => `"${String(s[h] || '').replace(/"/g, '""')}"`).join(','))
       const csv = [headers.join(','), ...rows].join('\n')
       const blob = new Blob([csv], { type: 'text/csv' })
       const url = URL.createObjectURL(blob)
@@ -428,8 +429,8 @@ function AccountSettings({ user }: { user: AppUser | null }) {
       a.download = `vriddhi-students-${collegeId}-${new Date().toISOString().split('T')[0]}.csv`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (e: any) {
-      if (isCurrent()) showError(`Export failed: ${e.message}`)
+    } catch (e) {
+      if (isCurrent()) showError(`Export failed: ${errorMessage(e)}`)
     }
   }
 

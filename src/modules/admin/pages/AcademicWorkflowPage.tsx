@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { DocumentData } from 'firebase/firestore';
 import { collection, getDocs, limit, query, where, doc, updateDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/Firebase/data';
@@ -7,7 +8,7 @@ import AutoScheduleDialog from './AutoScheduleDialog';
 import ScheduleImportWorkflow from './ScheduleImportWorkflow';
 import { downloadTimetableJPG, downloadTimetablePDF, type TimetableSlot } from '@/shared/utils/timetableExport';
 
-type Row = Record<string, any> & { id: string };
+type Row = DocumentData & { id: string };
 const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white';
 const emptySlot = { subject: '', subjectCode: '', facultyId: '', facultyName: '', branch: '', batch: '', semester: 1, division: '', section: '', room: '', dayOfWeek: 'monday', startTime: '09:00', endTime: '10:00', type: 'lecture' };
 
@@ -19,7 +20,7 @@ export default function AcademicWorkflowPage() {
   const [schedules, setSchedules] = useState<Row[]>([]);
   const [hods, setHods] = useState<Row[]>([]);
   const [faculty, setFaculty] = useState<Row[]>([]);
-  const [slot, setSlot] = useState<Record<string, any>>(emptySlot);
+  const [slot, setSlot] = useState<DocumentData>(emptySlot);
   const [reviewerUid, setReviewerUid] = useState('');
   const [editingScheduleId, setEditingScheduleId] = useState('');
   const [busy, setBusy] = useState(false);
