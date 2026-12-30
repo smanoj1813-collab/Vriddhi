@@ -18,6 +18,7 @@ import type {
   UpdateMappingInput,
   MappingFilterOptions,
   FacultyCurriculumView,
+  ParsedModule,
 } from '@/shared/types/curriculum';
 
 const MAPPINGS_COLLECTION = "curriculumFacultyMappings";
@@ -35,7 +36,7 @@ function deepSanitize<T>(obj: T): T {
   if (Array.isArray(obj)) {
     return obj.map(deepSanitize).filter(v => v !== undefined) as unknown as T;
   }
-  const result: Record<string, any> = {};
+  const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (value !== undefined) {
       result[key] = deepSanitize(value);
@@ -278,13 +279,13 @@ export async function getFacultyCurriculum(facultyId: string, collegeId?: string
       // Fetch curriculum to get modules
       const curriculumRef = doc(db, "curriculum", mapping.curriculumId);
       const curriculumSnap = await getDoc(curriculumRef);
-      let modules: any[] = [];
+      let modules: ParsedModule[] = [];
       let curriculumTitle = mapping.courseName;
 
       if (curriculumSnap.exists()) {
         const curriculumData = curriculumSnap.data();
         curriculumTitle = curriculumData.title || curriculumTitle;
-        const course = (curriculumData.courses || []).find((c: any) => c.id === mapping.courseId);
+        const course = (curriculumData.courses || []).find((c: { id?: string; modules?: ParsedModule[] }) => c.id === mapping.courseId);
         if (course) {
           modules = course.modules || [];
         }

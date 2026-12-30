@@ -2,14 +2,15 @@ import { useState } from 'react'
 import {
   Receipt, Search, Filter, RefreshCw, Download, CheckCircle, Clock, AlertTriangle, XCircle,
   FileText, IndianRupee, Building2, CreditCard, Eye, Check, X, Loader2, Plus, Upload,
-  Landmark, GraduationCap, BookOpen
+  Landmark, GraduationCap, BookOpen,
+  type LucideIcon,
 } from 'lucide-react'
 import { useChallanData } from '../hooks/useChallanData'
 import { useFeeData } from '../hooks/useFeeData'
 import type { Challan, ChallanStatus, ChallanType, CreateChallanInput } from '../api/feeApi'
 import { useNotification } from '@/shared/providers/NotificationProvider'
 
-const STATUS_CONFIG: Record<ChallanStatus, { label: string; color: string; bg: string; icon: any }> = {
+const STATUS_CONFIG: Record<ChallanStatus, { label: string; color: string; bg: string; icon: LucideIcon }> = {
   generated: { label: 'Generated', color: 'text-amber-700', bg: 'bg-amber-50 border-amber-200', icon: Clock },
   paid_at_bank: { label: 'Paid at Bank', color: 'text-blue-700', bg: 'bg-blue-50 border-blue-200', icon: Building2 },
   verified: { label: 'Verified', color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200', icon: CheckCircle },
@@ -320,7 +321,7 @@ function GenerateChallanModal({ onClose, onGenerate, students }: {
                 </div>
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 block">University</label>
-                  <select value={university} onChange={e => setUniversity(e.target.value as any)} className="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
+                  <select value={university} onChange={e => setUniversity(e.target.value as 'BCU' | 'BNU' | 'Davangere' | 'Rani Channamma')} className="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
                     <option value="BCU">BCU - Bangalore City University</option>
                     <option value="BNU">BNU - Bengaluru North</option>
                     <option value="Davangere">Davangere University</option>
@@ -510,14 +511,14 @@ export default function ChallanManagement() {
           <Search className="w-4 h-4 text-slate-400" />
           <input value={filters.search} onChange={e => updateFilters({ search: e.target.value })} placeholder="Search challanNo, student, regNo, exam..." className="bg-transparent text-sm focus:outline-none w-full" />
         </div>
-        <select value={filters.status} onChange={e => updateFilters({ status: e.target.value as any })} className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
+        <select value={filters.status} onChange={e => updateFilters({ status: e.target.value as typeof filters.status })} className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
           <option value="all">All Status</option>
           <option value="generated">Generated</option>
           <option value="paid_at_bank">Paid at Bank</option>
           <option value="verified">Verified</option>
           <option value="rejected">Rejected</option>
         </select>
-        <select value={filters.type} onChange={e => updateFilters({ type: e.target.value as any })} className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
+        <select value={filters.type} onChange={e => updateFilters({ type: e.target.value as typeof filters.type })} className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
           <option value="all">All Types</option>
           <option value="university_exam">University Exam</option>
           <option value="eligibility">Eligibility</option>

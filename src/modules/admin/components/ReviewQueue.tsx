@@ -419,8 +419,9 @@ function StatsCards({ stats }: { stats: { pending: number; approved: number; rej
 export function ReviewQueue() {
   const { user } = useAuth();
 
-  // Use flexible typing to avoid TS errors with hook return type mismatches
-  const hookResult = useQuestionBank() as any;
+  const hookResult = useQuestionBank() as ReturnType<typeof useQuestionBank> & {
+    loadPendingReviews?: () => Promise<void>;
+  };
 
   const reviews: QuestionReview[] = hookResult.reviews || [];
   const selectedQuestion = hookResult.selectedQuestion || null;

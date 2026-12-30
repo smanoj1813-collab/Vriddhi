@@ -52,22 +52,26 @@ function CollegeCompliance({ packInfo, configuration, collegeId }: { packInfo: A
 
     queryFn: async () => {
       
+      interface BcuStudentRow { id: string; semester?: unknown; [key: string]: unknown }
+      interface BcuAttendanceRow { studentId?: string; status?: string; [key: string]: unknown }
+
       // Students
       const studentQuery = query(collection(db, 'students'), where('collegeId', '==', collegeId), limit(500));
       const studentSnap = await getDocs(studentQuery);
       if (studentSnap.size >= 500) throw new Error('Student roster exceeds this dashboard’s read limit; narrow the cohort before using compliance totals.');
-      const students = studentSnap.docs.map(d => ({ id: d.id, ...d.data() } as any));
+      const students: BcuStudentRow[] = studentSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
       // Attendance records
       const attendanceQuery = query(collection(db, 'attendanceRecords'), where('collegeId', '==', collegeId), limit(500));
       const attendanceSnap = await getDocs(attendanceQuery);
       if (attendanceSnap.size >= 500) throw new Error('Attendance exceeds this dashboard’s read limit; compliance totals are unavailable rather than incomplete.');
-      const attendanceRecords = attendanceSnap.docs.map(d => d.data() as any);
+      const attendanceRecords = attendanceSnap.docs.map(d => d.data() as BcuAttendanceRow);
 
       // Calculate per-student attendance
       const attendanceByStudent = new Map<string, { present: number; total: number }>();
       attendanceRecords.forEach(rec => {
         const sid = rec.studentId;
+        if (!sid) return;
         if (!attendanceByStudent.has(sid)) {
           attendanceByStudent.set(sid, { present: 0, total: 0 });
         }

@@ -314,10 +314,10 @@ function StudentManagement({ data }: { data: ReturnType<typeof useDashboardData>
                   <td className="table-cell text-slate-600 dark:text-slate-300">{student.course}</td>
                   <td className="table-cell text-slate-600 dark:text-slate-300">{student.batch}</td>
                   <td className="table-cell text-slate-600 dark:text-slate-300">
-                    {(student as any).attendance === null || (student as any).attendance === undefined ? '—' : `${(student as any).attendance}%`}
+                    {student.attendance === null || student.attendance === undefined ? '—' : `${student.attendance}%`}
                   </td>
                   <td className="table-cell text-slate-600 dark:text-slate-300 font-semibold">
-                    {(student as any).avgScore === null || (student as any).avgScore === undefined ? '—' : `${(student as any).avgScore}%`}
+                    {student.avgScore === null || student.avgScore === undefined ? '—' : `${student.avgScore}%`}
                   </td>
                   <td className="table-cell">
                     <Badge variant={student.status === 'active' ? 'success' : 'danger'}>

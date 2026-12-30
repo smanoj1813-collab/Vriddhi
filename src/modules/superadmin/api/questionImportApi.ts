@@ -17,7 +17,7 @@ import { apiUrl, assertJsonResponse } from '@/shared/api/apiBase'
 import { auth } from '@/Firebase/config'
 import { db, storage } from '@/Firebase/data'
 import { ref, uploadBytesResumable } from 'firebase/storage'
-import { collection, doc, getDocs, query, where, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDocs, query, where, writeBatch, type DocumentData } from 'firebase/firestore'
 import { fingerprintMetaDoc } from '../data/questionBankSeed'
 import type { ImportJobView } from '../utils/importProgress'
 
@@ -173,7 +173,7 @@ export async function checkJobDuplicates(jobId: string): Promise<DuplicateReport
     const poolSnap = await getDocs(collection(db, 'questionBank_meta'))
     const existing = new Set<string>()
     poolSnap.forEach((d) => {
-      const data = d.data() as Record<string, any>
+      const data = d.data() as DocumentData
       if (data?.importJobId === jobId) return // our own drafts
       existing.add(fingerprintMetaDoc({ ...data, id: d.id }))
     })
@@ -181,7 +181,7 @@ export async function checkJobDuplicates(jobId: string): Promise<DuplicateReport
     const ownSnap = await getDocs(query(collection(db, 'questionBank_meta'), where('importJobId', '==', jobId)))
     const duplicateIds: string[] = []
     ownSnap.forEach((d) => {
-      const data = d.data() as Record<string, any>
+      const data = d.data() as DocumentData
       const fingerprint = String(data?.importFingerprint || '')
       if (fingerprint && existing.has(fingerprint)) duplicateIds.push(d.id)
     })
@@ -236,7 +236,7 @@ async function closeReviewsForQuestions(
     snap.forEach((d) => {
       // Only pending entries need closing — already-decided reviews keep their
       // original reviewer and comment.
-      if ((d.data() as Record<string, any>)?.status === 'pending') {
+      if ((d.data() as DocumentData)?.status === 'pending') {
         batch.update(doc(db, 'questionReviews', d.id), {
           status: 'rejected',
           reviewerName,

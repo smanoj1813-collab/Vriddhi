@@ -260,8 +260,8 @@ export function TemplateSelector({ onClose, onPaperGenerated }: TemplateSelector
           userId: user.id,
           userName: user.name || 'Unknown',
           collegeId: user.collegeId || null,
-          collegeName: (user as any)?.collegeName || 'Unknown',
-          role: (user?.role as any) || 'faculty',
+          collegeName: (user as { uid?: string; collegeName?: string } | null)?.collegeName || 'Unknown',
+          role: (user?.role as 'superadmin' | 'admin' | 'faculty' | undefined) || 'faculty',
         },
         visibility
       );
@@ -395,7 +395,7 @@ export function TemplateSelector({ onClose, onPaperGenerated }: TemplateSelector
             <Select
               value={visibility}
               label="Visibility"
-              onChange={(e) => setVisibility(e.target.value as any)}
+              onChange={(e) => setVisibility(e.target.value as 'public' | 'college_only' | 'shared_with')}
             >
               <MenuItem value="public">Public (All Colleges)</MenuItem>
               <MenuItem value="college_only">College Only</MenuItem>

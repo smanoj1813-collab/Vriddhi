@@ -308,7 +308,7 @@ const SuperAdminFaculty: React.FC = () => {
             className="pl-10 pr-8 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 appearance-none"
           >
             <option value="all">All Colleges</option>
-            {colleges.map((c: any) => (
+            {colleges.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
@@ -416,7 +416,7 @@ const SuperAdminFaculty: React.FC = () => {
                       // label stored on the profile. A stale label with a dead
                       // or different collegeId is exactly the state where a
                       // faculty appears here but not on the college's page.
-                      const linked = colleges.find((c: any) => c.id === f.collegeId)
+                      const linked = colleges.find((c) => c.id === f.collegeId)
                       if (linked) {
                         return <span className="text-sm text-slate-700 dark:text-slate-300">{linked.name}</span>
                       }

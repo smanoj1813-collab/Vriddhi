@@ -341,7 +341,7 @@ export async function recordLearnerProgress(payload: {
   quizScore?: number
   quizTotal?: number
   completed?: boolean
-}): Promise<{ success: boolean; data: any }> {
+}): Promise<{ success: boolean; data: unknown }> {
   const res = await authedFetch('/prep/progress', {
     method: 'POST',
     body: JSON.stringify(payload),

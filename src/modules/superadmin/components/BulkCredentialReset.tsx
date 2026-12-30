@@ -88,7 +88,7 @@ const BulkCredentialReset: React.FC<BulkCredentialResetProps> = ({
         ? await resetStudents.mutateAsync(opts)
         : await resetFaculty.mutateAsync(opts);
       setOutcome(result);
-    } catch (err: any) {
+    } catch (err) {
       // The hook's error is already surfaced via SuperAdminApiError, but we also
       // want to show a partial outcome if any.
       console.error('[BulkReset] error', err);

@@ -83,8 +83,8 @@ Ask me anything in plain language — a concept you want explained, your attenda
       // Send on next tick so input state settles, or directly invoke handleSend
       setTimeout(() => handleSend(q), 80);
     };
-    window.addEventListener('vriddhi:open-ai-chat' as any, handler as EventListener);
-    return () => window.removeEventListener('vriddhi:open-ai-chat' as any, handler as EventListener);
+    window.addEventListener('vriddhi:open-ai-chat', handler as EventListener);
+    return () => window.removeEventListener('vriddhi:open-ai-chat', handler as EventListener);
   }, []);
 
   const handleSend = async (textToSend?: string) => {

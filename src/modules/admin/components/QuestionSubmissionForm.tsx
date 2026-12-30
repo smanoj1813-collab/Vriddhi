@@ -472,8 +472,8 @@ export function QuestionSubmissionForm({ onClose, onSuccess }: QuestionSubmissio
         userId: user.uid || user.id || '',
         userName: user.name || (isSuperadmin ? 'Vriddhi' : 'Faculty'),
         collegeId: isSuperadmin ? null : collegeId,
-        collegeName: (user as any)?.collegeName || (isSuperadmin ? 'Vriddhi' : 'Unknown College'),
-        role: (isSuperadmin ? 'superadmin' : (user.role as any) || 'faculty') as 'superadmin' | 'admin' | 'faculty',
+        collegeName: (user as { uid?: string; collegeName?: string } | null)?.collegeName || (isSuperadmin ? 'Vriddhi' : 'Unknown College'),
+        role: (isSuperadmin ? 'superadmin' : (user.role as 'superadmin' | 'admin' | 'faculty') || 'faculty') as 'superadmin' | 'admin' | 'faculty',
       };
 
       const resolvedOptions = options.map((o) => ({
@@ -490,8 +490,8 @@ export function QuestionSubmissionForm({ onClose, onSuccess }: QuestionSubmissio
           subjectId: subjectId || 'General',
           topicId: topicId || 'General',
           subTopicId: subTopicId || '',
-          difficulty: difficulty as any,
-          questionType: questionType as any,
+          difficulty,
+          questionType,
           marks,
           language: 'en',
           tags: [...new Set([...tags, ...ownershipTags])],
@@ -511,8 +511,8 @@ export function QuestionSubmissionForm({ onClose, onSuccess }: QuestionSubmissio
           correctAnswer: resolvedAnswer,
           explanation,
           hint,
-          difficulty: difficulty as any,
-          questionType: questionType as any,
+          difficulty,
+          questionType,
           marks,
           language: 'en',
           tags: [...new Set([...tags, ...ownershipTags])],
@@ -564,7 +564,7 @@ export function QuestionSubmissionForm({ onClose, onSuccess }: QuestionSubmissio
   // Safe college name access
   const getCollegeName = () => {
     // User type has collegeId, not collegeName per memory
-    return (user as any)?.collegeName || 'Unknown College';
+    return (user as { uid?: string; collegeName?: string } | null)?.collegeName || 'Unknown College';
   };
 
   return (

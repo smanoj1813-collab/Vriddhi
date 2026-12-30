@@ -3,6 +3,7 @@
 
 import { useState, useCallback } from 'react';
 import { useAuth } from '../../auth/context/AuthContext';
+import { errorMessage } from '../../../shared/utils/errors';
 import {
   generateQuestionsWithAI,
   convertToQuestionData,
@@ -11,6 +12,11 @@ import {
 import { createQuestion, bulkImportQuestions } from '../api/questionBankApi';
 import type { AIQuestionConfig, AIGenerationResult } from '../types/aiQuestion';
 import type { GeneratedQuestion, Question } from '../../admin/types/questionBank';
+
+/** Auth-context users carry `uid`; legacy user shapes used `id`. */
+function userKey(u: { uid?: string; id?: string } | null | undefined): string {
+  return u?.uid || u?.id || '';
+}
 
 interface SaveResult {
   saved: Question[];
@@ -89,7 +95,7 @@ export function useAIQuestionGenerator() {
         const questionData = convertToQuestionData(
           generated,
           resolvedCollegeId,
-          (user as any)?.uid || (user as any)?.id || '',
+          userKey(user),
           user?.name || user?.email || 'Unknown',
           batch,
           branch
@@ -127,10 +133,10 @@ export function useAIQuestionGenerator() {
           const { doc, getDoc } = await import('firebase/firestore');
           // Try faculty doc directly
           if (user) {
-            const uid = (user as any).uid || (user as any).id;
+            const uid = userKey(user);
             const facultyDoc = await getDoc(doc(db, 'faculty', uid));
             if (facultyDoc.exists()) {
-              const data = facultyDoc.data() as any;
+              const data = facultyDoc.data();
               resolvedCollegeId = data.collegeId || data.college_id || '';
               if (resolvedCollegeId) {
                 console.log('[saveAll] Found collegeId from faculty doc:', resolvedCollegeId);
@@ -158,7 +164,7 @@ export function useAIQuestionGenerator() {
         const { valid, invalid } = convertAllToQuestionData(
           generatedQuestions,
           resolvedCollegeId,
-          (user as any)?.uid || (user as any)?.id || '',
+          userKey(user),
           user?.name || user?.email || 'Unknown',
           batch,
           branch
@@ -201,12 +207,12 @@ export function useAIQuestionGenerator() {
             const individualIds: string[] = [];
             for (let i = 0; i < valid.length; i++) {
               try {
-                const single = await (await import('../api/questionBankApi')).createQuestion(resolvedCollegeId, valid[i] as any);
+                const single = await (await import('../api/questionBankApi')).createQuestion(resolvedCollegeId, valid[i]);
                 individualIds.push(single.id);
                 individualSuccess++;
                 console.log(`[saveAll] Individual save ${i+1}/${valid.length} succeeded:`, single.id);
-              } catch (e: any) {
-                console.error(`[saveAll] Individual save ${i+1} failed:`, e.message);
+              } catch (e) {
+                console.error(`[saveAll] Individual save ${i+1} failed:`, errorMessage(e));
               }
             }
             if (individualSuccess > 0) {

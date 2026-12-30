@@ -40,7 +40,7 @@ export default function StudentMaterials() {
   const { profile, loading: profileLoading } = useStudentProfile(user?.uid);
   const { data: curriculumData, loading: curriculumLoading } = useMyCurriculum();
 
-  const collegeId = profile?.collegeId || (user as any)?.collegeId || '';
+  const collegeId = profile?.collegeId || user?.collegeId || '';
 
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
   const [materialsLoading, setMaterialsLoading] = useState(true);

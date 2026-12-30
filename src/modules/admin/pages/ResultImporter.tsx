@@ -17,7 +17,7 @@ export default function ResultImporter() {
   const [parsedResults, setParsedResults] = useState<ParsedResult[]>([]);
   const [isParsing, setIsParsing] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [importResult, setImportResult] = useState<{ imported: number; updated: number; failed: number; errors: any[] } | null>(null);
+  const [importResult, setImportResult] = useState<{ imported: number; updated: number; failed: number; errors: Array<{ regNo: string; message: string }> } | null>(null);
   const [academicYear, setAcademicYear] = useState('2026-27');
   const [examType, setExamType] = useState<'regular' | 'supplementary' | 'revaluation'>('regular');
   const collegeId = localStorage.getItem('vriddhi_college_id') || '';
@@ -119,7 +119,7 @@ export default function ResultImporter() {
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as 'import' | 'preview' | 'history')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
               activeTab === tab.id ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
@@ -153,7 +153,7 @@ export default function ResultImporter() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Exam Type</label>
                 <select
                   value={examType}
-                  onChange={e => setExamType(e.target.value as any)}
+                  onChange={e => setExamType(e.target.value as 'regular' | 'supplementary' | 'revaluation')}
                   className="w-full px-3 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"
                 >
                   <option value="regular">Regular</option>
@@ -373,7 +373,7 @@ export default function ResultImporter() {
                   </div>
                   {importResult.errors.length > 0 && (
                     <div className="max-h-32 overflow-y-auto bg-rose-50 dark:bg-rose-950/20 rounded-xl p-3">
-                      {importResult.errors.map((err: any, idx: number) => (
+                      {importResult.errors.map((err, idx: number) => (
                         <p key={idx} className="text-xs text-rose-700">{err.regNo}: {err.message}</p>
                       ))}
                     </div>

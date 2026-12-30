@@ -57,7 +57,9 @@ export async function readServerPdfResponse(res: Response, url: string): Promise
   }
 
   const isJson = /application\/json/i.test(contentType)
-  const body: any = isJson ? await res.json().catch(() => ({})) : undefined
+  const body = (isJson ? await res.json().catch(() => ({})) : undefined) as
+    | { fallback?: string; message?: string; error?: string }
+    | undefined
 
   if (res.status === 503 && body?.fallback === 'client') {
     console.warn(`[PDF] server renderer unavailable (${url}); rendering in the browser instead.`, body)
@@ -209,18 +211,24 @@ async function loadPaperForFallback(paperId: string): Promise<PaperPDF | null> {
     if (!paper) return null
 
     const sections = Array.isArray(paper.sections) ? paper.sections : []
-    const sectionsHaveText = sections.some((s: any) => (s.questions || []).some((q: any) => q?.text || q?.questionText))
+    // Stored sections may carry full question text that the PaperSection
+    // type does not declare; read those fields through a narrow view.
+    type SectionTextView = {
+      questions?: Array<{ text?: string; questionText?: string; [key: string]: unknown }>;
+    };
+    const textSections = sections as SectionTextView[];
+    const sectionsHaveText = textSections.some((s) => (s.questions || []).some((q) => q?.text || q?.questionText))
 
     if (sectionsHaveText) {
       return {
         ...paper,
-        sections: sections.map((s: any) => ({
+        sections: textSections.map((s) => ({
           ...s,
-          questions: (s.questions || []).map((q: any) => ({
+          questions: (s.questions || []).map((q) => ({
             ...q,
             text: q.text || q.questionText || '',
           })),
-        })),
+        })) as PaperPDF['sections'],
       }
     }
 

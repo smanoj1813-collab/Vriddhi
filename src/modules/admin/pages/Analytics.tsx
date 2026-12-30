@@ -38,17 +38,17 @@ const GRADE_COLORS: Record<string, string> = {
 }
 
 // ─── Custom Tooltip ──────────────────────────────────────
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name?: string; value?: unknown; color?: string; unit?: string }>; label?: string }) {
   if (!active || !payload || !payload.length) return null
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-xl">
       <p className="text-sm font-semibold text-slate-900 dark:text-white mb-2">{label}</p>
-      {payload.map((entry: any, idx: number) => (
+      {payload.map((entry, idx: number) => (
         <div key={idx} className="flex items-center gap-2 text-xs">
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
           <span className="text-slate-500 dark:text-slate-400">{entry.name}:</span>
           <span className="text-slate-900 dark:text-white font-medium">
-            {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}
+            {typeof entry.value === 'number' ? entry.value.toFixed(1) : String(entry.value ?? '')}
             {entry.unit || ''}
           </span>
         </div>
@@ -186,7 +186,7 @@ export default function Analytics() {
     })
 
     const monthlyTrend = months.map(month => {
-      const entry: any = { month }
+      const entry: Record<string, unknown> = { month }
       courses.forEach(course => {
         const vals = monthlyTrendMap[month]?.[course] || []
         entry[course.toLowerCase()] = vals.length

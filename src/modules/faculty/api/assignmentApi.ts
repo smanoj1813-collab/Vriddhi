@@ -3,6 +3,7 @@
 
 import { db, functions } from '@/Firebase/data'
 import { httpsCallable } from 'firebase/functions'
+import type { DocumentData } from 'firebase/firestore';
 import {
   collection,
   query,
@@ -115,14 +116,14 @@ function getCollegeId(): string {
   return localStorage.getItem('vriddhi_college_id') || ''
 }
 
-function toISO(val: any): string {
+function toISO(val: unknown): string {
   if (!val) return ''
   // Firestore Timestamp instance (from a direct doc read)…
-  if (typeof val?.toDate === 'function') return val.toDate().toISOString()
+  if (val && typeof val === 'object' && typeof (val as { toDate?: unknown }).toDate === 'function') return (val as { toDate: () => Date }).toDate().toISOString()
   // …or a plain {seconds, nanoseconds} shape (legacy/callable JSON). Rendering
   // either of these raw is what produced "Minified React error #31".
-  if (typeof val === 'object' && val.seconds !== undefined) {
-    const ms = Number(val.seconds) * 1000 + Math.round(Number(val.nanoseconds || 0) / 1e6)
+  if (typeof val === 'object' && (val as { seconds?: unknown }).seconds !== undefined) {
+    const ms = Number((val as { seconds?: unknown }).seconds) * 1000 + Math.round(Number((val as { nanoseconds?: unknown }).nanoseconds || 0) / 1e6)
     const date = new Date(ms)
     return Number.isNaN(date.getTime()) ? '' : date.toISOString()
   }
@@ -135,7 +136,7 @@ function toISO(val: any): string {
  * Timestamps of every shape are normalised so the list/detail views always
  * render a string, never a raw object.
  */
-function deadlineToISODate(val: any): string {
+function deadlineToISODate(val: unknown): string {
   const iso = toISO(val)
   if (!iso) return ''
   const date = new Date(iso)
@@ -146,7 +147,7 @@ function deadlineToISODate(val: any): string {
   return `${y}-${m}-${day}`
 }
 
-function docToAssignment(d: any, id: string): Assignment {
+function docToAssignment(d: DocumentData, id: string): Assignment {
   return {
     id,
     collegeId: d.collegeId || '',
@@ -180,7 +181,7 @@ function docToAssignment(d: any, id: string): Assignment {
   }
 }
 
-function docToSubmission(d: any, id: string): Submission {
+function docToSubmission(d: DocumentData, id: string): Submission {
   return {
     id,
     assignmentId: d.assignmentId || '',

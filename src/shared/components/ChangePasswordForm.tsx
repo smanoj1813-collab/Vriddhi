@@ -16,6 +16,7 @@
 //      password stops nagging (self-only by construction server-side);
 //   4. best-effort token refresh so the new claims land without re-login.
 // ------------------------------------------------------------------
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import { useId, useState } from 'react';
 import { Check, Eye, EyeOff, Loader2, Lock, ShieldAlert } from 'lucide-react';
 import {
@@ -118,9 +119,9 @@ export default function ChangePasswordForm({ onDone, bare }: ChangePasswordFormP
       setConfirmPassword('');
       setMsg({ type: 'ok', text: 'Password changed successfully.' });
       onDone?.();
-    } catch (err: any) {
-      const code: string = err?.code || '';
-      let text = err?.message || 'Failed to change password.';
+    } catch (err) {
+      const code: string = errorCode(err) || '';
+      let text = errorMessage(err) === 'Unknown error' ? 'Failed to change password.' : errorMessage(err);
       if (code.includes('wrong-password') || code.includes('invalid-credential')) {
         text = 'Current password is incorrect.';
       } else if (code.includes('weak-password')) {

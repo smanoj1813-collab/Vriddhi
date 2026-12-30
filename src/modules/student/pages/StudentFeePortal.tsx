@@ -53,17 +53,17 @@ const CATEGORY_CONFIG: Record<string, { icon: React.ElementType; color: string; 
 }
 
 // ─── Custom Tooltip ──────────────────────────────────────
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name?: string; value?: unknown; color?: string }>; label?: string }) {
   if (!active || !payload || !payload.length) return null
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-lg z-50">
       <p className="text-xs font-bold text-slate-900 dark:text-white mb-2">{label}</p>
-      {payload.map((entry: any, idx: number) => (
+      {payload.map((entry, idx: number) => (
         <div key={idx} className="flex items-center gap-2 text-xs">
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
           <span className="text-slate-500 dark:text-slate-400">{entry.name}:</span>
           <span className="text-slate-900 dark:text-white font-bold">
-            {typeof entry.value === 'number' ? `₹${entry.value.toLocaleString('en-IN')}` : entry.value}
+            {typeof entry.value === 'number' ? `₹${entry.value.toLocaleString('en-IN')}` : String(entry.value ?? '')}
           </span>
         </div>
       ))}
@@ -72,7 +72,9 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 // ─── Stat Card ─────────────────────────────────────────
-function StatCard({ label, value, subtext, icon: Icon, color, loading }: any) {
+type StatIcon = React.ComponentType<{ className?: string }>;
+
+function StatCard({ label, value, subtext, icon: Icon, color, loading }: { label: string; value: React.ReactNode; subtext?: string; icon: StatIcon; color: string; loading?: boolean }) {
   return (
     <div className="rounded-2xl bg-white dark:bg-[#131b2e] border border-slate-200 dark:border-slate-800 p-5 shadow-sm relative overflow-hidden transition-all hover:shadow-md">
       <div className="flex items-start justify-between mb-3">
@@ -599,7 +601,7 @@ export default function StudentFeePortal({ studentId: studentIdProp }: { student
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as 'all' | 'pending' | 'paid')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   activeTab === tab.id
                     ? 'bg-teal-600 text-slate-900 dark:text-white shadow-sm shadow-teal-600/20'

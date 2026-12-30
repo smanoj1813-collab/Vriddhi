@@ -83,8 +83,8 @@ const SuperAdminUniversities: React.FC = () => {
   const seedMutation = useSeedUniversities();
 
   const universities: University[] =
-    (universitiesData as any)?.data ??
-    (universitiesData as any)?.items ??
+    (universitiesData as { data?: University[] })?.data ??
+    (universitiesData as { items?: University[] })?.items ??
     [];
 
   const { min: totalMin, max: totalMax } = getTotalEstimatedColleges();
@@ -102,7 +102,7 @@ const SuperAdminUniversities: React.FC = () => {
   const handleSeed = async () => {
     setShowSeedConfirm(false);
     try {
-      const result = (await seedMutation.mutateAsync()) as any;
+      const result = (await seedMutation.mutateAsync()) as { created?: number; seeded?: number; updated?: number; errors?: string[] };
       const created = result?.created ?? result?.seeded ?? 0;
       const updated = result?.updated ?? 0;
       const errors: string[] = result?.errors ?? [];

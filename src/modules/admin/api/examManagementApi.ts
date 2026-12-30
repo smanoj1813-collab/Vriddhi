@@ -41,11 +41,35 @@ function getCollegeId(): string {
   return id;
 }
 
-function toISO(ts: any): string {
+function toISO(ts: unknown): string {
   if (!ts) return new Date().toISOString();
   if (typeof ts === 'string') return ts;
-  if (ts.toDate) return ts.toDate().toISOString();
+  if (typeof ts === 'object' && 'toDate' in ts && typeof (ts as { toDate?: unknown }).toDate === 'function') {
+    return (ts as { toDate: () => Date }).toDate().toISOString();
+  }
   return new Date().toISOString();
+}
+
+/** Stored student-doc view for roster reads (fields the exam flows consume). */
+interface StudentRosterRow {
+  [key: string]: string | number | undefined;
+  id: string;
+  name?: string;
+  regNo?: string;
+  registrationNumber?: string;
+  usn?: string;
+  candidateId?: string;
+  uucmsCandidateId?: string;
+  uucmsUSN?: string;
+  course?: string;
+  programme?: string;
+  program?: string;
+  department?: string;
+  batch?: string;
+  branch?: string;
+  semester?: number;
+  avatar?: string;
+  photoUrl?: string;
 }
 
 // ─── Exam Sessions ─────────────────────────────────────────────────
@@ -174,7 +198,7 @@ export async function generateHallTickets(input: GenerateHallTicketsInput): Prom
   const studentSnap = await getDocs(studentQuery);
   if (studentSnap.size >= 500) throw new Error('Student roster exceeds the safe hall-ticket read limit. Narrow the cohort before generating tickets.');
   
-  let students = studentSnap.docs.map(d => ({ id: d.id, ...d.data() } as any));
+  let students: StudentRosterRow[] = studentSnap.docs.map(d => ({ id: d.id, ...d.data() }));
   
   // Filter by specific IDs if provided
   if (input.studentIds && input.studentIds.length > 0) {
@@ -332,7 +356,7 @@ export async function generateHallTickets(input: GenerateHallTicketsInput): Prom
   await updateExamSession(input.examSessionId, {
     hallTicketsGenerated: generated,
     status: 'hall_tickets_generated',
-  } as any);
+  });
 
   return { generated, blocked, errors };
 }
@@ -555,13 +579,13 @@ export async function createUniversityNotification(notification: Omit<University
       }
       const studentQuery = query(collection(db, 'students'), ...studentConstraints, limit(500));
       const studentSnap = await getDocs(studentQuery);
-      let students = studentSnap.docs.map(d => ({ id: d.id, ...d.data() } as any));
+      let students: StudentRosterRow[] = studentSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       
       if (notification.targetCourses && notification.targetCourses.length > 0) {
-        students = students.filter(s => notification.targetCourses!.includes(s.course));
+        students = students.filter(s => s.course !== undefined && notification.targetCourses!.includes(s.course));
       }
       if (notification.targetSemesters && notification.targetSemesters.length > 0) {
-        students = students.filter(s => notification.targetSemesters!.includes(s.semester));
+        students = students.filter(s => s.semester !== undefined && notification.targetSemesters!.includes(s.semester));
       }
       
       targetStudentIds = students.map(s => s.id);

@@ -134,7 +134,7 @@ export default function ExamManagement() {
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as 'sessions' | 'halltickets' | 'rooms' | 'notifications')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
               activeTab === tab.id
                 ? 'bg-teal-600 text-white shadow-sm'
@@ -463,7 +463,7 @@ function CreateExamSessionModal({ onClose, onCreate, isLoading }: {
               <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Exam Type</label>
               <select
                 value={form.examType}
-                onChange={e => setForm({ ...form, examType: e.target.value as any })}
+                onChange={e => setForm({ ...form, examType: e.target.value as typeof form.examType })}
                 className="w-full px-3 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm"
               >
                 <option value="regular">Regular</option>

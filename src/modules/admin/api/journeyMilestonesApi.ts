@@ -14,18 +14,22 @@ function getCollegeId(): string {
   return id
 }
 
-function toDateString(ts: any): string {
+function toDateString(ts: unknown): string {
   if (!ts) return new Date().toISOString().slice(0, 10)
   if (typeof ts === 'string') return ts.slice(0, 10)
-  if (ts.toDate) return ts.toDate().toISOString().slice(0, 10)
   if (ts instanceof Date) return ts.toISOString().slice(0, 10)
+  if (typeof ts === 'object' && 'toDate' in ts && typeof (ts as { toDate?: unknown }).toDate === 'function') {
+    return (ts as { toDate: () => Date }).toDate().toISOString().slice(0, 10)
+  }
   return new Date().toISOString().slice(0, 10)
 }
 
-function toISO(ts: any): string {
+function toISO(ts: unknown): string {
   if (!ts) return new Date().toISOString()
   if (typeof ts === 'string') return ts
-  if (ts.toDate) return ts.toDate().toISOString()
+  if (typeof ts === 'object' && 'toDate' in ts && typeof (ts as { toDate?: unknown }).toDate === 'function') {
+    return (ts as { toDate: () => Date }).toDate().toISOString()
+  }
   return new Date().toISOString()
 }
 

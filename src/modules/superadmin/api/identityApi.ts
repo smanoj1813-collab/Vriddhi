@@ -146,7 +146,7 @@ export async function runIdentityRepair(input: RepairInput): Promise<RepairResul
   let result: Awaited<ReturnType<typeof call>>
   try {
     result = await call({ limit: 500, ...input })
-  } catch (err: any) {
+  } catch (err) {
     throw new Error(describeIdentityError(err, 'auditAndRepairIdentities'))
   }
   const data = result.data

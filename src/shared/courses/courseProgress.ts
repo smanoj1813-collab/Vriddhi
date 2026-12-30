@@ -3,7 +3,7 @@
 // colleges/{collegeId}/courseProgress/{uid}__{courseId}.
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { CourseManifest, CourseProgress, CourseQuizQuestion } from './types'
+import type { CourseManifest, CourseProgress, CourseQuizQuestion, CourseQuizResult } from './types'
 import {
   emptyProgress,
   markComplete,
@@ -21,7 +21,7 @@ export function progressStorageKey(uid: string | undefined, courseId: string): s
   return `${PREFIX}.${uid || 'guest'}.${courseId}`
 }
 
-function isRecord(value: unknown): value is Record<string, any> {
+function isRecord<V>(value: unknown): value is Record<string, V> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
 }
 
@@ -42,13 +42,13 @@ export function readProgress(key: string): CourseProgress {
     if (!raw) return emptyProgress()
     const parsed = JSON.parse(raw)
     if (!isRecord(parsed)) return emptyProgress()
-    const completed = isRecord(parsed.completed) ? parsed.completed : {}
+    const completed = isRecord<string>(parsed.completed) ? parsed.completed : {}
     return {
       // Older progress used only `completed`; treat it as read for migration.
-      read: isRecord(parsed.read) ? { ...completed, ...parsed.read } : completed,
+      read: isRecord<string>(parsed.read) ? { ...completed, ...parsed.read } : completed,
       completed,
-      quiz: isRecord(parsed.quiz) ? parsed.quiz : {},
-      moduleAssessments: isRecord(parsed.moduleAssessments) ? parsed.moduleAssessments : {},
+      quiz: isRecord<CourseQuizResult>(parsed.quiz) ? parsed.quiz : {},
+      moduleAssessments: isRecord<CourseQuizResult>(parsed.moduleAssessments) ? parsed.moduleAssessments : {},
       lastTopicId: typeof parsed.lastTopicId === 'string' ? parsed.lastTopicId : undefined,
       startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : undefined,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : undefined,

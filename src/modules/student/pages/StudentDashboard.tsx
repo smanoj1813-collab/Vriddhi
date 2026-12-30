@@ -437,7 +437,7 @@ export default function StudentDashboard() {
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as 'overview' | 'schedule' | 'notifications')}
             className={`px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
               activeTab === tab.id
                 ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/20'

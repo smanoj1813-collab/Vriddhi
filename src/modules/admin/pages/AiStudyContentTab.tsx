@@ -19,6 +19,7 @@
 //   - Pre-warm: bulk-generate every module of a subject BEFORE the rush so
 //     students only ever ride free cache hits.
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -156,8 +157,8 @@ export default function AiStudyContentTab() {
       setControls(data);
       setStudentLimit(String(data.config.studentDailyGenerationLimit));
       setCollegeLimit(String(data.config.collegeDailyGenerationLimit));
-    } catch (err: any) {
-      setPageErr(err?.message || 'Failed to load AI content controls.');
+    } catch (err) {
+      setPageErr(errorMessage(err) === 'Unknown error' ? 'Failed to load AI content controls.' : errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -182,8 +183,8 @@ export default function AiStudyContentTab() {
         setLibItems((prev) => (opts.append ? [...prev, ...page.items] : page.items));
         setLibCursor(page.nextStartAfter);
         setLibHasMore(page.hasMore);
-      } catch (err: any) {
-        setLibMsg({ type: 'err', text: err?.message || 'Failed to load the library.' });
+      } catch (err) {
+        setLibMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Failed to load the library.' : errorMessage(err) });
       } finally {
         setLibLoading(false);
       }
@@ -213,9 +214,9 @@ export default function AiStudyContentTab() {
         text: `"${item.topic || item.cacheKey}" republished as v${res.servedVersion} — every connected college now serves the new edition.`,
       });
       await loadLibrary({});
-    } catch (err: any) {
+    } catch (err) {
       // 15-min per-key cooldown and other guards surface as readable text.
-      setLibMsg({ type: 'err', text: err?.message || 'Regeneration failed.' });
+      setLibMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Regeneration failed.' : errorMessage(err) });
     } finally {
       setRegenKey(null);
     }
@@ -235,8 +236,8 @@ export default function AiStudyContentTab() {
       );
       setLimitsMsg({ type: 'ok', text: 'Limits saved. They take effect on the next request.' });
       await load();
-    } catch (err: any) {
-      setLimitsMsg({ type: 'err', text: err?.message || 'Could not save limits.' });
+    } catch (err) {
+      setLimitsMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Could not save limits.' : errorMessage(err) });
     } finally {
       setSavingLimits(false);
     }
@@ -252,8 +253,8 @@ export default function AiStudyContentTab() {
       setFreezeEnd('');
       setFreezeReason('');
       await load();
-    } catch (err: any) {
-      setFreezeMsg({ type: 'err', text: err?.message || 'Could not update freeze windows.' });
+    } catch (err) {
+      setFreezeMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Could not update freeze windows.' : errorMessage(err) });
     } finally {
       setSavingFreeze(false);
     }
@@ -324,8 +325,8 @@ export default function AiStudyContentTab() {
         });
       }
       await load();
-    } catch (err: any) {
-      setPwMsg({ type: 'err', text: err?.message || 'Pre-warm failed.' });
+    } catch (err) {
+      setPwMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Pre-warm failed.' : errorMessage(err) });
     } finally {
       setPwRunning(false);
     }

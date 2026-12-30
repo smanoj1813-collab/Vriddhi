@@ -747,8 +747,8 @@ const SeedPreviewTable: React.FC<{ rows: SeedRow[] }> = ({ rows }) => {
  */
 function payloadToRow(payload: {
   fingerprint: string;
-  meta: Record<string, any>;
-  content: Record<string, any>;
+  meta: Record<string, unknown>;
+  content: Record<string, unknown>;
 }): SeedRow {
   const content = payload.content || {};
   const meta = payload.meta || {};
@@ -762,7 +762,7 @@ function payloadToRow(payload: {
     subtopic: String(meta.subTopicId || content.subTopicId || ''),
     marks: Number(meta.marks ?? 1),
     optionsRaw: '',
-    options: Array.isArray(content.options) ? content.options.map((o: any) => o.text) : [],
+    options: Array.isArray(content.options) ? content.options.map((o: unknown) => String((o as { text?: unknown })?.text ?? '')) : [],
     correctAnswer: String(content.correctAnswer || ''),
     explanation: String(content.explanation || ''),
     tags: Array.isArray(meta.tags) ? meta.tags : [],

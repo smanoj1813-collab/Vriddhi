@@ -5,6 +5,7 @@ import {
   collection, doc, getDocs, getDoc,
   query, where, limit,
   getCountFromServer,
+  QueryConstraint,
 } from 'firebase/firestore'
 import { db } from '@/Firebase/data'
 
@@ -48,6 +49,8 @@ export interface Student {
   uid?: string
   /** Department tag used for HOD scoping (absent on legacy rows). */
   department?: string
+  attendance?: number | null
+  avgScore?: number | null
 }
 
 export interface AttendanceRecord {
@@ -132,7 +135,7 @@ export function resetReadCount(): void {
 // ─── Fetchers (NO orderBy + where combo) ──────────────
 
 export async function fetchStudents(filters?: { course?: string; batch?: string }): Promise<Student[]> {
-  const constraints: any[] = [where('status', '==', 'active'), limit(MAX_READS)]
+  const constraints: QueryConstraint[] = [where('status', '==', 'active'), limit(MAX_READS)]
 
   if (filters?.course && filters.course !== 'all') {
     constraints.push(where('course', '==', filters.course))

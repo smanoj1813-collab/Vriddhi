@@ -1,6 +1,7 @@
 import { db } from '@/Firebase/data';
 import { collegeReadConstraints } from '@/shared/api/tenantScope';
 import { sameAttendancePayload } from '../utils/attendanceWritePlan';
+import type { QueryConstraint } from 'firebase/firestore';
 import {
   collection, query, where, getDocs, addDoc, updateDoc, doc,
   getDoc, Timestamp, orderBy, limit, startAfter, writeBatch, runTransaction,
@@ -55,7 +56,7 @@ function computeStudentStatus(attendance: number, score: number): 'good' | 'aver
 
 // ─── Helper: Build FacultyStudent from Firestore data ─────────────────────
 
-function buildFacultyStudent(d: any, id: string): FacultyStudent {
+function buildFacultyStudent(d: DocumentData, id: string): FacultyStudent {
   const attendance = d.attendancePercentage || d.attendance || 0;
   const score = d.avgScore || d.averageScore || 0;
   const regNo = d.regNo || d.registrationNumber || d.rollNo || '';
@@ -779,7 +780,7 @@ export async function fetchClassSessions(
   if (sessionReadCount >= MAX_READS_PER_SESSION) return [];
 
   try {
-    const constraints: any[] = [...await collegeReadConstraints(collegeId), where('facultyId', '==', facultyId), limit(100)];
+    const constraints: QueryConstraint[] = [...await collegeReadConstraints(collegeId), where('facultyId', '==', facultyId), limit(100)];
     if (dateStr) constraints.splice(1, 0, where('date', '==', dateStr));
 
     const q = query(collection(db, 'classSessions'), ...constraints);

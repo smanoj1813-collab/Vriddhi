@@ -1,6 +1,7 @@
 // src/modules/faculty/pages/FacultyAIQuestions.tsx
 // AI Question Studio: generate, EDIT every question, add manually, save to bank.
 
+import { errorMessage } from '@/shared/utils/errors';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
@@ -42,8 +43,8 @@ export default function FacultyAIQuestions() {
 
   // Prefill from curriculum → AI one-stop: /faculty/ai-questions?subject=X&topic=Y or location.state
   useEffect(() => {
-    const qSubject = searchParams.get('subject') || (location.state as any)?.subject || '';
-    const qTopic = searchParams.get('topic') || (location.state as any)?.topic || '';
+    const qSubject = searchParams.get('subject') || (location.state as { subject?: string } | null)?.subject || '';
+    const qTopic = searchParams.get('topic') || (location.state as { topic?: string } | null)?.topic || '';
     if (qSubject) setSubject(qSubject);
     if (qTopic) setTopic(qTopic);
     if (qSubject || qTopic) {
@@ -85,9 +86,9 @@ export default function FacultyAIQuestions() {
         batch: '',
         branch: '',
         provider,
-      } as any);
+      } as unknown as Parameters<typeof generate>[0]);
       setQuestions(result.questions);
-    } catch (err: any) {
+    } catch (err) {
       console.error('[FacultyAI] Generate failed:', err);
       // error is surfaced by the hook
     } finally {
@@ -112,9 +113,9 @@ export default function FacultyAIQuestions() {
       // Clear the staging list only after a confirmed save; the summary panel
       // below stays so the user can navigate straight to the saved questions.
       setQuestions([]);
-    } catch (err: any) {
+    } catch (err) {
       console.error('[FacultyAI] Save failed:', err);
-      const msg = err?.message || '';
+      const msg = errorMessage(err) === 'Unknown error' ? '' : errorMessage(err);
       if (msg.includes('Missing or insufficient permissions') || msg.includes('permission')) {
         setSaveMessage(`Save failed: Firestore rules blocked. Ensure faculty doc has collegeId and role. Error: ${msg}`);
       } else if (msg.includes('collegeId')) {
@@ -239,7 +240,7 @@ export default function FacultyAIQuestions() {
             {user?.role === 'superadmin' && (
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">AI Provider (Admin)</label>
-                <select value={provider} onChange={e => setProvider(e.target.value as any)} className="input-field w-full">
+                <select value={provider} onChange={e => setProvider(e.target.value as 'gemini' | 'openai' | 'deepseek')} className="input-field w-full">
                   <option value="gemini">Gemini (Google) — Free</option>
                   <option value="openai">OpenAI GPT-4o — High Quality</option>
                   <option value="deepseek">DeepSeek — Balanced</option>

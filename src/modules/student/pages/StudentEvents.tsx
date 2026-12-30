@@ -76,7 +76,7 @@ export default function StudentEvents() {
         });
         if (cancelled) return;
         const items: Event[] = snap.docs.map((d) => {
-          const data = d.data() as Record<string, any>;
+          const data = d.data();
           const dateStr = data.date || data.startDate || data.eventDate || '';
           return {
             id: d.id,

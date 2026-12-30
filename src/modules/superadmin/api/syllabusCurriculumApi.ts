@@ -24,7 +24,7 @@ function deepSanitize<T>(obj: T): T {
   if (Array.isArray(obj)) {
     return obj.map(deepSanitize) as unknown as T;
   }
-  const sanitized: Record<string, any> = {};
+  const sanitized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (value !== undefined) {
       sanitized[key] = deepSanitize(value);
@@ -47,19 +47,19 @@ function docToSyllabusExtract(docSnap: QueryDocumentSnapshot<DocumentData>): Syl
     status: data.status || "review",
     collegeId: data.collegeId ?? null,
     collegeName: data.collegeName ?? null,
-    courses: (data.courses || []).map((c: any) => ({
+    courses: (data.courses || []).map((c: Record<string, unknown>) => ({
       ...c,
-      extractedAt: c.extractedAt || data.extractedAt?.toDate?.().toISOString() || new Date().toISOString(),
-      shortName: c.shortName ?? null,
-      scheme: c.scheme ?? null,
-      internalMarks: c.internalMarks ?? null,
-      externalMarks: c.externalMarks ?? null,
-      isEdited: c.isEdited ?? false,
-      modules: (c.modules || []).map((m: any) => ({
+      extractedAt: Object(c).extractedAt || data.extractedAt?.toDate?.().toISOString() || new Date().toISOString(),
+      shortName: Object(c).shortName ?? null,
+      scheme: Object(c).scheme ?? null,
+      internalMarks: Object(c).internalMarks ?? null,
+      externalMarks: Object(c).externalMarks ?? null,
+      isEdited: Object(c).isEdited ?? false,
+      modules: (Array.isArray(c.modules) ? c.modules : []).map((m: Record<string, unknown>) => ({
         ...m,
-        description: m.description ?? null,
-        learningOutcomes: m.learningOutcomes ?? null,
-        isEdited: m.isEdited ?? false,
+        description: Object(m).description ?? null,
+        learningOutcomes: Object(m).learningOutcomes ?? null,
+        isEdited: Object(m).isEdited ?? false,
       })),
     })),
     totalCourses: data.totalCourses || 0,

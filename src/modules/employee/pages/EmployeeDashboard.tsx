@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import RoleWelcomeBanner from '@/shared/components/RoleWelcomeBanner';
 // src/modules/employee/pages/EmployeeDashboard.tsx
 //
@@ -53,8 +54,8 @@ export default function EmployeeDashboard() {
       setAssignment(employee)
       setSuperadmin(isSuperadmin)
       setSelectedCollege(employee?.activeCollegeId || employee?.collegeIds?.[0] || '')
-    } catch (err: any) {
-      setError(String(err?.message || err || 'Could not load your employee assignment.'))
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not load your employee assignment.' : errorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -76,8 +77,8 @@ export default function EmployeeDashboard() {
       const current = getAuth().currentUser
       if (current) await current.getIdToken(true)
       window.location.reload()
-    } catch (err: any) {
-      setError(String(err?.message || err || 'Could not switch college.'))
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not switch college.' : errorMessage(err))
       setSwitching(false)
     }
   }

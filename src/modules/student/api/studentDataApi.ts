@@ -20,6 +20,7 @@ import {
   limit,
   doc,
   getDoc,
+  type DocumentData,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/Firebase/data';
@@ -215,8 +216,8 @@ type FirebaseFirestoreDoc = Awaited<ReturnType<typeof getDocs>>['docs'][number];
 export async function fetchProfile(studentId: string, email?: string): Promise<StudentProfileData | null> {
   if (!studentId) return null;
 
-  const mapDoc = (id: string, raw: Record<string, any>): StudentProfileData => {
-    const data = raw as Record<string, any>;
+  const mapDoc = (id: string, raw: DocumentData): StudentProfileData => {
+    const data = raw;
     const branch = data.branch || data.department || '';
     return {
       id,
@@ -313,7 +314,7 @@ export async function fetchAttendance(
       limit(500)
     ),
     (d) => {
-      const data = d.data() as Record<string, any>;
+      const data = d.data() as DocumentData;
       return {
         id: d.id,
         date: data.date || '',
@@ -461,6 +462,39 @@ export async function fetchAssignments(studentId: string): Promise<StudentAssign
 
 // ─── Fees ──────────────────────────────────────────────────────────────
 
+/** Stored fee-ledger row view (fields the student fee digest reads). */
+interface StudentFeeRow {
+  id: string;
+  totalAmount?: unknown;
+  amount?: unknown;
+  paidAmount?: unknown;
+  status?: unknown;
+  dueDate?: string;
+  [key: string]: unknown;
+}
+
+/** Stored schedule-row view (weeklySchedules / classSessions shapes). */
+interface StudentScheduleRow {
+  id: string;
+  dayOfWeek?: string;
+  subject?: string;
+  subjectCode?: string;
+  facultyName?: string;
+  startTime?: string;
+  endTime?: string;
+  room?: string;
+  type?: string;
+  date?: string;
+  topic?: string;
+  topicsCovered?: unknown[];
+  topicsPlanned?: unknown[];
+  status?: string;
+  division?: string;
+  section?: string;
+  weeklyScheduleId?: string;
+  [key: string]: unknown;
+}
+
 export async function fetchFees(studentId: string, collegeId?: string): Promise<StudentFeeData> {
   const empty = {
     totalFees: 0, paidFees: 0, pendingFees: 0,
@@ -475,9 +509,9 @@ export async function fetchFees(studentId: string, collegeId?: string): Promise<
     ? query(collection(db, 'colleges', collegeId, 'feePayments'), where('studentId', '==', studentId), limit(50))
     : null;
   const ledgerRows = feeQuery
-    ? await safeQuery<any>(feeQuery, (d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) }))
+    ? await safeQuery<StudentFeeRow>(feeQuery, (d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) }))
     : [];
-  const feeRows = ledgerRows.length > 0 ? ledgerRows : await safeQuery<any>(
+  const feeRows = ledgerRows.length > 0 ? ledgerRows : await safeQuery<StudentFeeRow>(
     query(collection(db, 'feeStructures'), where('studentId', '==', studentId), limit(50)),
     (d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) })
   );
@@ -502,7 +536,7 @@ export async function fetchFees(studentId: string, collegeId?: string): Promise<
   // Fallback: single fees/{studentId} document
   const feeDoc = await getDoc(doc(db, 'fees', studentId)).catch(() => null);
   if (feeDoc && feeDoc.exists()) {
-    const data = feeDoc.data() as Record<string, any>;
+    const data = feeDoc.data();
     const totalFees = Number(data.totalFees) || 0;
     const paidFees = Number(data.paidFees) || 0;
     const pendingFees = Number(data.pendingFees) ?? totalFees - paidFees;
@@ -538,7 +572,7 @@ export async function fetchTodaySchedule(
 
   // Tenant scope is mandatory; the shared matcher applies normalised branch,
   // batch, semester and merged division/section rules client-side.
-  const weekly = await safeQuery<any>(
+  const weekly = await safeQuery<StudentScheduleRow>(
     query(
       collection(db, 'weeklySchedules'),
       where('collegeId', '==', student.collegeId),
@@ -569,7 +603,7 @@ export async function fetchTodaySchedule(
     }));
 
   // Daily overrides
-  const daily = await safeQuery<any>(
+  const daily = await safeQuery<StudentScheduleRow>(
     query(
       collection(db, 'classSessions'),
       where('collegeId', '==', student.collegeId),
@@ -579,7 +613,7 @@ export async function fetchTodaySchedule(
     (d) => ({ id: d.id, ...(d.data() as Record<string, unknown>) })
   );
   const matchedDaily = daily.filter((row) => matchesCohort(row));
-  const legacySlotKey = (row: any) =>
+  const legacySlotKey = (row: { subjectCode?: string; subject?: string; startTime?: string }) =>
     `${row.subjectCode || row.subject || ''}|${row.startTime || ''}`;
   // Cancelled rows are KEPT (status: 'cancelled') rather than dropped: the
   // recurring slot below is suppressed for any daily row, so dropping the
@@ -680,7 +714,7 @@ export async function fetchGrades(collegeId: string | undefined, studentId: stri
       limit(500)
     ),
     (d) => {
-      const grade = d.data() as Record<string, any>;
+      const grade = d.data() as DocumentData;
       return {
         id: d.id,
         subject: String(grade.subject || grade.subjectName || grade.courseName || ''),

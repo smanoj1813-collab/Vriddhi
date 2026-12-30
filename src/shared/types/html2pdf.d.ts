@@ -4,9 +4,9 @@ declare module 'html2pdf.js' {
     margin?: number | number[] | [number, number] | [number, number, number, number]
     filename?: string
     image?: { type?: 'jpeg' | 'png' | 'webp'; quality?: number }
-    html2canvas?: { scale?: number; useCORS?: boolean; [key: string]: any }
-    jsPDF?: { unit?: string; format?: string; orientation?: string; [key: string]: any }
-    [key: string]: any
+    html2canvas?: { scale?: number; useCORS?: boolean; [key: string]: unknown }
+    jsPDF?: { unit?: string; format?: string; orientation?: string; [key: string]: unknown }
+    [key: string]: unknown
   }
 
   interface Html2PdfInstance {
@@ -14,7 +14,7 @@ declare module 'html2pdf.js' {
     from(element: HTMLElement): Html2PdfInstance
     toPdf(): Html2PdfInstance
     save(): Promise<void>
-    output(type: string, options?: any): any
+    output(type: string, options?: unknown): unknown
   }
 
   function html2pdf(): Html2PdfInstance

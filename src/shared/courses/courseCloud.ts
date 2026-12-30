@@ -24,7 +24,7 @@ import {
   mergeCourseProgress,
   quizAverage,
 } from './courseModel'
-import type { CourseManifest, CourseProgress, CourseProgressRecord } from './types'
+import type { CourseManifest, CourseProgress, CourseProgressRecord, CourseQuizResult } from './types'
 
 export interface CourseAssignment {
   enabled: boolean
@@ -55,7 +55,7 @@ export interface CourseProgressSummary {
 
 const emptyAssignments = (): CourseAssignmentSettings => ({ assignments: {} })
 
-function isRecord(value: unknown): value is Record<string, any> {
+function isRecord<V>(value: unknown): value is Record<string, V> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
 }
 
@@ -64,7 +64,8 @@ export function normalizeCourseAssignments(value: unknown): CourseAssignmentSett
   const assignments: Record<string, CourseAssignment> = {}
   for (const [courseId, raw] of Object.entries(value.assignments)) {
     if (!isRecord(raw)) continue
-    const rawPrograms = raw.cohort?.programs
+    const cohort = isRecord(raw.cohort) ? raw.cohort : null;
+    const rawPrograms = cohort?.programs
     const programs = Array.isArray(rawPrograms)
       ? [...new Set(rawPrograms.map((p: unknown) => String(p ?? '').trim()).filter(Boolean))]
       : []
@@ -149,14 +150,14 @@ export async function listCollegePrograms(collegeId: string): Promise<CollegePro
     .map((label) => ({ value: label, label }))
 }
 
-function cleanProgress(data: Record<string, any>): CourseProgress {
-  const completed = isRecord(data.completed) ? data.completed : {}
-  const read = isRecord(data.read) ? data.read : completed
+function cleanProgress(data: Record<string, unknown>): CourseProgress {
+  const completed = isRecord<string>(data.completed) ? data.completed : {}
+  const read = isRecord<string>(data.read) ? data.read : completed
   return {
     read,
     completed,
-    quiz: isRecord(data.quiz) ? data.quiz : {},
-    moduleAssessments: isRecord(data.moduleAssessments) ? data.moduleAssessments : {},
+    quiz: isRecord<CourseQuizResult>(data.quiz) ? data.quiz : {},
+    moduleAssessments: isRecord<CourseQuizResult>(data.moduleAssessments) ? data.moduleAssessments : {},
     lastTopicId: typeof data.lastTopicId === 'string' ? data.lastTopicId : undefined,
     startedAt: typeof data.startedAt === 'string' ? data.startedAt : undefined,
     updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : undefined,

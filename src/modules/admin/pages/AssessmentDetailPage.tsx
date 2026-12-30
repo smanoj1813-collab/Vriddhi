@@ -5,6 +5,7 @@
 // which had no route). Fully additive: a new route + a new page; the list page
 // and every other route are untouched.
 
+import { errorMessage } from '@/shared/utils/errors';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -58,8 +59,8 @@ export default function AssessmentDetailPage() {
       try {
         const data = await getAssessmentById(id);
         if (alive) setAssessment(data);
-      } catch (e: any) {
-        if (alive) setError(e?.message || 'Failed to load assessment');
+      } catch (e) {
+        if (alive) setError(errorMessage(e) === 'Unknown error' ? 'Failed to load assessment' : errorMessage(e));
       } finally {
         if (alive) setLoading(false);
       }

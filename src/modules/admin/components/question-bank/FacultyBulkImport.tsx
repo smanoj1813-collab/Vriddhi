@@ -1,3 +1,22 @@
+export interface BulkImportQuestionPayload {
+  text: string;
+  subject: string;
+  type: string;
+  difficulty: string;
+  unit: string;
+  marks: number;
+  options: string[];
+  correctAnswer: string;
+  explanation: string;
+  tags: string[];
+  batch: string;
+  branch: string;
+  isPYQ: boolean;
+  examYear: string;
+  examName: string;
+}
+
+
 import React, { useState, useCallback, useRef } from 'react';
 import {
   Box,
@@ -50,7 +69,7 @@ interface FacultyBulkImportProps {
   batches: string[];
   branches: string[];
   subjects: string[];
-  onImport: (questions: any[]) => void;
+  onImport: (questions: BulkImportQuestionPayload[]) => void;
   onCancel: () => void;
 }
 
@@ -248,7 +267,7 @@ const FacultyBulkImport: React.FC<FacultyBulkImportProps> = ({
 
     setImporting(true);
     try {
-      const questionsToImport = validQuestions.map(q => ({
+      const questionsToImport: BulkImportQuestionPayload[] = validQuestions.map(q => ({
         text: q.text,
         subject: q.subject,
         type: q.type,

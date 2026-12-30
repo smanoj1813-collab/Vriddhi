@@ -1,3 +1,22 @@
+export interface BulkImportQuestionPayload {
+  text: string;
+  subject: string;
+  type: string;
+  difficulty: string;
+  unit: string;
+  marks: number;
+  options: string[];
+  correctAnswer: string;
+  explanation: string;
+  tags: string[];
+  batch: string;
+  branch: string;
+  isPYQ: boolean;
+  examYear: string;
+  examName: string;
+}
+
+
 import React, { useState, useCallback } from 'react';
 import {
   Box,
@@ -42,7 +61,7 @@ import { QuestionType, DifficultyLevel } from '../../types/questionBank';
 interface BulkImportModalProps {
   open: boolean;
   onClose: () => void;
-  onImport: (questions: any[]) => void;
+  onImport: (questions: BulkImportQuestionPayload[]) => void;
   batches: string[];
   branches: string[];
 }
@@ -156,7 +175,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
     setImporting(true);
     try {
-      const questionsToImport = validQuestions.map(q => ({
+      const questionsToImport: BulkImportQuestionPayload[] = validQuestions.map(q => ({
         text: q.text,
         subject: q.subject,
         type: q.type,

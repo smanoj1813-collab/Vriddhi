@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import type { ComparisonFilter, CollegeMetric } from '../api/superAdminApi'
 
-const METRIC_OPTIONS: { value: ComparisonFilter['metric']; label: string; icon: any; unit: string }[] = [
+const METRIC_OPTIONS: { value: ComparisonFilter['metric']; label: string; icon: React.ComponentType<{ className?: string }>; unit: string }[] = [
   { value: 'attendance', label: 'Attendance Rate', icon: Users, unit: '%' },
   { value: 'score', label: 'Average Score', icon: Target, unit: '%' },
   { value: 'passRate', label: 'Pass Rate', icon: Award, unit: '%' },

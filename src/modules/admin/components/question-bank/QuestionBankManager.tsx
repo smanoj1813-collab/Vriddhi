@@ -115,7 +115,7 @@ const QuestionBankManager: React.FC<QuestionBankManagerProps> = ({
     if (newValue === 1) loadPapers()
   }
 
-  const handleSubmitQuestion = async (data: any) => {
+  const handleSubmitQuestion = async (data: Parameters<typeof addQuestion>[0]) => {
     try {
       if (editingQuestion) {
         await editQuestion(editingQuestion.id, data)

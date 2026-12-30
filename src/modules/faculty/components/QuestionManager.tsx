@@ -90,7 +90,7 @@ const QuestionManager: React.FC<QuestionManagerProps> = ({ collegeId, subjectId 
   const [page, setPage] = useState(1);
 
   const { user } = useAuth();
-  const isAdmin = (user as any)?.role === 'admin' || (user as any)?.role === 'superadmin';
+  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
 
   // FIXED: refetch -> refresh, searchQuery -> search
   const { questions, loading, error, refresh } = useQuestions(collegeId, {
@@ -127,7 +127,9 @@ const QuestionManager: React.FC<QuestionManagerProps> = ({ collegeId, subjectId 
   const handleApprove = (questionId: string) => setReviewStatus(questionId, 'approved');
   const handleReject = (questionId: string) => setReviewStatus(questionId, 'rejected');
 
-  const filteredQuestions = ((questions as any[]) || []).filter((q: any) => {
+  type ManagedQuestion = AssessmentQuestion & { createdByName?: string; createdByRole?: string };
+
+  const filteredQuestions = (questions || []).filter((q) => {
     if (filterStatus && q.status !== filterStatus) return false;
     if (filterType && q.questionType !== filterType) return false;
     if (filterDifficulty && q.difficulty !== filterDifficulty) return false;
@@ -142,7 +144,7 @@ const QuestionManager: React.FC<QuestionManagerProps> = ({ collegeId, subjectId 
     return true;
   });
 
-  const paginatedQuestions = filteredQuestions.slice((page - 1) * 10, page * 10);
+  const paginatedQuestions = filteredQuestions.slice((page - 1) * 10, page * 10) as ManagedQuestion[];
   const totalPages = Math.ceil(filteredQuestions.length / 10);
 
   return (
@@ -203,7 +205,7 @@ const QuestionManager: React.FC<QuestionManagerProps> = ({ collegeId, subjectId 
             </TableRow>
           </TableHead>
           <TableBody>
-            {paginatedQuestions.map((question: any) => (
+            {paginatedQuestions.map((question) => (
               <TableRow key={question.id} hover>
                 <TableCell>
                   <Typography variant="body2" sx={{ maxWidth: 400 }} noWrap>{question.questionText}</Typography>
@@ -431,7 +433,7 @@ const EditQuestionDialog: React.FC<{
 
   useEffect(() => {
     if (question) {
-      setQuestionText((question as any).questionText || '');
+      setQuestionText(question.questionText || '');
       setMarks(question.marks || 1);
     }
   }, [question]);

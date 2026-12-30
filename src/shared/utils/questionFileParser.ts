@@ -266,7 +266,7 @@ export function parseDelimitedQuestions(raw: string, defaults: Partial<DraftQues
           q.isPYQ = ['true', 'yes', '1', 'y'].includes(clean.toLowerCase());
           break;
         default:
-          (q as any)[key] = clean;
+          (q as unknown as Record<string, unknown>)[key] = clean;
       }
     });
     if (!q.text) continue;
@@ -280,40 +280,42 @@ export function parseDelimitedQuestions(raw: string, defaults: Partial<DraftQues
 /** Parses a JSON array (or {questions: []}) into draft questions. */
 export function parseJsonQuestions(raw: string, defaults: Partial<DraftQuestion> = {}): ParseResult {
   const warnings: string[] = [];
-  let data: any;
+  let data: unknown;
   try {
     data = JSON.parse(raw);
   } catch {
     return { questions: [], warnings: ['Invalid JSON file.'] };
   }
-  const list = Array.isArray(data) ? data : data?.questions || data?.data || [];
+  const root = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+  const list: unknown = Array.isArray(data) ? data : root?.questions || root?.data || [];
   if (!Array.isArray(list)) return { questions: [], warnings: ['JSON must be an array of questions.'] };
 
+  const cell = (v: unknown): string => (v == null ? '' : String(v));
   const questions = list
-    .map((item: any) =>
+    .map((item: Record<string, unknown>) =>
       emptyDraftQuestion({
         ...defaults,
-        text: item.text || item.question || item.questionText || '',
-        type: normalizeType(item.type || item.questionType || ''),
-        difficulty: normalizeDifficulty(item.difficulty || item.level || ''),
-        subject: item.subject || defaults.subject || '',
-        topic: item.topic || item.chapter || '',
+        text: cell(item.text || item.question || item.questionText),
+        type: normalizeType(cell(item.type || item.questionType)),
+        difficulty: normalizeDifficulty(cell(item.difficulty || item.level)),
+        subject: cell(item.subject) || defaults.subject || '',
+        topic: cell(item.topic || item.chapter),
         unit: String(item.unit ?? item.module ?? ''),
         subtopic: String(item.subtopic ?? item.subTopic ?? item.subTopicId ?? ''),
         marks: Number(item.marks) || 1,
         options: Array.isArray(item.options)
-          ? item.options.map((o: any) => (typeof o === 'string' ? o : o?.text || ''))
-          : splitList(item.options || ''),
+          ? item.options.map((o: unknown) => (typeof o === 'string' ? o : o && typeof o === 'object' ? cell((o as Record<string, unknown>).text) : ''))
+          : splitList(cell(item.options)),
         correctAnswer: Array.isArray(item.correctAnswer)
           ? item.correctAnswer.join(', ')
-          : item.correctAnswer || item.answer || '',
-        explanation: item.explanation || item.solution || '',
-        tags: Array.isArray(item.tags) ? item.tags : splitList(item.tags || ''),
-        batch: item.batch || defaults.batch || '',
-        branch: item.branch || item.program || defaults.branch || '',
+          : cell(item.correctAnswer || item.answer),
+        explanation: cell(item.explanation || item.solution),
+        tags: Array.isArray(item.tags) ? item.tags : splitList(cell(item.tags)),
+        batch: cell(item.batch) || defaults.batch || '',
+        branch: cell(item.branch || item.program) || defaults.branch || '',
         isPYQ: Boolean(item.isPYQ),
-        examYear: item.examYear || '',
-        examName: item.examName || '',
+        examYear: cell(item.examYear),
+        examName: cell(item.examName),
       })
     )
     .filter((q: DraftQuestion) => q.text);

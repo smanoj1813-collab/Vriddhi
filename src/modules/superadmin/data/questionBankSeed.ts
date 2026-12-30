@@ -403,19 +403,20 @@ export function fingerprintSeedRow(row: SeedRow): string {
  * `previewText`/`questionText` and the programme in `tags`; migrated legacy rows
  * may still carry `text`/`subject`/`unit`/`branch` directly.
  */
-export function fingerprintMetaDoc(meta: Record<string, any>): string {
+export function fingerprintMetaDoc(meta: Record<string, unknown>): string {
   const text = String(
     meta?.questionText || meta?.previewText || meta?.text || meta?.content || ''
   );
-  const tags: string[] = Array.isArray(meta?.tags) ? meta.tags.map((t: any) => String(t)) : [];
-  const branch =
+  const tags: string[] = Array.isArray(meta?.tags) ? meta.tags.map((t: unknown) => String(t)) : [];
+  const branch = String(
     meta?.branch ||
     tags.find((t) => SEED_BRANCHES.some((b) => b.toLowerCase() === t.toLowerCase())) ||
-    '';
+    ''
+  );
   return buildSeedFingerprint({
     text,
-    subject: meta?.subjectId || meta?.subject || '',
-    topic: meta?.topicId || meta?.topic || meta?.unit || '',
+    subject: String(meta?.subjectId || meta?.subject || ''),
+    topic: String(meta?.topicId || meta?.topic || meta?.unit || ''),
     branch,
   });
 }

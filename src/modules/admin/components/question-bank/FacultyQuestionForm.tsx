@@ -80,8 +80,8 @@ const FacultyQuestionForm: React.FC<FacultyQuestionFormProps> = ({
 
   const [newTag, setNewTag] = useState('')
 
-  const handleChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
+  const handleChange = (field: string, value: unknown) => {
+    setFormData(prev => ({ ...prev, [field]: value }) as typeof prev)
   }
 
   const handleOptionChange = (index: number, text: string) => {
@@ -125,7 +125,7 @@ const FacultyQuestionForm: React.FC<FacultyQuestionFormProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit(formData as any)
+    onSubmit(formData as Parameters<typeof onSubmit>[0])
   }
 
   return (

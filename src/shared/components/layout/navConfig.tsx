@@ -231,7 +231,7 @@ export interface SidebarLeaf {
   icon: ReactNode;
 }
 
-type SidebarEntry =
+export type SidebarEntry =
   | { kind: "link"; label: string; path: string; icon: ReactNode }
   | { kind: "group"; label: string; icon: ReactNode; children: SidebarLeaf[] };
 

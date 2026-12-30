@@ -13,6 +13,7 @@
 // The panel never parses anything itself and never writes questions: it uploads,
 // it polls, it reports. Everything else is server-side and testable.
 
+import { errorMessage } from '@/shared/utils/errors';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
@@ -214,8 +215,8 @@ export default function PaperImportPanel({ onImported }: PaperImportPanelProps) 
               : lastJob.progressLabel
           )
         }
-      } catch (err: any) {
-        setError(err?.message || 'The import could not be started.')
+      } catch (err) {
+        setError(errorMessage(err) === 'Unknown error' ? 'The import could not be started.' : errorMessage(err))
       } finally {
         setBusy(false)
       }
@@ -267,8 +268,8 @@ export default function PaperImportPanel({ onImported }: PaperImportPanelProps) 
       const result = await retryFailedJob(job.id)
       setJob(result.job)
       await driveJob(job.id)
-    } catch (err: any) {
-      setError(err?.message || 'Could not re-queue the failed documents.')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not re-queue the failed documents.' : errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -298,8 +299,8 @@ export default function PaperImportPanel({ onImported }: PaperImportPanelProps) 
       const count = await rejectQuestions(duplicates.duplicateIds, user?.name || 'Import duplicate check')
       setRejected(count)
       setDuplicates({ ...duplicates, duplicateIds: [] })
-    } catch (err: any) {
-      setError(err?.message || 'Could not reject the duplicates.')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not reject the duplicates.' : errorMessage(err))
     } finally {
       setBusy(false)
     }

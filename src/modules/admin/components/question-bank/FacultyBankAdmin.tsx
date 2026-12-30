@@ -123,7 +123,7 @@ const FacultyQuestionBank: React.FC = () => {
   const [previewQuestion, setPreviewQuestion] = useState<Question | null>(null);
 
   // Stats
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof getQuestionStats>> | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
 
   // Snackbar
@@ -891,7 +891,7 @@ const FacultyQuestionBank: React.FC = () => {
             batches={batches}
             branches={branches}
             subjects={subjects}
-            onImport={handleBulkImport}
+            onImport={handleBulkImport as unknown as React.ComponentProps<typeof FacultyBulkImport>['onImport']}
             onCancel={() => setImportOpen(false)}
           />
         </DialogContent>

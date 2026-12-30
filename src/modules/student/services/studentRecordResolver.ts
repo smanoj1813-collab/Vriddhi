@@ -23,12 +23,14 @@
 // so accounts that predate `studentDocId` keep working as they always did —
 // Access Control → Identity repair backfills the field for them.
 // ------------------------------------------------------------------
+import { errorCode, errorMessage } from '../../../shared/utils/errors';
+import type { DocumentData } from 'firebase/firestore';
 import { collection, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore'
 import { db } from '@/Firebase/data'
 
 export interface ResolvedStudentRecord {
   id: string
-  data: Record<string, any>
+  data: DocumentData
   /** How the record was found — surfaced in diagnostics only. */
   via: 'users.studentDocId' | 'collegeMirror' | 'documentId' | 'userIdQuery' | 'uidQuery'
 }
@@ -51,13 +53,13 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
   if (!uid) return { record: null, permissionDenied, errors: ['no uid'] }
 
   // 1. The caller's own lookup document, which names the student record.
-  let lookup: Record<string, any> | null = null
+  let lookup: DocumentData | null = null
   try {
     const usersSnap = await getDoc(doc(db, 'users', uid))
-    if (usersSnap.exists()) lookup = usersSnap.data() as Record<string, any>
-  } catch (err: any) {
+    if (usersSnap.exists()) lookup = usersSnap.data()
+  } catch (err) {
     permissionDenied = permissionDenied || isPermissionError(err)
-    errors.push(`users/${uid}: ${err?.message || err}`)
+    errors.push(`users/${uid}: ${errorMessage(err)}`)
   }
 
   if (lookup) {
@@ -67,14 +69,14 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
         const snap = await getDoc(doc(db, 'students', studentDocId))
         if (snap.exists()) {
           return {
-            record: { id: snap.id, data: snap.data() as Record<string, any>, via: 'users.studentDocId' },
+            record: { id: snap.id, data: snap.data(), via: 'users.studentDocId' },
             permissionDenied,
             errors,
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         permissionDenied = permissionDenied || isPermissionError(err)
-        errors.push(`students/${studentDocId}: ${err?.message || err}`)
+        errors.push(`students/${studentDocId}: ${errorMessage(err)}`)
       }
     }
 
@@ -86,14 +88,14 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
         const snap = await getDoc(doc(db, 'colleges', collegeId, 'students', regNo))
         if (snap.exists()) {
           return {
-            record: { id: snap.id, data: snap.data() as Record<string, any>, via: 'collegeMirror' },
+            record: { id: snap.id, data: snap.data(), via: 'collegeMirror' },
             permissionDenied,
             errors,
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         permissionDenied = permissionDenied || isPermissionError(err)
-        errors.push(`colleges/${collegeId}/students/${regNo}: ${err?.message || err}`)
+        errors.push(`colleges/${collegeId}/students/${regNo}: ${errorMessage(err)}`)
       }
     }
   }
@@ -102,11 +104,11 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
   try {
     const byId = await getDoc(doc(db, 'students', uid))
     if (byId.exists()) {
-      return { record: { id: byId.id, data: byId.data() as Record<string, any>, via: 'documentId' }, permissionDenied, errors }
+      return { record: { id: byId.id, data: byId.data(), via: 'documentId' }, permissionDenied, errors }
     }
-  } catch (err: any) {
+  } catch (err) {
     permissionDenied = permissionDenied || isPermissionError(err)
-    errors.push(`students/${uid}: ${err?.message || err}`)
+    errors.push(`students/${uid}: ${errorMessage(err)}`)
   }
 
   // 4/5. Legacy queries. Kept because staff-operated screens reuse this
@@ -121,11 +123,11 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
       const snap = await getDocs(query(collection(db, 'students'), where(field, '==', value), limit(1)))
       if (!snap.empty) {
         const d = snap.docs[0]
-        return { record: { id: d.id, data: d.data() as Record<string, any>, via }, permissionDenied, errors }
+        return { record: { id: d.id, data: d.data(), via }, permissionDenied, errors }
       }
-    } catch (err: any) {
+    } catch (err) {
       permissionDenied = permissionDenied || isPermissionError(err)
-      errors.push(`students where ${field}: ${err?.message || err}`)
+      errors.push(`students where ${field}: ${errorMessage(err)}`)
     }
   }
 
@@ -134,7 +136,7 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
       const snap = await getDocs(query(collection(db, 'students'), where('email', '==', email), limit(1)))
       if (!snap.empty) {
         const d = snap.docs[0]
-        const data = d.data() as Record<string, any>
+        const data = d.data()
         // An email match alone is not ownership; only accept it when the row
         // points back at this uid.
         if (data.userId === uid || data.uid === uid || d.id === uid) {
@@ -142,20 +144,20 @@ export async function resolveStudentRecord(uid: string, email?: string): Promise
         }
         errors.push('email match found but it is not linked to this uid — ignored')
       }
-    } catch (err: any) {
+    } catch (err) {
       permissionDenied = permissionDenied || isPermissionError(err)
-      errors.push(`students where email: ${err?.message || err}`)
+      errors.push(`students where email: ${errorMessage(err)}`)
     }
   }
 
   return { record: null, permissionDenied, errors }
 }
 
-function isPermissionError(err: any): boolean {
-  const code = String(err?.code || '').toLowerCase()
+function isPermissionError(err: unknown): boolean {
+  const code = (errorCode(err) || '').toLowerCase()
   return (
     code.includes('permission-denied') ||
     code.includes('failed-precondition') ||
-    /missing or insufficient permissions/i.test(String(err?.message || ''))
+    /missing or insufficient permissions/i.test(errorMessage(err))
   )
 }

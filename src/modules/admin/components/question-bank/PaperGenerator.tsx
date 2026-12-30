@@ -1,6 +1,7 @@
 // src/components/question-bank/PaperGenerator.tsx
 // ─── Paper Generator Agent Component ────────────────────
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react'
 import {
   Box,
@@ -99,8 +100,8 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
         paper: { ...paper, sections: generatedResult?.sections || paper.sections || [] },
       })
       setDownloadState({ busy: false, notice: result.renderedBy === 'client' ? result.notice : undefined })
-    } catch (err: any) {
-      setDownloadState({ busy: false, error: err?.message || 'Failed to download PDF' })
+    } catch (err) {
+      setDownloadState({ busy: false, error: errorMessage(err) === 'Unknown error' ? 'Failed to download PDF' : errorMessage(err) })
     }
   }
 
@@ -182,13 +183,13 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
   const [newInstruction, setNewInstruction] = useState('')
 
   // ─── Handlers ─────────────────────────────────────────
-  const handleConfigChange = (field: string, value: any) => {
-    setConfig((prev: any) => ({ ...prev, [field]: value }))
+  const handleConfigChange = (field: string, value: unknown) => {
+    setConfig((prev) => ({ ...prev, [field]: value }) as typeof prev)
   }
 
-  const handleSectionChange = (index: number, field: string, value: any) => {
+  const handleSectionChange = (index: number, field: string, value: unknown) => {
     setSections(prev =>
-      prev.map((s, i) => (i === index ? { ...s, [field]: value } : s))
+      prev.map((s, i) => (i === index ? ({ ...s, [field]: value }) as PaperSection : s))
     )
   }
 
@@ -228,7 +229,7 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
 
   const addInstruction = () => {
     if (newInstruction.trim()) {
-      setConfig((prev: any) => ({
+      setConfig((prev) => ({
         ...prev,
         instructions: [...prev.instructions, newInstruction.trim()],
       }))
@@ -237,7 +238,7 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
   }
 
   const removeInstruction = (index: number) => {
-    setConfig((prev: any) => ({
+    setConfig((prev) => ({
       ...prev,
       instructions: prev.instructions.filter((_: string, i: number) => i !== index),
     }))
@@ -268,7 +269,7 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
 
   // ─── Generate ─────────────────────────────────────────
   const handleGenerate = async () => {
-    const generationConfig: any = {
+    const generationConfig: GenerationConfig & { mode: string; numSets: number; batch: string; branch: string } = {
       subject: config.subject,
       totalMarks: config.totalMarks,
       duration: config.duration,

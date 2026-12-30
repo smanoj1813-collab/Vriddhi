@@ -16,6 +16,23 @@ function getCollegeId(): string {
   return id;
 }
 
+interface UUCMSStudentRow {
+  id: string;
+  name?: string;
+  email?: string;
+  regNo?: string;
+  registrationNumber?: string;
+  candidateId?: string;
+  uucmsCandidateId?: string;
+  uucmsUSN?: string;
+  usn?: string;
+  uucmsStatus?: string;
+  uucmsLastSyncedAt?: string;
+  status?: string;
+  [key: string]: unknown;
+}
+
+
 export default function UUCMSIntegration() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'overview' | 'import' | 'sync' | 'mapping' | 'apaar'>('overview');
@@ -33,9 +50,9 @@ export default function UUCMSIntegration() {
       const vriddhiStudents = vriddhiSnap.docs.map(d => d.data());
 
       const totalVriddhi = vriddhiStudents.length;
-      const withUUCMS = vriddhiStudents.filter(s => (s as any).uucmsCandidateId || (s as any).candidateId).length;
-      const withUSN = vriddhiStudents.filter(s => (s as any).uucmsUSN || (s as any).usn).length;
-      const principalApproved = vriddhiStudents.filter(s => (s as any).uucmsStatus === 'principal_approved' || (s as any).uucmsStatus === 'active').length;
+      const withUUCMS = vriddhiStudents.filter(s => s.uucmsCandidateId || s.candidateId).length;
+      const withUSN = vriddhiStudents.filter(s => s.uucmsUSN || s.usn).length;
+      const principalApproved = vriddhiStudents.filter(s => s.uucmsStatus === 'principal_approved' || s.uucmsStatus === 'active').length;
 
       return {
         totalVriddhi,
@@ -54,7 +71,7 @@ export default function UUCMSIntegration() {
       const collegeId = getCollegeId();
       const q = query(collection(db, 'students'), where('collegeId', '==', collegeId), limit(200));
       const snap = await getDocs(q);
-      return snap.docs.map(d => ({ id: d.id, ...d.data() } as any));
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }) as UUCMSStudentRow);
     },
   });
 
@@ -78,7 +95,7 @@ export default function UUCMSIntegration() {
       
       for (let i = 1; i < lines.length; i++) {
         const values = lines[i].split(',').map(v => v.trim());
-        const row: any = {};
+        const row: Record<string, string> = {};
         headers.forEach((h, idx) => {
           row[h] = values[idx] || '';
         });
@@ -98,7 +115,7 @@ export default function UUCMSIntegration() {
           course: row.course || row.program || '',
           batch: row.batch || row.academicyear || row.academic_year || '',
           semester: row.semester || '',
-          status: (row.status || 'candidate_generated') as any,
+          status: (row.status || 'candidate_generated') as UUCMSImportRow['status'],
           puRegistrationNo: row.puregistrationno || row.pu_registration_no || '',
           category: row.category || '',
           applicationNo: row.applicationno || row.application_no || '',
@@ -289,7 +306,7 @@ UUCMS20240002,BCU2024BCA002,Priya S,priya@example.com,9876543211,BCA,2024-25,3,f
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as 'overview' | 'import' | 'sync' | 'mapping' | 'apaar')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
               activeTab === tab.id
                 ? 'bg-teal-600 text-white shadow-sm'
@@ -352,8 +369,8 @@ UUCMS20240002,BCU2024BCA002,Priya S,priya@example.com,9876543211,BCA,2024-25,3,f
               ].map(item => (
                 <div key={item.status} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
                   <div className="flex items-center gap-3">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${getUUCMSStatusColor(item.status as any)}`}>
-                      {getUUCMSStatusLabel(item.status as any)}
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${getUUCMSStatusColor(item.status as Parameters<typeof getUUCMSStatusColor>[0])}`}>
+                      {getUUCMSStatusLabel(item.status as Parameters<typeof getUUCMSStatusLabel>[0])}
                     </span>
                   </div>
                   <span className="font-bold">{item.count}</span>
@@ -496,7 +513,7 @@ UUCMS20240002,BCU2024BCA002,Priya S,priya@example.com,9876543211,BCA,2024-25,3,f
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {students.slice(0, 50).map((student: any) => (
+                {students.slice(0, 50).map((student) => (
                   <tr key={student.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4">
                       <div>
@@ -517,8 +534,8 @@ UUCMS20240002,BCU2024BCA002,Priya S,priya@example.com,9876543211,BCA,2024-25,3,f
                     <td className="py-3 px-4 font-mono text-xs">{student.uucmsUSN || student.usn || '-'}</td>
                     <td className="py-3 px-4">
                       {student.uucmsStatus ? (
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getUUCMSStatusColor(student.uucmsStatus)}`}>
-                          {getUUCMSStatusLabel(student.uucmsStatus)}
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${getUUCMSStatusColor(student.uucmsStatus as Parameters<typeof getUUCMSStatusColor>[0])}`}>
+                          {getUUCMSStatusLabel(student.uucmsStatus as Parameters<typeof getUUCMSStatusLabel>[0])}
                         </span>
                       ) : (
                         <span className="text-xs text-slate-500 dark:text-slate-400">-</span>

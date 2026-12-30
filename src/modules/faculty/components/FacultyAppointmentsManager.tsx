@@ -199,7 +199,7 @@ export default function FacultyAppointmentsManager() {
                 <div className="flex items-center justify-between">
                   <select
                     value={slot.dayOfWeek}
-                    onChange={(e) => handleUpdateSlot(slot.id, { dayOfWeek: e.target.value as any })}
+                    onChange={(e) => handleUpdateSlot(slot.id, { dayOfWeek: e.target.value as typeof slot.dayOfWeek })}
                     className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white"
                   >
                     {DAYS_OF_WEEK.map(d => <option key={d} value={d}>{d}</option>)}

@@ -1,3 +1,4 @@
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { sendPasswordResetEmail } from 'firebase/auth';
@@ -47,7 +48,7 @@ export default function Login() {
     if (hasRedirected.current) return;
     if (isAuthenticated && user) {
       hasRedirected.current = true;
-      const from = (location.state as any)?.from?.pathname;
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
       // One map for every entry point (see roleRoutes.ts): the previous local
       // copy disagreed with the router about where HODs land.
       const target = from || dashboardPathFor(user.role);
@@ -67,8 +68,8 @@ export default function Login() {
         navigate('/student/login', { replace: true });
         return;
       }
-    } catch (err: any) {
-      const msg = err?.message || err?.code || '';
+    } catch (err) {
+      const msg = `${errorMessage(err)} ${errorCode(err) || ''}`;
       if (msg.startsWith('AUTHORIZATION_STALE')) {
         setError(t('auth.identityStale'));
       } else if (msg === 'ACCOUNT_NOT_FOUND') {
@@ -85,7 +86,7 @@ export default function Login() {
       } else if (msg.includes('user-disabled')) {
         setError(t('auth.accountDisabled'));
       } else {
-        setError(err.message || t('auth.genericError'));
+        setError(errorMessage(err) === 'Unknown error' ? t('auth.genericError') : errorMessage(err));
       }
     } finally {
       setLoading(false);
@@ -104,12 +105,12 @@ export default function Login() {
     try {
       await sendPasswordResetEmail(auth, target);
       setForgotMsg({ kind: 'ok', text: t('auth.forgotSent', { email: target }) });
-    } catch (err: any) {
+    } catch (err) {
       // Firebase returns auth/user-not-found for unknown addresses. Tell the
       // user the same "check the spelling / contact admin" story either way —
       // echoing "no such account" would turn the login page into an account
       // enumerator.
-      console.warn('[Login] password reset email failed:', err?.code || err?.message);
+      console.warn('[Login] password reset email failed:', errorCode(err) || errorMessage(err));
       setForgotMsg({ kind: 'err', text: t('auth.forgotError') });
     } finally {
       setForgotSending(false);

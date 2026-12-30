@@ -686,7 +686,7 @@ export default function FacultyAttendance() {
           <ExportButton
             onExport={(format: string) =>
               exportFacultyAttendance(
-                format as any,
+                format as Parameters<typeof exportFacultyAttendance>[0],
                 getExportRows(),
                 selectedClass?.subject || 'Class',
                 selectedClass?.date || selectedDate

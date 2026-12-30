@@ -47,6 +47,7 @@ import {
   type QuestionMetadata,
 } from '../../admin/types/universalQuestionBank';
 import TemplateSelector from '../components/TemplateSelector';
+import type { TemplateSelectorProps } from '../components/TemplateSelector';
 import PaperPDFPreview from '../components/question-bank/PaperPDFPreview';
 import PaperLinkageModal from '../components/question-bank/PaperLinkageModal';
 
@@ -124,6 +125,8 @@ interface PaperBuilderProps {
   onClose?: () => void;
 }
 
+type PaperQuestionWithId = { questionId: string; id?: string };
+
 export function PaperBuilder({ initialPaper, onSave, onClose }: PaperBuilderProps) {
   const { user } = useAuth();
   const { generatePaper, previewPaper } = useQuestionBank();
@@ -145,8 +148,8 @@ export function PaperBuilder({ initialPaper, onSave, onClose }: PaperBuilderProp
       userId: user?.id || '',
       userName: user?.name || 'Unknown',
       collegeId: user?.collegeId || null,
-      collegeName: (user as any)?.collegeName || 'Unknown',
-      role: (user?.role as any) || 'faculty',
+      collegeName: (user as { uid?: string; collegeName?: string } | null)?.collegeName || 'Unknown',
+      role: (user?.role as 'superadmin' | 'admin' | 'faculty' | undefined) || 'faculty',
     },
     visibility: 'college_only',
     sharedWith: [],
@@ -503,7 +506,7 @@ export function PaperBuilder({ initialPaper, onSave, onClose }: PaperBuilderProp
                 <Select
                   value={paper.visibility}
                   label="Visibility"
-                  onChange={(e) => setPaper((prev) => ({ ...prev, visibility: e.target.value as any }))}
+                  onChange={(e) => setPaper((prev) => ({ ...prev, visibility: e.target.value as typeof prev.visibility }))}
                 >
                   <MenuItem value="public">Public (All Colleges)</MenuItem>
                   <MenuItem value="college_only">College Only</MenuItem>
@@ -562,7 +565,7 @@ export function PaperBuilder({ initialPaper, onSave, onClose }: PaperBuilderProp
       <Dialog open={templateOpen} onClose={() => setTemplateOpen(false)} maxWidth="md" fullWidth>
         <TemplateSelector
           onClose={() => setTemplateOpen(false)}
-          onPaperGenerated={(result: any) => {
+          onPaperGenerated={(result: Parameters<NonNullable<TemplateSelectorProps['onPaperGenerated']>>[0]) => {
             setTemplateOpen(false);
             if (result?.paper) {
               setPaper(prev => ({
@@ -593,8 +596,8 @@ export function PaperBuilder({ initialPaper, onSave, onClose }: PaperBuilderProp
           createdAt: paper.createdAt,
           updatedAt: paper.updatedAt,
           usageCount: 0,
-          linkedQuestionIds: paper.questions.map((q: any) => q.id || q.questionId),
-        } as any}
+          linkedQuestionIds: paper.questions.map((q) => (q as PaperQuestionWithId).id || q.questionId),
+        } as unknown as React.ComponentProps<typeof PaperPDFPreview>['paper']}
       />
     </Box>
   );

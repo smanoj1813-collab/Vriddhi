@@ -20,7 +20,7 @@ export function ProtectedRoute({ children, redirectIfAuth = false }: ProtectedRo
   }
 
   if (redirectIfAuth && user) {
-    const from = (location.state as any)?.from || '/';
+    const from = (location.state as { from?: string } | null)?.from || '/';
     return <Navigate to={from} replace />;
   }
 

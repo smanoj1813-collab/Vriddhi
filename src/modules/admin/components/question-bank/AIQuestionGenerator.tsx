@@ -1,6 +1,7 @@
 // src/components/question-bank/AIQuestionGenerator.tsx
 // ─── AI Question Generator with Flexible Subject Selection ─────────────
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useCallback } from 'react';
 import {
   Box,
@@ -161,9 +162,9 @@ const AIQuestionGenerator: React.FC<AIQuestionGeneratorProps> = ({
       setGenerated(mapped);
       setSelectedQuestions(new Set());
       showSnackbar(`Generated ${mapped.length} questions for "${effectiveSubject}"`, 'success');
-    } catch (err: any) {
-      setGenError(err.message || 'Generation failed');
-      showSnackbar(err.message || 'Generation failed', 'error');
+    } catch (err) {
+      setGenError(errorMessage(err) === 'Unknown error' ? 'Generation failed' : errorMessage(err));
+      showSnackbar(errorMessage(err) === 'Unknown error' ? 'Generation failed' : errorMessage(err), 'error');
     } finally {
       setGenerating(false);
     }
@@ -186,8 +187,8 @@ const AIQuestionGenerator: React.FC<AIQuestionGeneratorProps> = ({
       onQuestionsSaved?.(generated);
       setGenerated([]);
       clearHook();
-    } catch (err: any) {
-      showSnackbar(err.message || 'Save failed', 'error');
+    } catch (err) {
+      showSnackbar(errorMessage(err) === 'Unknown error' ? 'Save failed' : errorMessage(err), 'error');
     }
   };
 
@@ -209,8 +210,8 @@ const AIQuestionGenerator: React.FC<AIQuestionGeneratorProps> = ({
       setGenerated(remaining);
       setSelectedQuestions(new Set());
       if (remaining.length === 0) clearHook();
-    } catch (err: any) {
-      showSnackbar(err.message || 'Save failed', 'error');
+    } catch (err) {
+      showSnackbar(errorMessage(err) === 'Unknown error' ? 'Save failed' : errorMessage(err), 'error');
     }
   };
 

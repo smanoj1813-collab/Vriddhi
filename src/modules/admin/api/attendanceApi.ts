@@ -21,10 +21,12 @@ import type {
 
 // ─── Helpers ───────────────────────────────
 
-function toISO(ts: any): string {
+function toISO(ts: unknown): string {
   if (!ts) return '';
   if (typeof ts === 'string') return ts;
-  if (ts.toDate) return ts.toDate().toISOString();
+  if (typeof ts === 'object' && 'toDate' in ts && typeof (ts as { toDate?: unknown }).toDate === 'function') {
+    return (ts as { toDate: () => Date }).toDate().toISOString();
+  }
   return '';
 }
 

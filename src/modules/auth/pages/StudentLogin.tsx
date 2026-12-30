@@ -1,3 +1,4 @@
+import { errorCode, errorMessage } from '@/shared/utils/errors';
 import { useState, useEffect } from 'react';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react';
@@ -50,8 +51,8 @@ export default function StudentLogin() {
         return;
       }
       navigate(wantsCourses ? '/student/courses' : '/student/dashboard', { replace: true });
-    } catch (err: any) {
-      const msg = err?.message || '';
+    } catch (err) {
+      const msg = errorMessage(err) === 'Unknown error' ? '' : errorMessage(err);
       if (msg.startsWith('AUTHORIZATION_STALE')) {
         setLocalError(t('auth.identityStale'));
       } else if (msg.includes('ACCOUNT_NOT_FOUND')) {
@@ -82,10 +83,10 @@ export default function StudentLogin() {
     try {
       await sendPasswordResetEmail(auth, target);
       setForgotMsg({ kind: 'ok', text: t('auth.forgotSent', { email: target }) });
-    } catch (err: any) {
+    } catch (err) {
       // Same generic message for unknown addresses and send failures — the
       // login page must not become an account enumerator.
-      console.warn('[StudentLogin] password reset email failed:', err?.code || err?.message);
+      console.warn('[StudentLogin] password reset email failed:', errorCode(err) || errorMessage(err));
       setForgotMsg({ kind: 'err', text: t('auth.forgotError') });
     } finally {
       setForgotSending(false);

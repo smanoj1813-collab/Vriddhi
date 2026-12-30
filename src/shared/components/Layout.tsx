@@ -91,6 +91,9 @@ import { isPwaStandalone, requestPwaInstall } from '../pwa/install';
 import { canAccessAdminPath, type AccessSettings } from '@/modules/auth/permissions';
 import { useAccessSettings } from '@/modules/admin/hooks/useAccessSettings';
 import { DRAWER_EXPANDED_WIDTH, DRAWER_COLLAPSED_WIDTH, NAV_LABEL_KEYS, navItems, collapsibleNavByRole, mobileTabsByRole, type MobileTab, type MobileNavItem, type MobileNavSection, filterNavForRole, isNavPathActive } from './layout/navConfig';
+import { LayoutDrawerContent } from './LayoutDrawerContent';
+import { LayoutTopBar } from './LayoutTopBar';
+import { LayoutPhoneChrome } from './LayoutPhoneChrome';
 
 interface LayoutProps {
   children?: React.ReactNode;
@@ -366,651 +369,26 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     ? resolvedMode === "dark" ? "error.light" : "error.dark"
     : "error.main";
 
-  const drawerContent = (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", bgcolor: "background.paper" }}>
-      {/* Brand Header */}
-      <Box
-        sx={{
-          height: 64,
-          px: 2.5,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: collapsed ? "center" : "space-between",
-          borderBottom: "1px solid",
-          borderColor: "divider",
-        }}
-      >
-        <Link
-          to="/"
-          style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}
-          aria-label={collapsed ? "Vriddhi Institutions" : `Vriddhi Institutions — ${t("brand.subtitle")}`}
-        >
-          {collapsed ? (
-            <VriddhiLogo variant="mark" height={34} reverse={resolvedMode === "dark"} className="shrink-0" />
-          ) : (
-            <VriddhiLogo variant="horizontal" height={34} reverse={resolvedMode === "dark"} className="shrink-0" />
-          )}
-          {!collapsed && (
-            <div className="flex flex-col min-w-0">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide uppercase truncate">
-                {t("brand.subtitle")}
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {/* Desktop Collapse Toggle */}
-        <Box sx={{ display: { xs: "none", md: "block" } }}>
-          <IconButton
-            size="small"
-            aria-label={t(collapsed ? "nav.expandSidebar" : "nav.collapseSidebar")}
-            onClick={toggleCollapse}
-            sx={{
-              color: "text.secondary",
-              bgcolor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-              '&:hover': { bgcolor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
-            }}
-          >
-            {collapsed ? <ChevronRight fontSize="small" /> : <ChevronLeft fontSize="small" />}
-          </IconButton>
-        </Box>
-      </Box>
-
-      {/* College & Profile Mini-Banner */}
-      {!collapsed && (
-        <Box
-          sx={{
-            p: 2,
-            mx: 1.5,
-            my: 1.5,
-            borderRadius: 2.5,
-            bgcolor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(13, 148, 136, 0.04)',
-            border: '1px solid',
-            borderColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(13, 148, 136, 0.12)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-          }}
-        >
-          <Avatar
-            src={user?.avatar || undefined}
-            sx={{
-              width: 38,
-              height: 38,
-              bgcolor: 'primary.main',
-              fontWeight: 700,
-              fontSize: 15,
-              boxShadow: '0 2px 4px rgba(13, 148, 136, 0.25)',
-            }}
-          >
-            {user?.name?.charAt(0) || user?.displayName?.charAt(0) || 'U'}
-          </Avatar>
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography variant="body2" noWrap sx={{ fontWeight: 700, color: "text.primary", fontSize: '0.85rem' }}>
-              {user?.name || user?.displayName || 'Faculty User'}
-            </Typography>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md ${currentRoleInfo.bg}`}>
-                {currentRoleInfo.label}
-              </span>
-            </div>
-            {collegeName && (
-              <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mt: 0.5, fontSize: '11px', fontWeight: 500 }} noWrap>
-                {collegeName}
-              </Typography>
-            )}
-          </Box>
-        </Box>
-      )}
-
-      {/* Navigation Links */}
-      <List sx={{ flex: 1, overflowY: "auto", px: 1, py: 1 }}>
-        {collapsibleNav ? (
-          <>
-            {/* Grouped roles: collapsible master groups.
-                Navigation-only reorganisation — every path lives in the role's
-                routes file unchanged. */}
-            {collapsibleNav.map((entry, index) => {
-              if (entry.kind === "link") {
-                const isActive =
-                  isSidebarPathActive(entry.path) ||
-                  (pathname === "/faculty" && entry.path === "/faculty/dashboard");
-                return (
-                  <ListItem key={entry.path} disablePadding sx={{ mb: 0.5 }}>
-                    <Tooltip title={collapsed ? navLabel(entry.label) : ""} placement="right" arrow>
-                      <ListItemButton
-                        className="portal-motion-target"
-                        onClick={() => followNavPath(entry.path)}
-                        selected={isActive}
-                        aria-current={isActive ? "page" : undefined}
-                        sx={{
-                          borderRadius: 2,
-                          justifyContent: collapsed ? "center" : "flex-start",
-                          px: collapsed ? 1.5 : 2,
-                          py: 1,
-                          minHeight: 44,
-                          transition: "all 0.15s ease",
-                          "&.Mui-selected": {
-                            bgcolor: sidebarSelectedBg,
-                            color: "#ffffff",
-                            boxShadow: "0 2px 8px rgba(13, 148, 136, 0.25)",
-                            "&:hover": { bgcolor: sidebarSelectedHoverBg },
-                            "& .MuiListItemIcon-root": { color: "#ffffff" },
-                            "& .MuiTypography-root": { fontWeight: 600 },
-                          },
-                          "&:hover": {
-                            bgcolor: resolvedMode === "dark" ? "rgba(255,255,255,0.05)" : "#f1f5f9",
-                          },
-                        }}
-                      >
-                        <ListItemIcon
-                          className="portal-interactive-icon"
-                          sx={{
-                            minWidth: collapsed ? "auto" : 36,
-                            color: isActive ? "#ffffff" : "text.secondary",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {entry.icon}
-                        </ListItemIcon>
-                        {!collapsed && (
-                          <ListItemText
-                            primary={
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontSize: "0.875rem",
-                                  fontWeight: isActive ? 600 : 500,
-                                  color: isActive ? "#ffffff" : "text.primary",
-                                }}
-                              >
-                                {navLabel(entry.label)}
-                              </Typography>
-                            }
-                          />
-                        )}
-                      </ListItemButton>
-                    </Tooltip>
-                  </ListItem>
-                );
-              }
-
-              const isGroupActive = entry.children.some((child) =>
-                isSidebarPathActive(child.path)
-              );
-              const isOpen = openGroups.has(entry.label);
-              const groupButtonId = `${sidebarNavId}-group-${index}`;
-              const groupPanelId = `${groupButtonId}-panel`;
-
-              return (
-                <Box component="li" key={entry.label} sx={{ listStyle: "none" }}>
-                  <ListItem component="div" disablePadding sx={{ mb: 0.5 }}>
-                    <Tooltip title={collapsed ? navLabel(entry.label) : ""} placement="right" arrow>
-                      <ListItemButton
-                        className="portal-motion-target"
-                        id={groupButtonId}
-                        aria-label={navLabel(entry.label)}
-                        onClick={() => {
-                          if (collapsed && effectiveRole === "superadmin") {
-                            // A compact-rail group reveals its choices instead
-                            // of unexpectedly navigating to the first child.
-                            toggleCollapse();
-                            setOpenGroups(new Set([entry.label]));
-                          } else if (collapsed) {
-                            followNavPath(entry.children[0].path);
-                          } else {
-                            toggleGroup(entry.label);
-                          }
-                        }}
-                        aria-expanded={!collapsed && isOpen}
-                        aria-controls={!collapsed && isOpen ? groupPanelId : undefined}
-                        sx={{
-                          borderRadius: 2,
-                          justifyContent: collapsed ? "center" : "flex-start",
-                          px: collapsed ? 1.5 : 2,
-                          py: 1,
-                          minHeight: 44,
-                          transition: "all 0.15s ease",
-                          ...(isGroupActive
-                            ? {
-                                bgcolor:
-                                  resolvedMode === "dark"
-                                    ? "rgba(13, 148, 136, 0.14)"
-                                    : "rgba(13, 148, 136, 0.07)",
-                                "& .MuiListItemIcon-root": { color: sidebarAccentText },
-                                "& .MuiTypography-root": { fontWeight: 700, color: sidebarAccentText },
-                              }
-                            : {
-                                "&:hover": {
-                                  bgcolor:
-                                    resolvedMode === "dark" ? "rgba(255,255,255,0.05)" : "#f1f5f9",
-                                },
-                              }),
-                        }}
-                      >
-                        <ListItemIcon
-                          className="portal-interactive-icon"
-                          sx={{
-                            minWidth: collapsed ? "auto" : 36,
-                            color: isGroupActive ? sidebarAccentText : "text.secondary",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {entry.icon}
-                        </ListItemIcon>
-                        {!collapsed && (
-                          <>
-                            <ListItemText
-                              primary={
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    fontSize: "0.875rem",
-                                    fontWeight: isGroupActive ? 700 : 600,
-                                    color: isGroupActive ? sidebarAccentText : "text.primary",
-                                  }}
-                                >
-                                  {navLabel(entry.label)}
-                                </Typography>
-                              }
-                            />
-                            {isOpen ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
-                          </>
-                        )}
-                      </ListItemButton>
-                    </Tooltip>
-                  </ListItem>
-
-                  {!collapsed && (
-                    <Collapse id={groupPanelId} role="group" aria-labelledby={groupButtonId} in={isOpen} timeout="auto" unmountOnExit>
-                      <List disablePadding sx={{ px: 0.5, mb: 0.5 }}>
-                        {entry.children.map((child) => {
-                          const isActive = isSidebarPathActive(child.path);
-                          return (
-                            <ListItem key={child.path} disablePadding sx={{ mb: 0.25 }}>
-                              <ListItemButton
-                        className="portal-motion-target"
-                                onClick={() => followNavPath(child.path)}
-                                selected={isActive}
-                                aria-current={isActive ? "page" : undefined}
-                                sx={{
-                                  borderRadius: 2,
-                                  pl: 3.5,
-                                  pr: 2,
-                                  py: 0.75,
-                                  minHeight: 40,
-                                  transition: "all 0.15s ease",
-                                  "&.Mui-selected": {
-                                    bgcolor: sidebarSelectedBg,
-                                    color: "#ffffff",
-                                    boxShadow: "0 2px 8px rgba(13, 148, 136, 0.25)",
-                                    "&:hover": { bgcolor: sidebarSelectedHoverBg },
-                                    "& .MuiListItemIcon-root": { color: "#ffffff" },
-                                    "& .MuiTypography-root": { fontWeight: 600 },
-                                  },
-                                  "&:hover": {
-                                    bgcolor:
-                                      resolvedMode === "dark" ? "rgba(255,255,255,0.05)" : "#f1f5f9",
-                                  },
-                                }}
-                              >
-                                <ListItemIcon
-                          className="portal-interactive-icon"
-                                  sx={{
-                                    minWidth: 30,
-                                    color: isActive ? "#ffffff" : "text.secondary",
-                                    justifyContent: "center",
-                                  }}
-                                >
-                                  {child.icon}
-                                </ListItemIcon>
-                                <ListItemText
-                                  primary={
-                                    <Typography
-                                      variant="body2"
-                                      sx={{
-                                        fontSize: "0.82rem",
-                                        fontWeight: isActive ? 600 : 500,
-                                        color: isActive ? "#ffffff" : "text.primary",
-                                      }}
-                                    >
-                                      {navLabel(child.label)}
-                                    </Typography>
-                                  }
-                                />
-                              </ListItemButton>
-                            </ListItem>
-                          );
-                        })}
-                      </List>
-                    </Collapse>
-                  )}
-                </Box>
-              );
-            })}
-          </>
-        ) : (
-        filteredNav.map((item) => {
-          const isActive = location.pathname === item.path ||
-            (item.path !== "/admin" && item.path !== "/faculty" && item.path !== "/superadmin" && location.pathname.startsWith(item.path));
-
-          return (
-            <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
-              <Tooltip title={collapsed ? (NAV_LABEL_KEYS[item.label] ? t(NAV_LABEL_KEYS[item.label]) : item.label) : ""} placement="right" arrow>
-                <ListItemButton
-                        className="portal-motion-target"
-                  onClick={() => navigate(item.path)}
-                  selected={isActive}
-                  sx={{
-                    borderRadius: 2,
-                    justifyContent: collapsed ? "center" : "flex-start",
-                    px: collapsed ? 1.5 : 2,
-                    py: 1,
-                    minHeight: 44,
-                    transition: 'all 0.15s ease',
-                    "&.Mui-selected": {
-                      bgcolor: sidebarSelectedBg,
-                      color: "#ffffff",
-                      boxShadow: "0 2px 8px rgba(13, 148, 136, 0.25)",
-                      "&:hover": { bgcolor: sidebarSelectedHoverBg },
-                      "& .MuiListItemIcon-root": { color: "#ffffff" },
-                      "& .MuiTypography-root": { fontWeight: 600 },
-                    },
-                    "&:hover": {
-                      bgcolor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.05)' : '#f1f5f9',
-                    },
-                  }}
-                >
-                  <ListItemIcon
-                          className="portal-interactive-icon"
-                    sx={{
-                      minWidth: collapsed ? "auto" : 36,
-                      color: isActive ? "#ffffff" : "text.secondary",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {item.badge ? (
-                      <Badge badgeContent={item.badge} color="error">
-                        {item.icon}
-                      </Badge>
-                    ) : (
-                      item.icon
-                    )}
-                  </ListItemIcon>
-                  {!collapsed && (
-                    <ListItemText
-                      primary={
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            fontSize: '0.875rem',
-                            fontWeight: isActive ? 600 : 500,
-                            color: isActive ? "#ffffff" : "text.primary",
-                          }}
-                        >
-                          {NAV_LABEL_KEYS[item.label] ? t(NAV_LABEL_KEYS[item.label]) : item.label}
-                        </Typography>
-                      }
-                    />
-                  )}
-                </ListItemButton>
-              </Tooltip>
-            </ListItem>
-          );
-        })
-        )}
-      </List>
-
-      <Divider sx={{ borderColor: "divider" }} />
-
-      {/* Footer / Controls */}
-      <Box sx={{ p: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
-        {showInstallApp && (
-          <ListItemButton
-                        className="portal-motion-target"
-            onClick={requestPwaInstall}
-            sx={{
-              borderRadius: 2,
-              justifyContent: collapsed ? "center" : "flex-start",
-              px: collapsed ? 1.5 : 2,
-              py: 0.8,
-              color: sidebarAccentText,
-              "&:hover": { bgcolor: resolvedMode === 'dark' ? 'rgba(20,184,166,0.1)' : '#f0fdfa' },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: collapsed ? "auto" : 36, color: sidebarAccentText, justifyContent: "center" }}>
-              <InstallMobile fontSize="small" />
-            </ListItemIcon>
-            {!collapsed && (
-              <ListItemText
-                primary={<Typography variant="body2" sx={{ fontSize: '0.85rem', fontWeight: 600 }}>Install app</Typography>}
-              />
-            )}
-          </ListItemButton>
-        )}
-
-        <ListItemButton
-                        className="portal-motion-target"
-          onClick={toggleMode}
-          sx={{
-            borderRadius: 2,
-            justifyContent: collapsed ? "center" : "flex-start",
-            px: collapsed ? 1.5 : 2,
-            py: 0.8,
-            color: "text.secondary",
-            "&:hover": { bgcolor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.05)' : '#f1f5f9' },
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: collapsed ? "auto" : 36, color: "text.secondary", justifyContent: "center" }}>
-            {resolvedMode === "dark" ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
-          </ListItemIcon>
-          {!collapsed && (
-            <ListItemText
-              primary={
-                <Typography variant="body2" sx={{ fontSize: '0.85rem', fontWeight: 500 }}>
-                  {resolvedMode === "dark" ? t("common.lightMode") : t("common.darkMode")}
-                </Typography>
-              }
-            />
-          )}
-        </ListItemButton>
-
-        <ListItemButton
-                        className="portal-motion-target"
-          onClick={handleLogout}
-          sx={{
-            borderRadius: 2,
-            justifyContent: collapsed ? "center" : "flex-start",
-            px: collapsed ? 1.5 : 2,
-            py: 0.8,
-            color: sidebarDangerText,
-            "&:hover": { bgcolor: "error.light", opacity: 0.15 },
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: collapsed ? "auto" : 36, color: sidebarDangerText, justifyContent: "center" }}>
-            <ExitToApp fontSize="small" />
-          </ListItemIcon>
-          {!collapsed && (
-            <ListItemText
-              primary={
-                <Typography variant="body2" sx={{ fontSize: '0.85rem', fontWeight: 600 }}>
-                  {t("common.signOut")}
-                </Typography>
-              }
-            />
-          )}
-        </ListItemButton>
-      </Box>
-    </Box>
-  );
-
   return (
     <Box sx={{ display: "flex", width: "100%", minWidth: 0, minHeight: "100vh", bgcolor: "background.default" }}>
-      {/* ─── Top App Bar ─── */}
-      <AppBar
-        position="fixed"
-        sx={{
-          width: { md: `calc(100% - ${drawerWidth}px)` },
-          ml: { md: `${drawerWidth}px` },
-          bgcolor: "background.paper",
-          color: "text.primary",
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          boxShadow: "0 1px 3px 0 rgba(0,0,0,0.04)",
-          // Respect the notch in the installed PWA; the main area offsets by
-          // the same amount so the 64px toolbar still meets the content.
-          pt: { xs: "env(safe-area-inset-top)", md: 0 },
-          transition: (theme) => theme.transitions.create(['width', 'margin'], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.leavingScreen,
-          }),
-        }}
-      >
-        <Toolbar sx={{ minHeight: 64, px: { xs: 1.5, sm: 3 } }}>
-          {/* Title — the current page on phones (student top bar parity),
-              the college name on desktop. minWidth+truncate keeps long
-              names from wrapping the toolbar out of alignment. */}
-          <Box sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Box
-              sx={{
-                display: { xs: "flex", md: "none" },
-                flexDirection: "column",
-                minWidth: 0,
-              }}
-            >
-              <span className="truncate text-[15px] font-bold leading-tight text-slate-900 dark:text-slate-100">
-                {pageTitle}
-              </span>
-              <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                {t("role.portal", { role: currentRoleInfo.label })}
-              </span>
-            </Box>
-            <Box
-              sx={{
-                display: { xs: "none", md: "flex" },
-                flexDirection: "column",
-                minWidth: 0,
-              }}
-            >
-              <span className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {t("role.portal", { role: currentRoleInfo.label })}
-              </span>
-              <div className="flex items-center gap-2 min-w-0">
-                {collegeBranding?.logoUrl && (
-                  <img src={collegeBranding.logoUrl} alt="" className="h-6 w-6 rounded object-contain shrink-0" />
-                )}
-                <span className="truncate text-base lg:text-lg font-bold text-slate-800 dark:text-slate-100">
-                  {collegeName || t("brand.academicManagement")}
-                </span>
-              </div>
-            </Box>
-          </Box>
-
-          {/* Right Header Utilities */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-            <LanguageSwitcher compact showLabel={false} className="hidden sm:inline-flex" />
-            {/* Theme toggle: phone/tablet only. On desktop (md+) the permanent
-                sidebar footer already has Dark Mode, so showing it here too was
-                a duplicate. */}
-            <Tooltip title={resolvedMode === "dark" ? t("common.lightMode") : t("common.darkMode")}>
-              <IconButton onClick={toggleMode} color="inherit" size="small" sx={{ p: 1, display: { xs: "inline-flex", md: "none" } }}>
-                {resolvedMode === "dark" ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
-              </IconButton>
-            </Tooltip>
-
-            {/* No sign-out up here: a destructive action in the persistent
-                header was one thumb-tap away on every screen. On phones it
-                lives at the bottom of the "More" sheet; everywhere else it is
-                in the avatar menu (and the desktop sidebar footer). */}
-
-            {/* Portal Switch Links */}
-            <Link
-              to="/student/dashboard"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800 transition-colors"
-            >
-              <School fontSize="inherit" />
-              {t("nav.studentView")}
-            </Link>
-
-            {/* User Profile avatar menu */}
-            <IconButton
-              onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-              size="small"
-              sx={{ ml: 0.5 }}
-            >
-              <Avatar
-                src={user?.avatar || undefined}
-                sx={{
-                  width: 34,
-                  height: 34,
-                  bgcolor: "primary.main",
-                  fontSize: 14,
-                  fontWeight: 700,
-                }}
-              >
-                {user?.name?.charAt(0) || user?.displayName?.charAt(0) || 'U'}
-              </Avatar>
-            </IconButton>
-
-            <Menu
-              anchorEl={userMenuAnchor}
-              open={Boolean(userMenuAnchor)}
-              onClose={() => setUserMenuAnchor(null)}
-              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-              slotProps={{
-                paper: {
-                  sx: {
-                    mt: 1.5,
-                    minWidth: 220,
-                    borderRadius: 3,
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                  },
-                },
-              }}
-            >
-              <Box sx={{ px: 2, py: 1.5 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  {user?.name || user?.displayName || "User"}
-                </Typography>
-                <Typography variant="caption" sx={{ color: "text.secondary", display: "block" }}>
-                  {user?.email || "Academic User"}
-                </Typography>
-                <div className="mt-2">
-                  <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md ${currentRoleInfo.bg}`}>
-                    {currentRoleInfo.label}
-                  </span>
-                </div>
-              </Box>
-              <Divider />
-              {showInstallApp && (
-                <MenuItem onClick={() => {
-                  setUserMenuAnchor(null);
-                  requestPwaInstall();
-                }}>
-                  <ListItemIcon><InstallMobile fontSize="small" /></ListItemIcon>
-                  <ListItemText primary="Install app" secondary="Add Vriddhi to this device" />
-                </MenuItem>
-              )}
-              <MenuItem onClick={() => {
-                setUserMenuAnchor(null);
-                if (effectiveRole === 'faculty' || effectiveRole === 'mentor') navigate('/faculty/settings');
-                else if (effectiveRole === 'hod') navigate('/admin/settings');
-                else navigate('/admin/settings');
-              }}>
-                <ListItemIcon><Settings fontSize="small" /></ListItemIcon>
-                <ListItemText primary="Settings" />
-              </MenuItem>
-              <MenuItem onClick={handleLogout} sx={{ color: "error.main" }}>
-                <ListItemIcon sx={{ color: "error.main" }}><ExitToApp fontSize="small" /></ListItemIcon>
-                <ListItemText primary={t("common.signOut")} />
-              </MenuItem>
-            </Menu>
-          </Box>
-        </Toolbar>
-      </AppBar>
+      <LayoutTopBar
+        drawerWidth={drawerWidth}
+        pageTitle={pageTitle}
+        user={user}
+        currentRoleInfo={currentRoleInfo}
+        effectiveRole={effectiveRole}
+        handleLogout={handleLogout}
+        resolvedMode={resolvedMode}
+        showInstallApp={showInstallApp}
+        collapsed={collapsed}
+        toggleCollapse={toggleCollapse}
+        toggleMode={toggleMode}
+        collegeBranding={collegeBranding}
+        collegeName={collegeName}
+        userMenuAnchor={userMenuAnchor}
+        setUserMenuAnchor={setUserMenuAnchor}
+        t={t}
+      />
 
       {/* ─── Drawer Navigation ─── */}
       <Box
@@ -1043,7 +421,33 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           }}
           open
         >
-          {drawerContent}
+          <LayoutDrawerContent
+            collapsed={collapsed}
+            toggleCollapse={toggleCollapse}
+            user={user}
+            currentRoleInfo={currentRoleInfo}
+            collegeName={collegeName}
+            collapsibleNav={collapsibleNav}
+            filteredNav={filteredNav}
+            effectiveRole={effectiveRole}
+            followNavPath={followNavPath}
+            handleLogout={handleLogout}
+            isSidebarPathActive={isSidebarPathActive}
+            navLabel={navLabel}
+            openGroups={openGroups}
+            setOpenGroups={setOpenGroups}
+            pathname={pathname}
+            resolvedMode={resolvedMode}
+            showInstallApp={showInstallApp}
+            sidebarAccentText={sidebarAccentText}
+            sidebarDangerText={sidebarDangerText}
+            sidebarNavId={sidebarNavId}
+            sidebarSelectedBg={sidebarSelectedBg}
+            sidebarSelectedHoverBg={sidebarSelectedHoverBg}
+            t={t}
+            toggleGroup={toggleGroup}
+            toggleMode={toggleMode}
+          />
         </Drawer>
       </Box>
 
@@ -1075,176 +479,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
       </Box>
 
-      {/* ─── Phone Bottom Tab Bar (student-portal parity) ─── */}
-      <nav
-        aria-label="Primary"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0f1729]/95 backdrop-blur-md safe-area-bottom min-[900px]:hidden"
-      >
-        <ul className="flex items-stretch justify-around px-1 pt-1">
-          {mobileTabs.map((tab) => {
-            const isActive = isMobileTabActive(tab);
-            const label = navLabel(tab.label);
-            return (
-              <li key={tab.path} className="flex-1 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => followNavPath(tab.path)}
-                  aria-current={isActive ? "page" : undefined}
-                  aria-label={label}
-                  className={`relative flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-t-xl px-1 py-1.5 transition-colors ${
-                    isActive
-                      ? "text-teal-700 dark:text-teal-300"
-                      : "text-slate-500 dark:text-slate-400"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0 h-0.5 w-8 rounded-full transition-all ${
-                      isActive ? "bg-teal-600 dark:bg-teal-400" : "bg-transparent"
-                    }`}
-                  />
-                  <span className="relative">{tab.icon}</span>
-                  <span
-                    className={`w-full truncate px-0.5 text-center text-[10px] leading-none ${
-                      isActive ? "font-bold" : "font-medium"
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          <li className="flex-1 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMoreOpen(true)}
-              aria-expanded={moreOpen}
-              aria-label="More"
-              className={`relative flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-t-xl px-1 py-1.5 transition-colors ${
-                moreOpen
-                  ? "text-teal-700 dark:text-teal-300"
-                  : "text-slate-500 dark:text-slate-400"
-              }`}
-            >
-              <span
-                className={`absolute top-0 h-0.5 w-8 rounded-full transition-all ${
-                  moreOpen ? "bg-teal-600 dark:bg-teal-400" : "bg-transparent"
-                }`}
-              />
-              <Apps fontSize="small" />
-              <span className="text-[10px] font-medium leading-none">More</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
-
-      {/* ─── Phone "More" Sheet — the rest of the nav + controls + sign out ─── */}
-      {moreOpen && (
-        <div
-          className="fixed inset-0 z-[60] min-[900px]:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu"
-        >
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] animate-[fadeIn_.15s_ease-out]"
-          />
-          <div className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-slate-200 bg-white pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-800 dark:bg-[#131b2e] animate-[sheetUp_.22s_cubic-bezier(.22,1,.36,1)]">
-            {/* Sheet header: who is signed in */}
-            <div className="sticky top-0 z-10 bg-white/95 px-4 pb-3 pt-2.5 backdrop-blur dark:bg-[#131b2e]/95">
-              <div className="mx-auto h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" />
-              <div className="mt-3 flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                    {user?.name || user?.displayName || "User"}
-                  </p>
-                  <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                    {[currentRoleInfo.label, collegeName].filter(Boolean).join(" • ")}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMoreOpen(false)}
-                  aria-label="Close"
-                  className="-mr-1 rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  <CloseIcon fontSize="small" />
-                </button>
-              </div>
-            </div>
-
-            {/* Tile grid: every destination not already on the bottom bar */}
-            <div className="space-y-5 px-4 pb-2">
-              {mobileNavSections.map((section) => (
-                <section key={section.label}>
-                  <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {section.label}
-                  </h2>
-                  <div className="grid grid-cols-3 gap-2">
-                    {section.items.map((item) => (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setMoreOpen(false)}
-                        className="relative flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-2 py-3 text-center transition-colors active:bg-teal-50 active:border-teal-300 dark:border-slate-800 dark:bg-slate-900/60 dark:active:bg-teal-950/40"
-                      >
-                        <span className="text-teal-700 dark:text-teal-300">{item.icon}</span>
-                        <span className="text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200">
-                          {navLabel(item.label)}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-
-            {/* Controls: language, theme, install, sign out */}
-            <div className="mt-2 space-y-2 px-4">
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <LanguageSwitcher compact showLabel={false} className="w-full" />
-                </div>
-                <button
-                  type="button"
-                  onClick={toggleMode}
-                  aria-label={resolvedMode === "dark" ? "Light mode" : "Dark mode"}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-                >
-                  {resolvedMode === "dark" ? (
-                    <LightMode fontSize="small" />
-                  ) : (
-                    <DarkMode fontSize="small" />
-                  )}
-                </button>
-              </div>
-              {showInstallApp && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    requestPwaInstall();
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-800 transition-colors active:bg-teal-100 dark:border-teal-800/60 dark:bg-teal-950/40 dark:text-teal-200"
-                >
-                  <InstallMobile fontSize="small" /> Install Vriddhi on this phone
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition-colors active:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
-              >
-                <ExitToApp fontSize="small" /> {t("common.signOut")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      <LayoutPhoneChrome
+        mobileTabs={mobileTabs}
+        isMobileTabActive={isMobileTabActive}
+        followNavPath={followNavPath}
+        navLabel={navLabel}
+        t={t}
+        moreOpen={moreOpen}
+        setMoreOpen={setMoreOpen}
+        mobileNavSections={mobileNavSections}
+        currentRoleInfo={currentRoleInfo}
+        handleLogout={handleLogout}
+        resolvedMode={resolvedMode}
+        showInstallApp={showInstallApp}
+        toggleMode={toggleMode}
+        user={user}
+        collegeName={collegeName}
+      />
       {/* ─── Global Multi-Role AI Assistant ─── */}
       <FloatingAIChatWidget />
     </Box>
@@ -1252,3 +503,4 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 };
 
 export default Layout;
+

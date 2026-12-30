@@ -109,9 +109,9 @@ const SuperAdminFacultyDetail: React.FC = () => {
     )
   }
 
-  const college = colleges.find((c: any) => c.id === faculty.collegeId)
+  const college = colleges.find((c) => c.id === faculty.collegeId)
 
-  const InfoRow = ({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon: any }) => (
+  const InfoRow = ({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon: React.ElementType }) => (
     <div className="flex items-start gap-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
       <Icon className="w-4 h-4 text-slate-500 mt-0.5" />
       <div>

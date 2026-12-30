@@ -2,6 +2,7 @@
 // Firestore CRUD for universities collection + college classification updates
 
 import { db } from '@/Firebase/data';
+import type { QueryConstraint } from 'firebase/firestore';
 import {
   collection,
   doc,
@@ -162,7 +163,7 @@ export async function listUniversities(
   options: ListUniversitiesOptions = {}
 ): Promise<PaginatedResult<University>> {
   try {
-    let constraints: any[] = [];
+    let constraints: QueryConstraint[] = [];
     let appliedOrderBy = false;
 
     if (options.status && options.status !== "all") {
