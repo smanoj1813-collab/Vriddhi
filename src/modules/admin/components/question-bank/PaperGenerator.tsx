@@ -1,6 +1,7 @@
 // src/components/question-bank/PaperGenerator.tsx
 // ─── Paper Generator Agent Component ────────────────────
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react'
 import {
   Box,
@@ -99,8 +100,8 @@ const PaperGenerator: React.FC<PaperGeneratorProps> = ({
         paper: { ...paper, sections: generatedResult?.sections || paper.sections || [] },
       })
       setDownloadState({ busy: false, notice: result.renderedBy === 'client' ? result.notice : undefined })
-    } catch (err: any) {
-      setDownloadState({ busy: false, error: err?.message || 'Failed to download PDF' })
+    } catch (err) {
+      setDownloadState({ busy: false, error: errorMessage(err) === 'Unknown error' ? 'Failed to download PDF' : errorMessage(err) })
     }
   }
 

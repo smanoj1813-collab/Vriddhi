@@ -10,6 +10,7 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  type DocumentData,
 } from 'firebase/firestore';
 
 // ─── Types ─────────────────────────────────────────────
@@ -93,7 +94,7 @@ function toIsoString(value: unknown): string {
   return '';
 }
 
-function docToTopic(d: any, id: string): Topic {
+function docToTopic(d: DocumentData, id: string): Topic {
   return {
     id,
     title: d.title || '',

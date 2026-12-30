@@ -321,8 +321,8 @@ export async function rejectPaper(paperId: string, reviewerId: string, reviewerN
 
 export async function createPaper(input: CreatePaperInput): Promise<AssessmentPaper> {
   const now = Timestamp.now();
-  const totalMarks = input.sections.reduce((sum, s) => sum + (s.totalMarks || 0), 0);
-  const totalQuestions = input.sections.reduce((sum, s) => sum + (s.questions?.length || 0), 0);
+  const totalMarks = (input.sections ?? []).reduce((sum, s) => sum + (s.totalMarks || 0), 0);
+  const totalQuestions = (input.sections ?? []).reduce((sum, s) => sum + (s.questions?.length || 0), 0);
   const data = {
     ...input,
     totalMarks,

@@ -391,6 +391,11 @@ export interface CreateQuestionInput {
   bloomLevel?: string
 }
 
+/** Section shape accepted when creating a paper: question refs may be partial. */
+export interface PaperSectionInput extends Omit<PaperSection, 'questions'> {
+  questions?: Array<Partial<AssessmentQuestion>>;
+}
+
 export interface CreatePaperInput {
   title: string;
   description?: string;
@@ -403,7 +408,7 @@ export interface CreatePaperInput {
   duration?: number
   durationMinutes?: number
   totalMarks?: number
-  sections?: any[]
+  sections?: PaperSectionInput[]
   instructions?: string
   shuffleQuestions?: boolean
   shuffleOptions?: boolean

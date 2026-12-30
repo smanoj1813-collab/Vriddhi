@@ -1112,18 +1112,18 @@ export async function lookupIsbn(raw: string): Promise<IsbnLookupResult | null> 
   try {
     const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`)
     if (res.ok) {
-      const json = (await res.json()) as Record<string, any>
-      const b = json[`ISBN:${isbn}`]
+      const json = (await res.json()) as Record<string, unknown>
+      const b = json[`ISBN:${isbn}`] as Record<string, unknown> | undefined
       if (b) {
         return {
           title: str(b.title),
           subtitle: str(b.subtitle),
-          authors: (b.authors || []).map((a: any) => a.name).join(', '),
-          publisher: (b.publishers || []).map((p: any) => p.name).join(', '),
+          authors: (Array.isArray(b.authors) ? b.authors : []).map((a: unknown) => String((a as { name?: unknown })?.name ?? '')).join(', '),
+          publisher: (Array.isArray(b.publishers) ? b.publishers : []).map((p: unknown) => String((p as { name?: unknown })?.name ?? '')).join(', '),
           year: (str(b.publish_date).match(/\d{4}/) || [''])[0],
           pages: num(b.number_of_pages),
-          subjects: (b.subjects || []).slice(0, 6).map((s: any) => s.name).join(', '),
-          coverUrl: str(b.cover?.medium),
+          subjects: (Array.isArray(b.subjects) ? b.subjects : []).slice(0, 6).map((s: unknown) => String((s as { name?: unknown })?.name ?? '')).join(', '),
+          coverUrl: str((b.cover as { medium?: unknown } | undefined)?.medium),
         }
       }
     }
@@ -1133,18 +1133,19 @@ export async function lookupIsbn(raw: string): Promise<IsbnLookupResult | null> 
   try {
     const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`)
     if (!res.ok) return null
-    const json = (await res.json()) as Record<string, any>
-    const v = json.items?.[0]?.volumeInfo
+    const json = (await res.json()) as Record<string, unknown>
+    const first = (Array.isArray(json.items) ? json.items : [])[0] as { volumeInfo?: Record<string, unknown> } | undefined
+    const v = first?.volumeInfo
     if (!v) return null
     return {
       title: str(v.title),
       subtitle: str(v.subtitle),
-      authors: (v.authors || []).join(', '),
+      authors: (Array.isArray(v.authors) ? v.authors : []).join(', '),
       publisher: str(v.publisher),
       year: (str(v.publishedDate).match(/\d{4}/) || [''])[0],
       pages: num(v.pageCount),
-      subjects: (v.categories || []).join(', '),
-      coverUrl: str(v.imageLinks?.thumbnail).replace('http://', 'https://'),
+      subjects: (Array.isArray(v.categories) ? v.categories : []).join(', '),
+      coverUrl: str((v.imageLinks as { thumbnail?: unknown } | undefined)?.thumbnail).replace('http://', 'https://'),
     }
   } catch {
     return null
