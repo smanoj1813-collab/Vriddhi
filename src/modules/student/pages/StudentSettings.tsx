@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import { useEffect, useMemo, useState } from 'react';
 import { User, Bell, Shield, Palette, Save, Loader2, Check, Lock, Mail, GraduationCap, Building2, Hash, BookOpen } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
@@ -81,8 +82,8 @@ function StudentAccountSettings({ user }: { user: AppUser | null }) {
       if (!isCurrent()) return;
       setProfileMsg({ type: 'ok', text: 'Profile updated successfully.' });
       refresh();
-    } catch (err: any) {
-      if (isCurrent()) setProfileMsg({ type: 'err', text: err.message || 'Failed to update profile.' });
+    } catch (err) {
+      if (isCurrent()) setProfileMsg({ type: 'err', text: errorMessage(err) === 'Unknown error' ? 'Failed to update profile.' : errorMessage(err) });
     } finally {
       if (isCurrent()) setSavingProfile(false);
     }
@@ -99,8 +100,8 @@ function StudentAccountSettings({ user }: { user: AppUser | null }) {
       if (!isCurrent()) return;
       cacheAccountPreferences(PREFS_KEY, user.uid, DEFAULT_PREFS, prefs);
       setPrefsSaved(true);
-    } catch (err: any) {
-      if (isCurrent()) setPrefsError(err.message || 'Failed to save notification preferences.');
+    } catch (err) {
+      if (isCurrent()) setPrefsError(errorMessage(err) === 'Unknown error' ? 'Failed to save notification preferences.' : errorMessage(err));
     } finally {
       if (isCurrent()) setSavingPrefs(false);
     }

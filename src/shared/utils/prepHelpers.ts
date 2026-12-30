@@ -6,7 +6,7 @@
 export interface MinimalPrepTopic {
   id: string
   difficulty?: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export function filterTopicsByDifficulty(

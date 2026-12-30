@@ -3,12 +3,13 @@ import {
   Receipt, Download, Building2, CheckCircle, Clock, AlertTriangle, XCircle,
   Landmark, FileText, Loader2, Printer, X, Copy, RefreshCw, Inbox,
   ShieldAlert, Banknote,
+  type LucideIcon,
 } from 'lucide-react'
 import type { Challan, ChallanStatus } from '@/modules/admin/api/feeApi'
 import { useMyChallans } from '../hooks/useMyChallans'
 import { useNotification } from '@/shared/providers/NotificationProvider'
 
-const STATUS_CONFIG: Record<ChallanStatus, { label: string; short: string; color: string; bg: string; icon: any }> = {
+const STATUS_CONFIG: Record<ChallanStatus, { label: string; short: string; color: string; bg: string; icon: LucideIcon }> = {
   generated: { label: 'Generated — pay at bank', short: 'To pay', color: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800/70', icon: Clock },
   paid_at_bank: { label: 'Paid at bank — verification pending', short: 'Verifying', color: 'text-blue-700 dark:text-blue-300', bg: 'bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800/70', icon: Building2 },
   verified: { label: 'Verified — payment confirmed', short: 'Verified', color: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800/70', icon: CheckCircle },

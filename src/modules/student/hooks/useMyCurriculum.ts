@@ -10,6 +10,7 @@
 // the caller's own cohort. Nothing here is defaulted or invented: when no
 // curriculum is mapped to the cohort the result says so and the page explains.
 // ------------------------------------------------------------------
+import { errorMessage } from '@/shared/utils/errors';
 import { useCallback, useEffect, useState } from 'react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/Firebase/data';
@@ -107,8 +108,8 @@ export function useMyCurriculum(enabled = true) {
     try {
       const result = await callable({} as Record<string, never>);
       setData(result.data);
-    } catch (err: any) {
-      setError(err?.message || 'Could not load your curriculum');
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not load your curriculum' : errorMessage(err));
       setData(null);
     } finally {
       setLoading(false);

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useEffect } from 'react';
 import {
   X, Sparkles, BookOpen, Calculator, Award, Lightbulb,
@@ -74,7 +75,8 @@ export default function AIStudyCompanionModal({
       setStudyPack(res.data);
       setSource(res.source);
       setServedVersion(typeof res.servedVersion === 'number' ? res.servedVersion : null);
-    } catch (err: any) {
+    } catch (err) {
+      const errObj = err as { status?: unknown; message?: string };
       const serverBody = (err as { body?: unknown })?.body as Record<string, unknown> | undefined;
       if (serverBody?.code === 'STUDY_PACK_NOT_CACHED') {
         setCacheUnavailable(true);
@@ -83,15 +85,15 @@ export default function AIStudyCompanionModal({
             ? serverBody.error
             : 'No cached summary is available. Please use the current study materials or ask your faculty.'
         );
-      } else if (err?.status === 429 && serverBody?.regenerateAvailableAt) {
+      } else if (errObj?.status === 429 && serverBody?.regenerateAvailableAt) {
         // Per-key cooldown (staff refresh): the pack on screen is still
         // valid — keep it and say why the refresh did not happen.
-        setCooldownNote(err?.message || 'This pack was generated very recently. Try again later.');
+        setCooldownNote(errObj?.message || 'This pack was generated very recently. Try again later.');
         setTimeout(() => setCooldownNote(null), 8000);
       } else {
         // Daily caps / exam freeze / real failures surface with the server's reason.
         console.error('[AIStudyCompanion] Load failed:', err);
-        setError(err?.message || 'Could not load the cached AI study material. Please try again.');
+        setError(errorMessage(err) === 'Unknown error' ? 'Could not load the cached AI study material. Please try again.' : errorMessage(err));
       }
     } finally {
       setLoading(false);

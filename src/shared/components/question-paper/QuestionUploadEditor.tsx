@@ -175,7 +175,7 @@ export default function QuestionUploadEditor({
     setError('');
     try {
       const payload = rows.map((r) => {
-        const q: any = {
+        const q = {
           text: r.text.trim(),
           type: r.type,
           difficulty: r.difficulty,
@@ -204,13 +204,13 @@ export default function QuestionUploadEditor({
           createdByName: createdByName || '',
           source: 'upload',
         };
-        return q as Omit<Question, 'id' | 'createdAt' | 'updatedAt' | 'usageCount' | 'linkedPaperIds' | 'collegeId'>;
+        return q as unknown as Omit<Question, 'id' | 'createdAt' | 'updatedAt' | 'usageCount' | 'linkedPaperIds' | 'collegeId'>;
       });
 
       const result = await bulkImportQuestions(collegeId, payload);
       if (result.failed > 0 && result.success === 0) {
-        const firstError = result.errors?.[0] as any;
-        setError((typeof firstError === 'string' ? firstError : firstError?.message) || 'Import failed.');
+        const firstError = result.errors?.[0];
+        setError(firstError || 'Import failed.');
         return;
       }
       onSaved?.(result.success, status);

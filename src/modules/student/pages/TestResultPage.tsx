@@ -675,7 +675,14 @@ const ResultStat: React.FC<{ icon: React.ReactNode; label: string; value: string
   </Box>
 );
 
-const QuestionDetailCard: React.FC<{ question: any; questionNumber: number }> = ({ question, questionNumber }) => {
+type ResultQuestionCardData = ResultQuestionLike & {
+  questionText?: string;
+  options?: string[];
+  correctAnswer?: string;
+  explanation?: string;
+};
+
+const QuestionDetailCard: React.FC<{ question: ResultQuestionCardData; questionNumber: number }> = ({ question, questionNumber }) => {
   const outcome = resolveQuestionOutcomeStatus(question as ResultQuestionLike);
   const label = outcomeLabel(outcome);
   const color = outcomeColor(outcome);

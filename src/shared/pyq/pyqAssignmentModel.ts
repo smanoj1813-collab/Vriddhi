@@ -42,7 +42,7 @@ export interface PyqSectionLike {
   questions?: Array<{ label?: string; text?: string; marks?: number; parts?: string[] }>;
 }
 
-function isRecord(value: unknown): value is Record<string, any> {
+function isRecord<V>(value: unknown): value is Record<string, V> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 

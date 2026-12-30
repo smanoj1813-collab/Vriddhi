@@ -118,9 +118,11 @@ async function readPdfOrThrow(response: Response, url: string, fallbackName: str
     }
   }
   const isJson = /application\/json/i.test(contentType)
-  const body: any = isJson ? await response.json().catch(() => ({})) : undefined
+  const body = (isJson ? await response.json().catch(() => ({})) : undefined) as
+    | { error?: string; message?: string; templateId?: string; used?: unknown; allowed?: unknown }
+    | undefined
   if (response.status === 409 && body?.error === 'credits_exhausted') {
-    throw new ResumeCreditsExhaustedError(body.message || 'No downloads left for this template.', Number(body.used) || 0, Number(body.allowed) || 0, body.templateId)
+    throw new ResumeCreditsExhaustedError(body.message || 'No downloads left for this template.', Number(body.used) || 0, Number(body.allowed) || 0, body.templateId as ResumeTemplateId)
   }
   const serverMessage = typeof body?.message === 'string' ? body.message : typeof body?.error === 'string' ? body.error : ''
   const where = `${response.status}${response.statusText ? ` ${response.statusText}` : ''} from ${url}`

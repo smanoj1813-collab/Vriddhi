@@ -112,15 +112,16 @@ export default function StudentFacultyConnect() {
     }
 
     setSubmitting(true);
+    const uv = user as { uid?: string; batch?: string; branch?: string; regNo?: string } | null;
     try {
       await createAppointmentRequest(collegeId, {
         collegeId,
         studentId,
         studentName: user?.name || 'Student',
         studentEmail: user?.email || '',
-        studentBatch: (user as any)?.batch || '',
-        studentBranch: (user as any)?.branch || (user as any)?.department || '',
-        studentRegNo: (user as any)?.regNo || '',
+        studentBatch: uv?.batch || '',
+        studentBranch: uv?.branch || user?.department || '',
+        studentRegNo: uv?.regNo || '',
         facultyId: selectedFacultyId,
         facultyName: selectedFaculty.name,
         facultyEmail: selectedFaculty.email,

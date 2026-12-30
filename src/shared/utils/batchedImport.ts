@@ -30,6 +30,7 @@
  *     including the credentials already minted
  *   - the server's 500-row-per-call cap stops being a ceiling on the upload
  */
+import { errorMessage } from '@/shared/utils/errors';
 
 /**
  * Rows per request.
@@ -133,13 +134,13 @@ export async function runInBatches<TItem, TResult>(
     try {
       results.push(await run(batch, { offset, index, batchCount }));
       consecutiveFailures = 0;
-    } catch (error: any) {
+    } catch (error) {
       if (isFatal?.(error)) throw error;
       consecutiveFailures += 1;
       failures.push({
         fromRow: offset + 1,
         toRow: offset + batch.length,
-        message: error?.message || String(error),
+        message: errorMessage(error) === 'Unknown error' ? String(error) : errorMessage(error),
       });
       if (consecutiveFailures >= maxConsecutiveFailures) break;
     }

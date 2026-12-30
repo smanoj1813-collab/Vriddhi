@@ -13,6 +13,7 @@
 // on list, detail and mock endpoints, so a hidden guide is hidden on deep
 // links as well, not just on the hub strip.
 
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, Eye, EyeOff, Loader2, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import {
@@ -74,8 +75,8 @@ export default function CompanyPrepVisibilityPanel({ collegeId, collegeName, emb
       setSaved({ enabled: r.settings.enabled, hidden: [...r.settings.hiddenCompanies].sort() });
       setResolvedCollege(r.collegeId);
       setUpdatedAt(r.settings.updatedAt);
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Could not load company prep settings.' });
+    } catch (e) {
+      setMsg({ type: 'err', text: errorMessage(e) === 'Unknown error' ? 'Could not load company prep settings.' : errorMessage(e) });
     } finally {
       setLoading(false);
     }
@@ -111,8 +112,8 @@ export default function CompanyPrepVisibilityPanel({ collegeId, collegeName, emb
       setSaved({ enabled: s.enabled, hidden: [...s.hiddenCompanies].sort() });
       setUpdatedAt(s.updatedAt);
       setMsg({ type: 'ok', text: s.enabled ? `Saved — learners see ${rows.length - s.hiddenCompanies.length} of ${rows.length} company guides.` : 'Saved — company prep is hidden for this college.' });
-    } catch (e: any) {
-      setMsg({ type: 'err', text: e?.message || 'Save failed.' });
+    } catch (e) {
+      setMsg({ type: 'err', text: errorMessage(e) === 'Unknown error' ? 'Save failed.' : errorMessage(e) });
     } finally {
       setSaving(false);
     }

@@ -21,8 +21,34 @@ function initials(name?: string): string {
   return name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 }
 
+/** Stored weeklySchedules row view (fields the timetable mapper reads). */
+interface WeeklyScheduleRow {
+  id: string;
+  startTime?: string;
+  endTime?: string;
+  timeSlot?: { startTime?: string; endTime?: string };
+  subject?: string;
+  subjectCode?: string;
+  facultyId?: string;
+  facultyName?: string;
+  faculty?: string;
+  facultyInitials?: string;
+  dayOfWeek?: string;
+  day?: string;
+  room?: string;
+  type?: string;
+  status?: string;
+  className?: string;
+  branch?: string;
+  batch?: string;
+  semester?: number;
+  division?: string;
+  section?: string;
+  [key: string]: unknown;
+}
+
 export function useStudentSchedule(profile: StudentScheduleProfile | null) {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<WeeklyScheduleRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,7 +84,7 @@ export function useStudentSchedule(profile: StudentScheduleProfile | null) {
           section: profile.section,
         };
         const matched = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() } as Record<string, any>))
+          .map((d) => ({ id: d.id, ...d.data() }))
           .filter((row) => scheduleMatchesStudentDocument(row, student, profile));
 
         setRows(matched);

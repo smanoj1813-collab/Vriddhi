@@ -147,7 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setFirebaseUser(fbUser);
       if (fbUser) {
         try { setUser(await resolveUserData(fbUser)); }
-        catch (err: any) { console.error('Failed to resolve user data:', err); setUser(null); }
+        catch (err) { console.error('Failed to resolve user data:', err); setUser(null); }
       } else {
         setUser(null);
         // Defense-in-depth: any sign-out path (explicit logout, token expiry,
