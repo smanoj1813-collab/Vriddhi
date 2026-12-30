@@ -3,9 +3,11 @@
 
 import { db } from '@/Firebase/data'
 import { requireCollegeId as getCollegeId } from '@/shared/api/tenantScope'
+import { errorMessage } from '@/shared/utils/errors'
 import {
   collection, query, where, getDocs, addDoc, updateDoc, doc,
-  deleteDoc, orderBy, limit, writeBatch, getDoc, deleteField
+  deleteDoc, orderBy, limit, writeBatch, getDoc, deleteField,
+  QueryConstraint, DocumentData,
 } from 'firebase/firestore'
 import type {
   ClassSchedule,
@@ -52,7 +54,7 @@ export function resetReadStats() {
 
 // ─── Helper: Convert Firestore doc to ClassSchedule ─────
 
-function docToSchedule(d: any, id: string): ClassSchedule {
+function docToSchedule(d: DocumentData, id: string): ClassSchedule {
   return {
     id,
     subject: d.subject || '',
@@ -126,7 +128,7 @@ export async function fetchSlotSessions(weeklyScheduleId: string): Promise<Class
 
 // ─── Helper: Convert Firestore doc to WeeklyClassSchedule ─
 
-function docToWeeklySchedule(d: any, id: string): WeeklyClassSchedule {
+function docToWeeklySchedule(d: DocumentData, id: string): WeeklyClassSchedule {
   const rawAssignment = d.assignment
   return {
     id,
@@ -181,7 +183,7 @@ export async function fetchSchedules(
   }
 
   try {
-    const constraints: any[] = [
+    const constraints: QueryConstraint[] = [
       where('collegeId', '==', collegeId),
       orderBy('date', 'asc'),
       orderBy('timeSlot', 'asc'),
@@ -457,7 +459,7 @@ export async function fetchStudentWeeklySchedule(
 
   try {
     // Build query with minimal constraints to avoid composite index issues
-    const constraints: any[] = [
+    const constraints: QueryConstraint[] = [
       where('branch', '==', branch),
       where('batch', '==', batch),
       where('semester', '==', semester),
@@ -718,7 +720,7 @@ export async function fetchSubjectsFromFaculty(collegeId: string): Promise<Subje
       const facultyName = data.name || `${data.firstName || ''} ${data.lastName || ''}`.trim() || 'Unknown'
 
       if (Array.isArray(data.subjectsUG)) {
-        data.subjectsUG.forEach((subj: any) => {
+        data.subjectsUG.forEach((subj: string | { name?: string; subjectName?: string; code?: string; subjectCode?: string }) => {
           const name = typeof subj === 'string' ? subj : (subj.name || subj.subjectName || '')
           const code = typeof subj === 'string' ? '' : (subj.code || subj.subjectCode || '')
           if (name && !seen.has(name)) {
@@ -729,7 +731,7 @@ export async function fetchSubjectsFromFaculty(collegeId: string): Promise<Subje
       }
 
       if (Array.isArray(data.subjectsPG)) {
-        data.subjectsPG.forEach((subj: any) => {
+        data.subjectsPG.forEach((subj: string | { name?: string; subjectName?: string; code?: string; subjectCode?: string }) => {
           const name = typeof subj === 'string' ? subj : (subj.name || subj.subjectName || '')
           const code = typeof subj === 'string' ? '' : (subj.code || subj.subjectCode || '')
           const key = `${name}_${d.id}`
@@ -1049,10 +1051,10 @@ export async function bulkCreateWeeklySchedulesWithClashCheck(
     try {
       await createWeeklyScheduleWithClashCheck(items[i])
       result.success++
-    } catch (err: any) {
+    } catch (err) {
       result.failed.push({
         index: i,
-        reason: err.message || 'Unknown error',
+        reason: errorMessage(err),
       })
     }
   }

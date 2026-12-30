@@ -1,6 +1,8 @@
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from '@/Firebase/config'
 import { detectClaimStaleness } from '@/shared/utils/identityClaims';
+import { errorCode, errorMessage } from '@/shared/utils/errors';
+import type { DocumentData } from 'firebase/firestore';
 
 export type UserRole = 'superadmin' | 'admin' | 'principal' | 'faculty' | 'student' | 'parent' | 'hod' | 'mentor' | 'accounts' | 'operations' | 'employee';
 
@@ -47,7 +49,7 @@ export const logoutUser = async () => {
 };
 
 // ── Helper: validate role ──────────────────────────────────────────────
-function normalizeRole(raw: any): UserRole | null {
+function normalizeRole(raw: unknown): UserRole | null {
   if (!raw) return null;
   const cleaned = String(raw).trim().toLowerCase();
   if (VALID_ROLES.includes(cleaned as UserRole)) return cleaned as UserRole;
@@ -93,14 +95,21 @@ export interface IdentityResolution {
   attempts: number;
 }
 
-const toISO = (v: any) => v?.toDate?.().toISOString() || v || new Date().toISOString();
+const toISO = (v: unknown): string => {
+  if (v && typeof v === 'object' && 'toDate' in v && typeof (v as { toDate?: unknown }).toDate === 'function') {
+    return (v as { toDate: () => Date }).toDate().toISOString();
+  }
+  if (v instanceof Date) return v.toISOString();
+  if (typeof v === 'string' && v) return v;
+  return new Date().toISOString();
+};
 
 interface ProfileSpec {
   collection: string;
   /** Role implied by membership of the collection when the doc has none. */
   fallbackRole: UserRole;
   /** Project the document onto the app's user shape (timestamps added later). */
-  map: (data: any, uid: string, email?: string) => Record<string, any>;
+  map: (data: DocumentData, uid: string, email?: string) => Record<string, unknown>;
 }
 
 const PROFILE_SPECS: ProfileSpec[] = [
@@ -165,9 +174,9 @@ const PROFILE_SPECS: ProfileSpec[] = [
   },
 ];
 
-function classifyReadError(err: any): { kind: 'permission' | 'other'; text: string } {
-  const code = String(err?.code || '').toLowerCase();
-  const message = String(err?.message || err || '');
+function classifyReadError(err: unknown): { kind: 'permission' | 'other'; text: string } {
+  const code = (errorCode(err) || '').toLowerCase();
+  const message = errorMessage(err);
   if (code.includes('permission-denied') || code.includes('failed-precondition') || /missing or insufficient permissions/i.test(message)) {
     return { kind: 'permission', text: message };
   }
@@ -218,7 +227,7 @@ export const resolveIdentity = async (uid: string, email?: string): Promise<Iden
 
   const claims = await safeClaims(uid);
 
-  const finish = (data: any, source: IdentityResolution['source']): FirebaseUserData => {
+  const finish = (data: DocumentData, source: IdentityResolution['source']): FirebaseUserData => {
     outcome.source = source;
     const role = normalizeRole(data.role);
     outcome.resolvedRole = role;

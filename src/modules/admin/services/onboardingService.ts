@@ -233,7 +233,7 @@ export function parseCSV<T extends Record<string, string>>(
         const data: T[] = [];
         const errors: OnboardingError[] = [];
 
-        results.data.forEach((row: any, index: number) => {
+        (results.data as Record<string, string>[]).forEach((row, index: number) => {
           const rowNumber = index + 2; // +2 because header is row 1
           const rowErrors: OnboardingError[] = [];
 

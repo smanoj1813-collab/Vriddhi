@@ -30,13 +30,13 @@ export async function parseResultFile(file: File): Promise<ResultImportPreview> 
   const workbook = XLSX.read(buffer, { type: 'array' });
   const sheetName = workbook.SheetNames[0];
   const sheet = workbook.Sheets[sheetName];
-  const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as any[][];
+  const jsonData = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 });
 
   if (jsonData.length < 2) {
     throw new Error('File is empty or has no data rows. Need header + at least 1 data row.');
   }
 
-  const headers = (jsonData[0] as string[]).map(h => String(h).trim().toLowerCase().replace(/\s+/g, ''));
+  const headers = jsonData[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, ''));
   const rows: ResultImportRow[] = [];
   const errors: Array<{ rowNumber: number; message: string }> = [];
   const warnings: Array<{ rowNumber: number; message: string }> = [];
@@ -63,7 +63,7 @@ export async function parseResultFile(file: File): Promise<ResultImportPreview> 
   }
 
   for (let i = 1; i < jsonData.length; i++) {
-    const rowData = jsonData[i] as any[];
+    const rowData = jsonData[i];
     if (!rowData || rowData.length === 0 || rowData.every(cell => cell == null || String(cell).trim() === '')) {
       continue; // Skip empty rows
     }

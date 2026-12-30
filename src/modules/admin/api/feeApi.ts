@@ -19,6 +19,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  QueryConstraint,
 } from 'firebase/firestore'
 import { auth } from '@/Firebase/config'
 import { db } from '@/Firebase/data'
@@ -882,7 +883,7 @@ export async function fetchChallans(filters?: {
   /** A digest only needs the newest few rows; do not read 500 for a banner. */
   limit?: number
 }): Promise<Challan[]> {
-  const constraints: any[] = [limit(Math.min(filters?.limit ?? MAX_READS, MAX_READS))]
+  const constraints: QueryConstraint[] = [limit(Math.min(filters?.limit ?? MAX_READS, MAX_READS))]
   if (filters?.studentId) constraints.push(where('studentId', '==', filters.studentId))
   if (filters?.status) constraints.push(where('status', '==', filters.status))
   if (filters?.type) constraints.push(where('type', '==', filters.type))

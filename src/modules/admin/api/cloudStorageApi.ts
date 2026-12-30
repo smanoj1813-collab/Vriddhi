@@ -15,6 +15,8 @@ import {
   writeBatch,
   increment,
   Timestamp,
+  QueryConstraint,
+  DocumentData,
 } from 'firebase/firestore';
 import { db } from '@/Firebase/data';
 import type {
@@ -42,7 +44,7 @@ function toISOString(v: unknown, fallback: string): string {
   return (v as string) || fallback;
 }
 
-function normalizeQuestionContent(data: any, id: string): QuestionContent {
+function normalizeQuestionContent(data: DocumentData, id: string): QuestionContent {
   const now = new Date().toISOString();
   return {
     id,
@@ -423,7 +425,7 @@ export const questionStorageApi = {
   },
 };
 
-function dataFromLegacy(meta: any): string | undefined {
+function dataFromLegacy(meta: DocumentData): string | undefined {
   return meta.questionText || meta.text || meta.content;
 }
 
@@ -506,7 +508,7 @@ export const paperGeneratorApi = {
 
   async generate(config: PaperGenerationConfig, createdBy: CreatedBy): Promise<ApiResponse<PaperGenerationResult>> {
     try {
-      const baseConstraints: any[] = [where('status', '==', 'approved')];
+      const baseConstraints: QueryConstraint[] = [where('status', '==', 'approved')];
       if (config.subjectId) baseConstraints.push(where('subjectId', '==', config.subjectId));
 
       const snap = await getDocs(query(collection(db, META_COLLECTION), ...baseConstraints, orderBy('createdAt', 'desc'), limit(200)));

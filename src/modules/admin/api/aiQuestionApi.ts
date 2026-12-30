@@ -3,12 +3,14 @@
 
 import { apiUrl, assertJsonResponse } from '@/shared/api/apiBase';
 import { createQuestion } from '../../admin/api/questionBankApi';
+import { errorMessage } from '../../../shared/utils/errors';
 
 import type {
   Question,
   QuestionType,
   DifficultyLevel,
   GeneratedQuestion,
+  QuestionOption,
 } from '../../admin/types/questionBank';
 
 import type {
@@ -44,7 +46,7 @@ async function getBearerToken(): Promise<string | null> {
   return null;
 }
 
-async function apiPost<T>(endpoint: string, body: any): Promise<T> {
+async function apiPost<T>(endpoint: string, body: unknown): Promise<T> {
   const token = await getBearerToken();
   const url = apiUrl(endpoint);
   const response = await fetch(url, {
@@ -73,7 +75,7 @@ export async function generateQuestionsWithAI(
   const data = await apiPost<AIGenerationResult>('/ai/generate-questions', config);
 
   // Ensure all questions have required fields and proper types
-  const questions: GeneratedQuestion[] = (data.questions || []).map((q: any, index: number) => ({
+  const questions: GeneratedQuestion[] = (data.questions || []).map((q, index) => ({
     id: q.firestoreId || q.id || `ai-gen-${Date.now()}-${index}`,
     firestoreId: q.firestoreId,
     text: q.text || '',
@@ -139,12 +141,12 @@ export function mapToGeneratedQuestions(
 // Normalize options to consistent { id, text, isCorrect } format
 // ═══════════════════════════════════════════════════════════════════════
 
-function normalizeOptions(options: any): any[] | undefined {
+function normalizeOptions(options: unknown): QuestionOption[] | undefined {
   if (!options || !Array.isArray(options) || options.length === 0) {
     return undefined;
   }
 
-  return options.map((opt: any, idx: number) => {
+  return options.map((opt, idx: number) => {
     if (opt && typeof opt === 'object' && opt.text !== undefined) {
       return {
         id: opt.id || String.fromCharCode(65 + idx),
@@ -213,7 +215,7 @@ export function convertToQuestionData(
     generated.unit?.toLowerCase() || '',
   ].filter(Boolean);
 
-  const normalizedOptions = generated.options?.map((opt: any, idx: number) => {
+  const normalizedOptions = generated.options?.map((opt, idx) => {
     if (opt && typeof opt === 'object' && opt.text !== undefined) {
       return {
         id: opt.id || String.fromCharCode(65 + idx),
@@ -237,7 +239,7 @@ export function convertToQuestionData(
 
   let correctAnswer = generated.correctAnswer;
   if (normalizedOptions && normalizedOptions.length > 0 && !correctAnswer) {
-    const correctOpt = normalizedOptions.find((o: any) => o.isCorrect);
+    const correctOpt = normalizedOptions.find((o) => o.isCorrect);
     if (correctOpt) {
       correctAnswer = correctOpt.id;
     }
@@ -293,8 +295,8 @@ export function convertAllToQuestionData(
   for (const gq of generatedQuestions) {
     try {
       valid.push(convertToQuestionData(gq, collegeId, userId, userName, batch, branch));
-    } catch (err: any) {
-      invalid.push({ question: gq, error: err.message });
+    } catch (err) {
+      invalid.push({ question: gq, error: errorMessage(err) });
     }
   }
 
@@ -327,10 +329,11 @@ export async function saveGeneratedQuestions(
     try {
       const saved = await createQuestion(collegeId, questionData);
       savedIds.push(saved.id);
-    } catch (err: any) {
+    } catch (err) {
+      const message = errorMessage(err);
       failed.push({
         question: questions[i],
-        error: err.message || 'Failed to save to Firestore',
+        error: message === 'Unknown error' ? 'Failed to save to Firestore' : message,
       });
     }
   }

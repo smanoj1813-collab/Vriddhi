@@ -212,7 +212,7 @@ export async function gradeAssessment(
 
 export async function autoGradeStudentAssessment(
   studentAssessmentId: string,
-  _questions: any[]
+  _questions: unknown[]
 ): Promise<StudentAssessment> {
   const current = await getStudentAssessment(studentAssessmentId);
   if (!current) throw new Error('Student assessment not found.');
