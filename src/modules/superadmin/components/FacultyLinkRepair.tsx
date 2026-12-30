@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react'
 import { Link2, Loader2, Search, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useRelinkFacultyToCollege } from '../hooks/useSuperAdmin'
@@ -40,8 +41,8 @@ export default function FacultyLinkRepair({ collegeId, collegeName, linkedCount,
       const result = await relink.mutateAsync({ collegeId, dryRun: true })
       setPreview(result)
       setSelected(new Set(result.candidates.map((c) => c.facultyDocId)))
-    } catch (err: any) {
-      setError(err?.message || 'Could not scan for unlinked faculty')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not scan for unlinked faculty' : errorMessage(err))
     }
   }
 
@@ -58,8 +59,8 @@ export default function FacultyLinkRepair({ collegeId, collegeName, linkedCount,
       setPreview(null)
       setSelected(new Set())
       onRelinked?.()
-    } catch (err: any) {
-      setError(err?.message || 'Relink failed')
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Relink failed' : errorMessage(err))
     }
   }
 

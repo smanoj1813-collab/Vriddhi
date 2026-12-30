@@ -155,9 +155,10 @@ export interface BulkResetOutcome {
   failed: number;
 }
 
-function isFatalResetError(err: any): boolean {
-  const msg = String(err?.message || err || '').toLowerCase();
-  const code = String(err?.code || '').toLowerCase();
+function isFatalResetError(err: unknown): boolean {
+  const e = (err ?? {}) as { message?: unknown; code?: unknown; fatal?: unknown };
+  const msg = String(e.message || err || '').toLowerCase();
+  const code = String(e.code || '').toLowerCase();
   return (
     code.includes('permission-denied') ||
     code.includes('unauthenticated') ||
@@ -167,7 +168,7 @@ function isFatalResetError(err: any): boolean {
     msg.includes('api version') ||
     msg.includes('does not exist') ||
     msg.includes('deployment') ||
-    err?.fatal === true
+    e.fatal === true
   );
 }
 
@@ -226,7 +227,7 @@ async function bulkResetCollection(
               uid: result.data?.uid ?? '',
               success: true,
             });
-          } catch (err: any) {
+          } catch (err) {
             const message = describeIdentityError(err, 'resetUserPassword');
             if (isFatalResetError(err) || isFatalResetError({ message })) {
               throw Object.assign(new Error(message), { fatal: true });
@@ -243,7 +244,7 @@ async function bulkResetCollection(
         return batchResults;
       },
     });
-  } catch (err: any) {
+  } catch (err) {
     throw new SuperAdminApiError(describeIdentityError(err, 'resetUserPassword'));
   }
 

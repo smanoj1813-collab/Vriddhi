@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import { PageSkeleton } from "../../../shared/components/Skeleton";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -133,8 +134,8 @@ const SuperAdminAdmins: React.FC = () => {
         phone: "",
         department: "",
       });
-    } catch (err: any) {
-      showError(err?.message || "Failed to create admin");
+    } catch (err) {
+      showError(errorMessage(err) === 'Unknown error' ? "Failed to create admin" : errorMessage(err));
     }
   };
 
@@ -169,12 +170,12 @@ const SuperAdminAdmins: React.FC = () => {
       });
       showSuccess(
         `${faculty.name} promoted to ${ROLE_LABELS[promoteForm.role]}. ` +
-          `${(promoted as any)?.reauthenticateRequired ? "They must sign out and sign in again for the new role to take effect." : ""}`
+          `${(promoted as { reauthenticateRequired?: boolean }).reauthenticateRequired ? "They must sign out and sign in again for the new role to take effect." : ""}`
       );
       setShowPromoteModal(false);
       setPromoteForm({ facultyId: "", role: "admin", collegeId: "" });
-    } catch (err: any) {
-      showError(err?.message || "Failed to promote faculty");
+    } catch (err) {
+      showError(errorMessage(err) === 'Unknown error' ? "Failed to promote faculty" : errorMessage(err));
     }
   };
 
@@ -211,8 +212,8 @@ const SuperAdminAdmins: React.FC = () => {
         email: admin.email,
         temporaryPassword: result.temporaryPassword,
       });
-    } catch (err: any) {
-      showError(err?.message || "Failed to reset password");
+    } catch (err) {
+      showError(errorMessage(err) === 'Unknown error' ? "Failed to reset password" : errorMessage(err));
     }
   };
 

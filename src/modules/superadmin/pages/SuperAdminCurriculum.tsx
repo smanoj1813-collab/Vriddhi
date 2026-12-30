@@ -13,7 +13,7 @@ import {
   Analytics as StatsIcon,
   Delete as DeleteIcon,
 } from '@mui/icons-material';
-import { collection, getDocs, doc, deleteDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, deleteDoc, updateDoc, Timestamp, type DocumentData } from 'firebase/firestore';
 import { db } from '@/Firebase/data';
 import SyllabusUploader from '../components/SyllabusUploader';
 import { CurriculumReviewTable } from '../components/CurriculumReviewTable';
@@ -33,15 +33,13 @@ function TabPanel({ children, value, index }: TabPanelProps) {
   return value === index ? <Box sx={{ pt: 2 }}>{children}</Box> : null;
 }
 
-const SyllabusUploaderAny = SyllabusUploader as React.FC<any>;
-const CurriculumReviewTableAny = CurriculumReviewTable as React.FC<any>;
 
 export default function SuperAdminCurriculum() {
   const [tab, setTab] = useState(0);
   const [reviewExtractId, setReviewExtractId] = useState<string | null>(null);
   const [colleges, setColleges] = useState<CollegeOption[]>([]);
   const [collegesLoading, setCollegesLoading] = useState(false);
-  const [assignedCurriculum, setAssignedCurriculum] = useState<any[]>([]);
+  const [assignedCurriculum, setAssignedCurriculum] = useState<DocumentData[]>([]);
   const [assignedLoading, setAssignedLoading] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -176,15 +174,15 @@ export default function SuperAdminCurriculum() {
     }
 
     const totalModules = newCourses.reduce(
-      (sum: number, c: any) => sum + (Array.isArray(c?.modules) ? c.modules.length : 0),
+      (sum: number, c: ParsedCourse) => sum + (Array.isArray(c?.modules) ? c.modules.length : 0),
       0
     );
     const totalHours = newCourses.reduce(
-      (sum: number, c: any) => sum + (c?.totalHours || 0),
+      (sum: number, c: ParsedCourse) => sum + (c?.totalHours || 0),
       0
     );
     const totalMarks = newCourses.reduce(
-      (sum: number, c: any) => sum + (c?.totalMarks || 0),
+      (sum: number, c: ParsedCourse) => sum + (c?.totalMarks || 0),
       0
     );
 
@@ -362,7 +360,7 @@ export default function SuperAdminCurriculum() {
                   </Button>
                 </Box>
                 {reviewExtract && Array.isArray(colleges) && colleges.length > 0 ? (
-                  <CurriculumReviewTableAny
+                  <CurriculumReviewTable
                     extractId={reviewExtractId}
                     extract={reviewExtract}
                     colleges={colleges}
@@ -461,7 +459,7 @@ export default function SuperAdminCurriculum() {
               </Box>
             ) : Array.isArray(assignedCurriculum) && assignedCurriculum.length > 0 ? (
               <Stack spacing={2}>
-                {assignedCurriculum.map((item: any) => {
+                {assignedCurriculum.map((item: DocumentData) => {
                   const collegeId = String(item.collegeId || item.assignedCollegeId || '').trim();
                   const linkedCollege = collegesById.get(collegeId);
                   const storedCollegeName = String(item.collegeName || item.assignedCollegeName || '').trim();

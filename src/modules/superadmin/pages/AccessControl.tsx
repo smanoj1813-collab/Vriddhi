@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react'
 import { httpsCallable } from 'firebase/functions'
 import { Alert, Autocomplete, Box, Button, Card, CardContent, Chip, CircularProgress, MenuItem, Stack, TextField, Typography } from '@mui/material'
@@ -42,7 +43,7 @@ export default function AccessControl() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [auditEmail, setAuditEmail] = useState('')
-  const [audit, setAudit] = useState<any>(null)
+  const [audit, setAudit] = useState<{ uid?: string; issues?: string[] } | null>(null)
   // Identity repair: reconciles Firestore profiles with Firebase Authentication.
   const [repairCollege, setRepairCollege] = useState(ALL_COLLEGES)
   const [repairDryRun, setRepairDryRun] = useState(true)
@@ -80,13 +81,13 @@ export default function AccessControl() {
         : ''
       setMessage({ type: 'success', text: (data.created ? `Account created. Temporary password: ${data.temporaryPassword || 'the supplied password'}.` : 'Identity granted and wired to all profile systems. The user must sign out and sign in again to refresh claims.') + where })
       setForm(prev => ({ ...prev, email: '', name: '', password: '' }))
-    } catch (error: any) { setMessage({ type: 'error', text: error?.message || 'Unable to grant identity' }) }
+    } catch (error) { setMessage({ type: 'error', text: errorMessage(error) === 'Unknown error' ? 'Unable to grant identity' : errorMessage(error) }) }
     finally { setBusy(false) }
   }
   const runAudit = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setMessage(null)
     try { setAudit((await diagnose({ email: auditEmail })).data) }
-    catch (error: any) { setMessage({ type: 'error', text: error?.message || 'Unable to diagnose identity' }) }
+    catch (error) { setMessage({ type: 'error', text: errorMessage(error) === 'Unknown error' ? 'Unable to diagnose identity' : errorMessage(error) }) }
     finally { setBusy(false) }
   }
   const runSyncClaims = async () => {
@@ -96,7 +97,7 @@ export default function AccessControl() {
       const data = (await syncClaims({})).data
       setMessage({ type: 'success', text: `Claims backfilled — scanned ${data.scanned}, updated ${data.updated}, skipped ${data.skipped}.${data.errors?.length ? ` Errors: ${data.errors.join('; ')}` : ''}` })
     }
-    catch (error: any) { setMessage({ type: 'error', text: error?.message || 'Unable to backfill claims' }) }
+    catch (error) { setMessage({ type: 'error', text: errorMessage(error) === 'Unknown error' ? 'Unable to backfill claims' : errorMessage(error) }) }
     finally { setBusy(false) }
   }
   const runRepair = async (dryRun: boolean) => {
@@ -114,8 +115,8 @@ export default function AccessControl() {
       })
       setRepairResult(data)
       setMessage({ type: data.errors?.length ? 'error' : 'success', text: data.message })
-    } catch (error: any) {
-      setMessage({ type: 'error', text: error?.message || 'Unable to run identity repair' })
+    } catch (error) {
+      setMessage({ type: 'error', text: errorMessage(error) === 'Unknown error' ? 'Unable to run identity repair' : errorMessage(error) })
     } finally { setRepairBusy(false) }
   }
 
@@ -195,7 +196,7 @@ export default function AccessControl() {
           <MenuItem value={ALL_COLLEGES}>All colleges</MenuItem>
           {collegeOptions.map(c => <MenuItem key={c.id} value={c.id}>{c.name || c.id}</MenuItem>)}
         </TextField>
-        <TextField select fullWidth label="Scope" value={repairCollections} onChange={e => setRepairCollections(e.target.value as any)}
+        <TextField select fullWidth label="Scope" value={repairCollections} onChange={e => setRepairCollections(e.target.value as 'all' | 'students' | 'faculty' | 'staff' | 'office')}
           helperText="Which profile collections the pass walks">
           <MenuItem value="all">All profile collections</MenuItem>
           <MenuItem value="students">Students only</MenuItem>

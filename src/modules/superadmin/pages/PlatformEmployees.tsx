@@ -5,6 +5,7 @@
 // Control with the "employee" role first, then assign colleges here. Writes go
 // through the assignEmployeeColleges callable, which is the only writer of
 // platform_employees/{uid} (Firestore rules deny client writes).
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Alert, Autocomplete, Box, Button, Card, CardContent, Chip, CircularProgress, Stack,
@@ -46,8 +47,8 @@ export default function PlatformEmployees() {
     setError('')
     try {
       setEmployees(await listPlatformEmployees())
-    } catch (err: any) {
-      setError(String(err?.message || err || 'Could not load platform employees.'))
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Could not load platform employees.' : errorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -76,8 +77,8 @@ export default function PlatformEmployees() {
       setName('')
       setSelectedColleges([])
       await load()
-    } catch (err: any) {
-      setError(String(err?.message || err || 'Assignment failed.'))
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Assignment failed.' : errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -92,8 +93,8 @@ export default function PlatformEmployees() {
       await setEmployeeSuspended(employee.uid, suspend)
       setNotice(`${employee.name} is now ${suspend ? 'suspended' : 'active'}.`)
       await load()
-    } catch (err: any) {
-      setError(String(err?.message || err || 'Status change failed.'))
+    } catch (err) {
+      setError(errorMessage(err) === 'Unknown error' ? 'Status change failed.' : errorMessage(err))
     } finally {
       setBusy(false)
     }

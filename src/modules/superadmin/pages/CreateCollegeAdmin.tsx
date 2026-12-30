@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useColleges, useCreateAdmin } from '../hooks/useSuperAdmin';
@@ -137,7 +138,7 @@ const CreateCollegeAdmin: React.FC = () => {
         name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        role: formData.role as string as any,
+        role: formData.role as Parameters<typeof createAdmin.mutate>[0]['role'],
         collegeId: formData.collegeId,
         ...(formData.password ? { password: formData.password } : {}),
       });
@@ -173,8 +174,8 @@ const CreateCollegeAdmin: React.FC = () => {
       setTimeout(() => {
         navigate('/superadmin/admins');
       }, 1500);
-    } catch (error: any) {
-      const msg = error?.message || 'Failed to create admin. Email might already exist.';
+    } catch (error) {
+      const msg = errorMessage(error) === 'Unknown error' ? 'Failed to create admin. Email might already exist.' : errorMessage(error);
       showError(msg);
       setErrors(prev => ({ ...prev, email: msg }));
     }

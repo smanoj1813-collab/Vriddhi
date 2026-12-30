@@ -36,7 +36,7 @@ const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   canceled: { bg: 'bg-slate-500/10', text: 'text-slate-500 dark:text-slate-400' },
 }
 
-const PAYMENT_STATUS_COLORS: Record<PaymentStatus, { bg: string; text: string; icon: any }> = {
+const PAYMENT_STATUS_COLORS: Record<PaymentStatus, { bg: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
   paid: { bg: 'bg-green-500/10', text: 'text-green-600 dark:text-green-400', icon: CheckCircle2 },
   pending: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400', icon: Clock },
   overdue: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400', icon: AlertTriangle },
@@ -493,7 +493,7 @@ const SubscriptionBilling: React.FC = () => {
             </thead>
             <tbody>
               {alerts?.map((alert: RenewalAlert) => {
-                const statusColors: Record<string, { bg: string; text: string; icon: any }> = {
+                const statusColors: Record<string, { bg: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
                   urgent: { bg: 'bg-red-500/10', text: 'text-red-600 dark:text-red-400', icon: AlertTriangle },
                   warning: { bg: 'bg-yellow-500/10', text: 'text-yellow-600 dark:text-yellow-400', icon: Clock },
                   info: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', icon: Bell },

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCreateCollege, useSystemConfig, useCollege, useUpdateCollege } from '../hooks/useSuperAdmin'
@@ -161,8 +162,8 @@ const CreateCollege: React.FC<CreateCollegeProps> = ({ collegeId }) => {
         showSuccess(`College "${payload.name}" created successfully!`)
         navigate('/superadmin/colleges')
       }
-    } catch (err: any) {
-      showError(err?.message || (isEdit ? 'Failed to update college' : 'Failed to create college'))
+    } catch (err) {
+      showError(errorMessage(err) === 'Unknown error' ? (isEdit ? 'Failed to update college' : 'Failed to create college') : errorMessage(err))
     }
   }
 

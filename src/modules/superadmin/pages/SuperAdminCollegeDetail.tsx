@@ -1,3 +1,4 @@
+import type { Student, Faculty } from '../types/superAdmin';
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -46,13 +47,13 @@ import ResumeAddonPanel from '@/shared/components/resume/ResumeAddonPanel';
 import { downloadCsv } from '@/shared/utils/parseCSV';
 
 // ── Helpers ────────────────────────────────────────────────────────────
-function exportCollegeStudents(collegeName: string, collegeCode: string, students: any[]) {
+function exportCollegeStudents(collegeName: string, collegeCode: string, students: Student[]) {
   const stamp = new Date().toISOString().slice(0, 10);
   const safeName = collegeCode || collegeName.replace(/\s+/g, '-');
   downloadCsv(
     `${safeName}-students-${stamp}.csv`,
     ['Name', 'Reg No', 'Email', 'Phone', 'Batch', 'Division', 'Department', 'Mentor', 'Status', 'College Code'],
-    students.map((s: any) => [
+    students.map((s) => [
       s.name,
       s.regNo,
       s.email,
@@ -67,13 +68,13 @@ function exportCollegeStudents(collegeName: string, collegeCode: string, student
   );
 }
 
-function exportCollegeFaculty(collegeName: string, collegeCode: string, faculty: any[]) {
+function exportCollegeFaculty(collegeName: string, collegeCode: string, faculty: Faculty[]) {
   const stamp = new Date().toISOString().slice(0, 10);
   const safeName = collegeCode || collegeName.replace(/\s+/g, '-');
   downloadCsv(
     `${safeName}-faculty-${stamp}.csv`,
     ['Faculty ID', 'Name', 'First Name', 'Last Name', 'Email', 'Phone', 'Department', 'Designation', 'Employment Type', 'Status', 'College Code'],
-    faculty.map((f: any) => [
+    faculty.map((f) => [
       f.facultyId || f.id,
       f.name || `${f.firstName || ''} ${f.lastName || ''}`.trim(),
       f.firstName || '',
@@ -495,13 +496,13 @@ const SuperAdminCollegeDetail: React.FC = () => {
           icon={<Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />}
           label="Total Students"
           value={studentsLoading ? "..." : (studentsData?.total ?? college.studentCount ?? 0)}
-          subtext={studentsLoading ? "Loading..." : `${studentsData?.items?.filter((s: any) => s.status === "active").length || 0} active`}
+          subtext={studentsLoading ? "Loading..." : `${studentsData?.items?.filter((s) => s.status === "active").length || 0} active`}
         />
         <StatCard
           icon={<GraduationCap className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
           label="Total Faculty"
           value={facultyLoading ? "..." : (facultyData?.total ?? college.facultyCount ?? 0)}
-          subtext={facultyLoading ? "Loading..." : `${facultyData?.items?.filter((f: any) => f.status === "active").length || 0} active`}
+          subtext={facultyLoading ? "Loading..." : `${facultyData?.items?.filter((f) => f.status === "active").length || 0} active`}
         />
         <StatCard
           icon={<UserCog className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
@@ -630,7 +631,7 @@ const SuperAdminCollegeDetail: React.FC = () => {
                     onClick={() =>
                       setBulkReset({
                         collection: 'students',
-                        items: students.map((s: any) => ({ id: s.id, name: s.name, email: s.email, regNo: s.regNo, department: s.department })),
+                        items: students.map((s) => ({ id: s.id, name: s.name, email: s.email, regNo: s.regNo, department: s.department })),
                       })
                     }
                     icon={<KeyRound className="w-4 h-4" />}
@@ -640,7 +641,7 @@ const SuperAdminCollegeDetail: React.FC = () => {
                     onClick={() =>
                       setBulkReset({
                         collection: 'faculty',
-                        items: faculty.map((f: any) => ({ id: f.id, name: `${f.firstName} ${f.lastName}`.trim() || f.name, email: f.email, department: f.department })),
+                        items: faculty.map((f) => ({ id: f.id, name: `${f.firstName} ${f.lastName}`.trim() || f.name, email: f.email, department: f.department })),
                       })
                     }
                     icon={<KeyRound className="w-4 h-4" />}
@@ -698,7 +699,7 @@ const SuperAdminCollegeDetail: React.FC = () => {
                 onClick={() =>
                   setBulkReset({
                     collection: 'faculty',
-                    items: faculty.map((f: any) => ({ id: f.id, name: `${f.firstName} ${f.lastName}`.trim() || f.name, email: f.email, department: f.department })),
+                    items: faculty.map((f) => ({ id: f.id, name: `${f.firstName} ${f.lastName}`.trim() || f.name, email: f.email, department: f.department })),
                   })
                 }
                 disabled={faculty.length === 0}
@@ -758,7 +759,7 @@ const SuperAdminCollegeDetail: React.FC = () => {
                 onClick={() =>
                   setBulkReset({
                     collection: 'students',
-                    items: students.map((s: any) => ({ id: s.id, name: s.name, email: s.email, regNo: s.regNo, department: s.department })),
+                    items: students.map((s) => ({ id: s.id, name: s.name, email: s.email, regNo: s.regNo, department: s.department })),
                   })
                 }
                 disabled={students.length === 0}
@@ -991,7 +992,7 @@ interface DataTableProps<T> {
   emptyMessage: string;
 }
 
-function DataTable<T extends Record<string, any>>({
+function DataTable<T>({
   title,
   data,
   isLoading,
@@ -1004,7 +1005,7 @@ function DataTable<T extends Record<string, any>>({
   const filtered = searchQuery
     ? data.filter((item) =>
         columns.some((col) => {
-          const val = col.render ? "" : item[col.key];
+          const val = col.render ? "" : (item as Record<string, unknown>)[col.key];
           return String(val).toLowerCase().includes(searchQuery.toLowerCase());
         })
       )
@@ -1057,7 +1058,7 @@ function DataTable<T extends Record<string, any>>({
             <tbody>
               {filtered.map((item, idx) => (
                 <tr
-                  key={item.id || idx}
+                  key={String((item as { id?: unknown }).id || idx)}
                   onClick={() => onRowClick?.(item)}
                   className={`border-b border-slate-100 dark:border-slate-800 ${
                     onRowClick ? "hover:bg-slate-100 dark:hover:bg-slate-700/30 cursor-pointer" : ""
@@ -1065,7 +1066,7 @@ function DataTable<T extends Record<string, any>>({
                 >
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-3 text-sm text-slate-900 dark:text-white">
-                      {col.render ? col.render(item) : item[col.key]}
+                      {col.render ? col.render(item) : ((item as Record<string, unknown>)[col.key] as React.ReactNode)}
                     </td>
                   ))}
                   <td className="px-4 py-3">

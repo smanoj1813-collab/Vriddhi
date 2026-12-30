@@ -14,6 +14,7 @@
 // server in functions/src/accessProducts.ts), so the "valid till" preview in
 // the dialog is the same arithmetic the server will stamp.
 
+import { errorMessage } from '@/shared/utils/errors';
 import {
   addDoc,
   collection,
@@ -146,9 +147,9 @@ export async function bulkUpdateStudentAccess(
   try {
     const result = await fn(input)
     return result.data
-  } catch (error: any) {
+  } catch (error) {
     throw new SuperAdminApiError(
-      error?.message || 'Students could not be updated. Check that Cloud Functions are deployed.',
+      errorMessage(error) === 'Unknown error' ? 'Students could not be updated. Check that Cloud Functions are deployed.' : errorMessage(error),
     )
   }
 }
@@ -160,9 +161,9 @@ export async function getAccessMis(collegeId?: string): Promise<AccessMisRespons
   try {
     const result = await fn(collegeId ? { collegeId } : {})
     return result.data
-  } catch (error: any) {
+  } catch (error) {
     throw new SuperAdminApiError(
-      error?.message || 'Could not load the access MIS. Check that Cloud Functions are deployed.',
+      errorMessage(error) === 'Unknown error' ? 'Could not load the access MIS. Check that Cloud Functions are deployed.' : errorMessage(error),
     )
   }
 }

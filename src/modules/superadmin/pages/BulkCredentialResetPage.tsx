@@ -46,7 +46,7 @@ const BulkCredentialResetPage: React.FC = () => {
 
   const items = useMemo((): Array<{ id: string; name: string; email: string; regNo?: string; department?: string }> => {
     if (collection === 'students') {
-      return students.map((s: any) => ({
+      return students.map((s) => ({
         id: s.id,
         name: s.name,
         email: s.email,
@@ -54,7 +54,7 @@ const BulkCredentialResetPage: React.FC = () => {
         department: s.department,
       }));
     }
-    return faculty.map((f: any) => ({
+    return faculty.map((f) => ({
       id: f.id,
       name: `${f.firstName} ${f.lastName}`.trim() || f.email,
       email: f.email,

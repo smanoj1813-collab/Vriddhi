@@ -9,7 +9,7 @@
 // can be unit tested without a database.
 // ═══════════════════════════════════════════════════════════════════════
 
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, type DocumentData } from 'firebase/firestore';
 import { db } from '@/Firebase/data';
 import { questionStorageApi } from '../../admin/api/cloudStorageApi';
 import type { QuestionMetadata } from '../../admin/types/universalQuestionBank';
@@ -63,7 +63,7 @@ export async function scanExistingQuestionFingerprints(): Promise<{
   try {
     const snap = await getDocs(collection(db, META_COLLECTION));
     snap.forEach((d) => {
-      const data = d.data() as Record<string, any>;
+      const data = d.data() as DocumentData;
       fingerprints.add(fingerprintMetaDoc({ ...data, id: d.id }));
     });
     return { fingerprints, poolSize: snap.size };

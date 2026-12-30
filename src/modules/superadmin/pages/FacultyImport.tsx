@@ -1,3 +1,4 @@
+import { errorMessage } from '@/shared/utils/errors';
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useColleges, useImportFaculty } from '../hooks/useSuperAdmin'
@@ -68,8 +69,8 @@ const FacultyImport: React.FC = () => {
         if (validation.validRows.length === 0 && parsed.rows.length > 0) {
           showError(`All ${parsed.rows.length} rows have validation errors. Check the error list below.`)
         }
-      } catch (err: any) {
-        showError(err.message || 'Failed to parse CSV')
+      } catch (err) {
+        showError(errorMessage(err) === 'Unknown error' ? 'Failed to parse CSV' : errorMessage(err))
         setPreviewData([])
       }
     }
@@ -160,8 +161,8 @@ const FacultyImport: React.FC = () => {
       setImportResult(result)
       const skippedNote = result.skipped ? `, ${result.skipped} already had accounts and were left unchanged` : ''
       showSuccess(`Successfully provisioned ${result.success} faculty account(s)${skippedNote}`)
-    } catch (err: any) {
-      showError(err.message || 'Import failed')
+    } catch (err) {
+      showError(errorMessage(err) === 'Unknown error' ? 'Import failed' : errorMessage(err))
     } finally {
       setIsProcessing(false)
       setProgress(null)
