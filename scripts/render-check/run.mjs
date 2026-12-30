@@ -1512,7 +1512,7 @@ await section('question renderer (clipboard locked)', '/src/modules/student/comp
 // otherwise pass every test and fail for every student on their phone.
 {
   const { normaliseBankReference, validateChallanDeclaration, declareChallanPaidAtBank } =
-    await server.ssrLoadModule('/src/modules/admin/api/feeApi.ts');
+    await server.ssrLoadModule('/src/modules/admin/api/feeApi/index.ts');
   check('declare: the reference is compacted and upper-cased',
     normaliseBankReference(' sbin 01/2026/utr4471 ') === 'SBIN01/2026/UTR4471',
     normaliseBankReference(' sbin 01/2026/utr4471 '));
